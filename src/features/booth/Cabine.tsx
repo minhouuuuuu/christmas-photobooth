@@ -4,19 +4,27 @@ import { useTranslations } from 'next-intl';
 import { audio } from '@/lib/audio/moteur';
 import { tissu } from '@/lib/audio/bruitages';
 import { source, type TableauId } from '@/lib/paintings';
+import { famille } from '@/lib/police';
+import { couvrir, enDirect, rendre } from '@/lib/film/film';
+import { reglage, type FilmId } from '@/lib/film/presets';
 import { cadreMusee, rideau } from '@/lib/skins/skins';
 import { dessinerDevant, dessinerFond, dessinerInterieur, preparer, type Vues } from './dessin';
 import { geometrie, zoom, type Geometrie } from './geometrie';
 
-export type CabineRef = { entrer(): Promise<void>; sortir(): Promise<void> };
+export type CabineRef = {
+  entrer(): Promise<void>; sortir(): Promise<void>;
+  /** L'image du moment, telle qu'on la voit (miroir compris), sans pellicule. `null` si la caméra n'a encore rien donné. */
+  photographier(): HTMLCanvasElement | null;
+};
 type Props = {
   ref: Ref<CabineRef>;
   flux: MediaStream | null;
   miroir: boolean;
+  film: FilmId;
+  actif: boolean;                      // le viseur ne tourne que quand on le voit
   surGeometrie: (g: Geometrie) => void;
 };
 
-const famille = (v: string) => getComputedStyle(document.documentElement).getPropertyValue(v).split(',')[0].trim().replace(/^["']|["']$/g, '');
 const sortieDouce = (p: number) => 1 - (1 - p) ** 3;
 const lisse = (p: number) => (p < 0.5 ? 4 * p ** 3 : 1 - (-2 * p + 2) ** 3 / 2);
 const borne = (x: number) => Math.min(1, Math.max(0, x));
@@ -31,14 +39,12 @@ function charger(id: TableauId) {
  * La cabine et son viseur. Quatre calques : fond, viseur, rideau, devant, puis l'intérieur.
  * Rien ne passe par l'état React pendant l'animation, tout s'écrit dans les styles.
  */
-export function Cabine({ ref, flux, miroir, surGeometrie }: Props) {
+export function Cabine({ ref, flux, miroir, film, actif, surGeometrie }: Props) {
   const t = useTranslations();
   const boite = useRef<HTMLDivElement>(null), fond = useRef<HTMLCanvasElement>(null), voile = useRef<HTMLCanvasElement>(null);
   const devant = useRef<HTMLCanvasElement>(null), dedans = useRef<HTMLCanvasElement>(null), cadre = useRef<HTMLCanvasElement>(null);
-  const viseur = useRef<HTMLDivElement>(null), video = useRef<HTMLVideoElement>(null), nuit = useRef<HTMLDivElement>(null);
+  const viseur = useRef<HTMLDivElement>(null), video = useRef<HTMLVideoElement>(null), vif = useRef<HTMLCanvasElement>(null), nuit = useRef<HTMLDivElement>(null);
   const etat = useRef<{ g: Geometrie | null; o: number; z: number; vues: Vues; anim: number }>({ g: null, o: 0, z: 0, vues: {}, anim: 0 });
-  const papier = useRef<[string, string, string]>(['', '', '']);
-  const redessiner = useRef<() => void>(() => {});
 
   // ---------- pose du rideau (o) et du zoom (z) ----------
   function tirer(o: number, res: number) {
@@ -90,6 +96,11 @@ export function Cabine({ ref, flux, miroir, surGeometrie }: Props) {
         placer(lisse(z));
       });
     },
+    photographier() {
+      const v = video.current; if (!v || v.readyState < 2 || !v.videoWidth) return null;
+      const e = Math.min(1, 1600 / Math.max(v.videoWidth, v.videoHeight)), c = document.createElement('canvas');
+      return couvrir(c, v, Math.round(v.videoWidth * e), Math.round(v.videoHeight * e), miroir);
+    },
     async sortir() {
       nuit.current!.style.opacity = '0';
       if (doux()) return fondu(() => { tirer(0, 1); placer(0); });
@@ -106,20 +117,19 @@ export function Cabine({ ref, flux, miroir, surGeometrie }: Props) {
     const dessiner = () => {
       const b = boite.current; if (!b || !vivant) return;
       const g = (e.g = geometrie(b.clientWidth, b.clientHeight)), { W, H, cible: c } = g;
-      const polices = { titre: famille('--police-titre'), enseigne: famille('--police-enseigne') };
+      const polices = { enseigne: famille('--police-enseigne') };
       dessinerFond(preparer(fond.current!, W, H), g);
-      dessinerDevant(preparer(devant.current!, W, H), g, e.vues, { papier: papier.current }, polices);
+      dessinerDevant(preparer(devant.current!, W, H), g, e.vues, {}, polices);
       dessinerInterieur(preparer(dedans.current!, W, H), g);
       preparer(voile.current!, g.porte.w, g.porte.h + 14);
       Object.assign(viseur.current!.style, { left: `${c.x}px`, top: `${c.y}px`, width: `${c.w}px`, height: `${c.h}px` });
-      Object.assign(video.current!.style, { left: `${c.e - 1}px`, top: `${c.e - 1}px`, width: `${c.w - 2 * c.e + 2}px`, height: `${c.h - 2 * c.e + 2}px` });
+      for (const v of [video, vif]) Object.assign(v.current!.style, { left: `${c.e - 1}px`, top: `${c.e - 1}px`, width: `${c.w - 2 * c.e + 2}px`, height: `${c.h - 2 * c.e + 2}px` });
       cadreMusee(preparer(cadre.current!, c.w, c.h), c.w, c.h, { e: c.e });
       tirer(e.o, 1); placer(e.z); surGeometrie(g);
       b.style.opacity = '1';
     };
-    redessiner.current = dessiner;
-    const pret = [`40px "${famille('--police-enseigne')}"`, `italic 16px "${famille('--police-titre')}"`].map((f) => document.fonts.load(f, 'Vào chụp ả'));
-    void Promise.allSettled(pret).then(() => {
+    const pret = document.fonts.load(`40px "${famille('--police-enseigne')}"`, 'Photobooth ả');
+    void Promise.allSettled([pret]).then(() => {
       dessiner();
       if (!vivant || innerWidth < 600) return;              // la vitrine n'existe pas sur téléphone
       void Promise.all((['bg-1', 'bg-2', 'bg-3', 'bg-4'] as const).map(charger)).then((l) => { e.vues = Object.fromEntries(l.filter((x) => x !== null)); dessiner(); });
@@ -130,8 +140,26 @@ export function Cabine({ ref, flux, miroir, surGeometrie }: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- le dessin lit des refs, il ne dépend d'aucun rendu
   }, []);
 
-  useEffect(() => { papier.current = [t('sign1'), t('sign2'), t('sign3')]; if (etat.current.g) redessiner.current(); }, [t]);
   useEffect(() => { const v = video.current; if (v && v.srcObject !== flux) { v.srcObject = flux; if (flux) void v.play().catch(() => {}); } }, [flux]);
+
+  // ---------- viseur en direct : la pellicule choisie, grain renouvelé 12 fois par seconde ----------
+  useEffect(() => {
+    const v = video.current!, c = vif.current!; c.style.visibility = 'hidden';
+    if (!flux || !actif || !enDirect()) return;
+    const paliers = innerWidth < 900 ? [640, 480, 360] : [960, 640, 480]; let palier = 0, lentes = 0, id = 0, vivant = true;
+    const image = () => {
+      if (!vivant) return;
+      id = requestAnimationFrame(image);
+      if (v.readyState < 2 || v.currentTime === vu) return;
+      vu = v.currentTime; const t0 = performance.now(), w = paliers[palier];
+      rendre(c, v, reglage(film), { largeur: w, hauteur: (w * 3) / 4, graine: Math.floor(t0 / 83), miroir });
+      c.style.visibility = 'visible';
+      lentes = performance.now() - t0 > 24 ? lentes + 1 : 0;
+      if (lentes > 6 && palier < paliers.length - 1) { palier++; lentes = 0; }
+    };
+    let vu = -1; id = requestAnimationFrame(image);
+    return () => { vivant = false; cancelAnimationFrame(id); };
+  }, [flux, film, miroir, actif]);
 
   const calque = 'absolute left-0 top-0 origin-top-left will-change-transform';
   return (
@@ -142,6 +170,7 @@ export function Cabine({ ref, flux, miroir, surGeometrie }: Props) {
         <canvas ref={dedans} aria-hidden className="absolute left-0 top-0 opacity-0" />
         <div ref={viseur} className="absolute origin-center will-change-transform">
           <video ref={video} muted playsInline autoPlay aria-label={t('look')} className={`absolute bg-[#17130d] object-cover ${miroir ? '-scale-x-100' : ''}`} />
+          <canvas ref={vif} aria-hidden className="absolute" />
           <canvas ref={cadre} aria-hidden className="absolute left-0 top-0" />
         </div>
         <canvas ref={voile} aria-hidden className={calque} />

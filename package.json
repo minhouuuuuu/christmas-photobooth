@@ -10,9 +10,11 @@
     "types": "tsc --noEmit",
     "test": "vitest run",
     "e2e": "playwright test",
-    "tableaux": "node scripts/tableaux.mjs"
+    "tableaux": "node scripts/tableaux.mjs",
+    "extrait": "node scripts/extrait.mjs"
   },
   "dependencies": {
+    "heic-to": "^1.6.7",
     "lucide-react": "^1.94.0",
     "next": "16.5.3",
     "next-intl": "^4.17.4",

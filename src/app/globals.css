@@ -82,3 +82,28 @@
 .ombre-texte { text-shadow: 0 1px 3px rgb(38 20 14 / .7); }
 .fondu-tableau { animation: apparait var(--fort) var(--courbe); }
 @keyframes apparait { from { opacity: 0; } }
+
+/* ---------- séance ---------- */
+.options { display: flex; gap: 6px; max-width: 100%; overflow-x: auto; scrollbar-width: none; padding: 2px; justify-content: safe center; }
+.choix { flex: none; height: 44px; padding: 0 24px 0 8px; border: 1px solid var(--encre); border-radius: var(--rayon); color: var(--encre); font: 500 var(--t-16)/1.25 var(--f-ui); max-width: 11rem;
+  appearance: none; field-sizing: content; background: var(--papier) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2326281D' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 5px center; }
+.sur-sombre :focus-visible { outline-color: var(--papier); }
+.titre-pose { font: 400 var(--t-28)/1.3 var(--f-titre); color: var(--papier); text-align: center; min-height: 40px; }
+.declencheur { border-radius: 50%; transition: translate var(--rapide) var(--courbe); }
+.declencheur:not(:disabled):hover { translate: 0 -1px; }
+.declencheur:not(:disabled):active { translate: 0 2px; }
+.rond { width: 48px; height: 48px; display: grid; place-items: center; border-radius: 50%; color: var(--papier); border: 1px solid color-mix(in srgb, var(--papier), transparent 55%); }
+.rond:hover:not(:disabled), .rond[aria-pressed="true"] { background: var(--papier); color: var(--encre); }
+.rond:disabled { opacity: .45; cursor: default; }
+.chiffre { position: absolute; right: 6%; top: 2%; font: 400 clamp(72px, 14vw, 140px)/1.25 var(--f-titre); color: var(--papier); text-shadow: 0 2px 14px rgb(38 40 29 / .75); animation: bat 260ms var(--courbe); }
+@keyframes bat { from { scale: 1.25; } }
+
+/* ---------- planche et tirage ---------- */
+.vignette { display: block; transition: scale var(--rapide) var(--courbe); }
+.vignette[aria-pressed="true"] { outline: 3px solid var(--accent); outline-offset: 2px; }
+.voyant { position: absolute; width: 11px; height: 11px; border-radius: 50%; background: #55241a; box-shadow: 0 0 0 2px #B79A5B; }
+.voyant[data-on="oui"] { background: var(--ampoule); box-shadow: 0 0 0 2px #B79A5B, 0 0 14px 4px rgb(255 214 130 / .7); }
+.en-main { margin: auto; padding: 16px; background: none; color: var(--papier); overflow: visible; }
+.en-main[open] { display: flex; flex-direction: column; align-items: center; gap: 16px; animation: apparait var(--rapide); }
+.en-main::backdrop { background: rgb(38 40 29 / .78); }
+@media (prefers-reduced-motion: reduce) { .chiffre { animation: none; } }

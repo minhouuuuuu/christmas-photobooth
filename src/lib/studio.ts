@@ -1,0 +1,33 @@
+import { create } from 'zustand';
+import type { Guide } from '@/features/capture/poses';
+import type { Piste } from './audio/pistes';
+import type { Photo } from './film/film';
+import { FILM_DEFAUT, type FilmId } from './film/presets';
+import { nombre, type FormatId } from './scene/formats';
+
+export type Mode = 'musique' | 'libre';
+type Studio = {
+  mode: Mode; format: FormatId; delai: 3 | 5 | 10; guide: Guide; film: FilmId; flash: boolean; face: 'user' | 'environment';
+  piste: Piste | null;                      // null : le morceau principal
+  photos: (Photo | null)[];
+  cibles: number[] | null;                  // poses à refaire. null : toute la séance
+  auto: boolean;                            // la machine part seule après une séance en musique
+  ecarts: number[];                         // retard de chaque déclenchement, en ms
+  regler: (p: Partial<Omit<Studio, 'regler'>>) => void;
+};
+export const useStudio = create<Studio>((set) => ({
+  mode: 'musique', format: 'pair4', delai: 3, guide: 'duo', film: FILM_DEFAUT, flash: false, face: 'user', piste: null,
+  photos: [], cibles: null, auto: false, ecarts: [], regler: (p) => set(p),
+}));
+export const completes = (photos: (Photo | null)[], format: FormatId) => photos.length === nombre(format) && photos.every(Boolean);
+
+export function echanger(a: number, b: number) {
+  const photos = [...useStudio.getState().photos]; [photos[a], photos[b]] = [photos[b], photos[a]];
+  useStudio.setState({ photos });
+}
+export function remplacer(i: number, photo: Photo) {
+  const photos = [...useStudio.getState().photos]; photos[i] = photo; useStudio.setState({ photos });
+}
+export const vider = () => useStudio.setState({ photos: [], cibles: null, auto: false, ecarts: [] });
+let n = 0;
+export const nouvellePhoto = (image: HTMLCanvasElement): Photo => ({ id: `p${Date.now().toString(36)}${(n++).toString(36)}`, image, cadrage: { x: 0.5, y: 0.5, zoom: 1 } });

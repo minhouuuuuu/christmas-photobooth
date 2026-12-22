@@ -6,8 +6,8 @@ import type { TableauId } from '@/lib/paintings';
 import type { Geometrie } from './geometrie';
 
 export type Vues = Partial<Record<TableauId, HTMLImageElement>>;
-export type Textes = { papier: [string, string, string]; enseigne?: string };
-export type PolicesCanvas = { titre: string; enseigne: string };
+export type Textes = { enseigne?: string };
+export type PolicesCanvas = { enseigne: string };
 
 const P = S.PALETTE;
 const dans = (c: Ctx, x: number, y: number, f: () => void) => { c.save(); c.translate(x, y); f(); c.restore(); };
@@ -38,14 +38,14 @@ export function dessinerFond(c: Ctx, g: Geometrie) {
   S.sol(c, p.x, hautSol, p.w, solH, S.gachBong(96), { rang: 4.4 });
 }
 
-/** Devant le rideau : encadrement, vitrine, fente, papier, enseigne, Noël. */
+/** Devant le rideau : encadrement, vitrine, fente, enseigne, Noël. */
 export function dessinerDevant(d: Ctx, g: Geometrie, vues: Vues, textes: Textes, polices: PolicesCanvas) {
   const { W, H, X, Y, L, T, k, mob, porte: p } = g, h = T - 44 * k;
   dans(d, X - 12 * k, Y - 16 * k, () => { S.laque(d, L + 24 * k, 30 * k, { seed: 8 }); S.moulure(d, 0, 0, L + 24 * k, 30 * k, { e: 5 * k }); });
   d.fillStyle = 'rgba(12,13,8,.45)'; d.fillRect(X, Y + 14 * k, L, 9 * k);
   S.moulure(d, p.x - 7 * k, p.y - 7 * k, p.w + 14 * k, h + 7 * k, { e: 7 * k });
   dans(d, X - 8 * k, Y + T - 16 * k, () => { S.laque(d, L + 16 * k, 18 * k, { base: '#2C3425', seed: 21 }); S.moulure(d, 0, 0, L + 16 * k, 18 * k, { e: 3 * k }); });
-  if (!mob) panneaux(d, g, vues, textes, polices);
+  if (!mob) panneaux(d, g, vues);
   const sw = (mob ? 288 : 400) * k, sh = (mob ? 60 : 74) * k;
   for (const q of [.28, .72]) S.laiton(d, X + L * q - 4, Y - 46 * k, 8 * k, 34 * k, { rayon: 1 });
   S.enseigne(d, X + (L - sw) / 2, Y - 46 * k - sh, sw, sh, textes.enseigne ?? APP_NAME, { police: polices.enseigne });
@@ -55,7 +55,7 @@ export function dessinerDevant(d: Ctx, g: Geometrie, vues: Vues, textes: Textes,
   }
 }
 
-function panneaux(d: Ctx, { X, Y, L, T, k, pan }: Geometrie, vues: Vues, textes: Textes, polices: PolicesCanvas) {
+function panneaux(d: Ctx, { X, Y, L, T, k, pan }: Geometrie, vues: Vues) {
   for (const px of [X, X + L - pan]) S.moulure(d, px + 14 * k, Y + 36 * k, pan - 30 * k, T - 66 * k, { e: 7 * k });
   // vitrine et bande d'exemple
   const ex = X + 27 * k, ey = Y + 64 * k, ew = pan - 56 * k, eh = 236 * k; S.laiton(d, ex - 5, ey - 5, ew + 10, eh + 10, { rayon: 2 });
@@ -76,12 +76,6 @@ function panneaux(d: Ctx, { X, Y, L, T, k, pan }: Geometrie, vues: Vues, textes:
   S.fente(d, X + 34 * k, Y + 356 * k, pan - 70 * k, 8 * k);
   dans(d, X + 22 * k, Y + 440 * k, () => { S.laque(d, pan - 44 * k, 56 * k, { base: P.bois, seed: 9 }); d.fillStyle = 'rgba(10,8,5,.6)'; d.fillRect(6 * k, 5 * k, pan - 56 * k, 20 * k); S.moulure(d, 0, 0, pan - 44 * k, 56 * k, { e: 4 * k }); });
   if (SAISON === 'noel') dans(d, X + L - pan / 2, Y + 118 * k, () => { d.shadowColor = 'rgba(0,0,0,.4)'; d.shadowBlur = 6; d.shadowOffsetY = 3; S.couronne(d, 43 * k); });
-  dans(d, X + L - pan + 22 * k, Y + 196 * k, () => {
-    d.rotate(.025); const pw = pan - 44 * k, ph = 128 * k; S.papier(d, pw, ph, { contour: S.bordDechire(pw, ph, { rugosite: 4 }) });
-    d.fillStyle = P.encre; d.textAlign = 'center'; let t = 14 * k;
-    do { d.font = `italic ${t}px "${polices.titre}"`; t -= .5; } while (Math.max(...textes.papier.map((x) => d.measureText(x).width)) > pw * .84 && t > 6);
-    textes.papier.forEach((x, n) => d.fillText(x, pw / 2, (42 + n * 25) * k));
-  });
 }
 
 /** L'intérieur, une fois entré : bois sombre, halo du viseur, rideau tassé sur les côtés. */

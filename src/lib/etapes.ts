@@ -8,7 +8,7 @@ const SUITES: Record<Etape, readonly Etape[]> = {
   home: ['booth', 'review'],
   booth: ['review', 'home'],
   review: ['print', 'booth', 'home'],
-  print: ['decorate', 'review'],
+  print: ['decorate', 'review', 'home'],
   decorate: ['finish', 'review'],
   finish: ['decorate', 'home', 'booth'],
 };
