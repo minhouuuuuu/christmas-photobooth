@@ -11,8 +11,8 @@ Le parcours est complet, de l'accueil au partage, dans les trois langues.
 | | Version |
 | --- | --- |
 | Dernier travail terminé et testé | lot 10 du tableau ci-dessous |
-| En ligne et sur GitHub | lot 9, commit `53fdd42`, mis en ligne le 23 décembre 2026 |
-| À faire ensuite | mettre le lot 10 en ligne, après avoir créé le magasin des photos à distance, puis essayer sur un vrai iPhone |
+| En ligne et sur GitHub | lot 10, commit `1f08639`, mis en ligne le 23 décembre 2026 |
+| À faire ensuite | essai sur un vrai iPhone (voir les points ouverts) |
 
 ## Ce qui a été fait
 
@@ -89,7 +89,7 @@ Prises le 23 décembre 2026 sur un Mac, avec le lot 10. Le tableau de la rotatio
 ## Points ouverts
 
 **Décisions ou actions de Minh**
-- [ ] Photo à distance en ligne : créer le magasin privé Vercel Blob (voir le README). Sans lui, le site répond que le lien n'a pas pu être créé.
+- [ ] Photo à distance : le magasin privé `photobooth-duo` est créé et relié à la production, et le parcours à deux a été joué en ligne. Reste à vérifier, dans le tableau de bord Vercel, que les fichiers portent bien une date d'effacement à sept jours.
 - [ ] Avis par courriel : créer une clé Resend et définir `RESEND_API_KEY` et `AVIS_EMAIL` dans Vercel (voir le README). En attendant, le formulaire passe par Instagram.
 - [ ] Paroles affichées en ligne : elles ont leurs propres droits, distincts de ceux de l'enregistrement. Seul l'usage du morceau a été confirmé.
 
