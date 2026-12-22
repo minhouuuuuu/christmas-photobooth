@@ -1,0 +1,21 @@
+node_modules
+.next
+out
+.env*
+.DS_Store
+# musique personnelle : ne pas publier dans le dépôt
+public/audio/music.mp3
+# captures personnelles
+refs/
+
+# extrait tiré de la musique personnelle : mêmes droits, même règle
+public/audio/extrait.*
+# générés
+.vercel
+*.tsbuildinfo
+next-env.d.ts
+coverage
+test-results
+playwright-report
+/captures
+*.pem

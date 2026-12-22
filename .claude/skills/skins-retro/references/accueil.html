@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Christmas Photobooth, accueil de référence</title>
+<!-- Depuis la racine du projet : npx serve . puis /.claude/skills/skins-retro/references/accueil.html
+     Référence visuelle, pas du code de production : à porter en composants React. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500&family=Old+Standard+TT:ital@0;1&family=Pinyon+Script&display=swap&subset=vietnamese">
+<style>
+  body { margin: 0; color: #26281D; font: 16px "Be Vietnam Pro", sans-serif; }
+  #scene { position: relative; height: 100svh; overflow: hidden; }
+  #tableau { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 75%; }
+  canvas { position: absolute; left: 0; top: 0; }
+  #grain { position: absolute; inset: 0; mix-blend-mode: soft-light; opacity: .45; pointer-events: none; }
+  #entrer { position: absolute; transform: translateX(-50%); height: 48px; padding: 0 26px; border: 0; border-radius: 8px; background: #F3F5EC; color: inherit; font: 500 16px "Be Vietnam Pro"; cursor: pointer; box-shadow: 0 3px 0 #B9B79F, 0 8px 18px #0007; }
+  #entrer:active { translate: 0 2px; box-shadow: 0 1px 0 #B9B79F, 0 4px 10px #0007; }
+  #entrer:focus-visible { outline: 3px solid #326384; outline-offset: 3px; }
+  .etiquette { position: absolute; bottom: 16px; padding: 8px 12px; background: #F3F5EC; font-size: 13px; line-height: 1.4; box-shadow: 0 1px 3px #0005; }
+  .etiquette a { color: #326384; }
+  #credit { left: 16px; } #cartel { right: 16px; font-family: "Old Standard TT", serif; }
+  @media (max-width: 599px) { #tableau { object-position: 80% 60%; } #cartel { display: none; } }
+</style>
+<main id="scene">
+  <img id="tableau" src="../../../../public/paintings/bg-3.jpg" alt="Claude Monet, Argenteuil">
+  <canvas id="fond"></canvas><canvas id="rideau"></canvas><canvas id="devant"></canvas><div id="grain"></div>
+  <button id="entrer">Vào chụp</button>
+  <div id="credit" class="etiquette">Làm bởi <a href="https://nguyen-minh.dev" target="_blank" rel="noopener">Nguyen Minh</a></div>
+  <div id="cartel" class="etiquette">Claude Monet, <i>Argenteuil</i>, 1872</div>
+</main>
+<script type="module">
+import * as S from '../scripts/skins.js';
+import { tissu } from '../../seance-musique/scripts/bruitages.js';
+const $ = (id) => document.getElementById(id), P = S.PALETTE;
+const image = (n) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.src = `../../../../public/paintings/${n}.jpg`; });
+const [b1, b2, b3, b4] = await Promise.all(['bg-1', 'bg-2', 'bg-3', 'bg-4'].map(image));
+await Promise.all(['40px "Pinyon Script"', '500 16px "Be Vietnam Pro"', 'italic 16px "Old Standard TT"'].map((f) => document.fonts.load(f, 'Vào chụp ả')));
+$('grain').style.backgroundImage = `url(${S.tuileGrain().toDataURL()})`;
+
+let porte, ouvert = 0;
+function prendre(id, W, H) { const c = $(id), d = Math.min(2, devicePixelRatio || 1); c.width = W * d; c.height = H * d; c.style.width = W + 'px'; c.style.height = H + 'px'; const x = c.getContext('2d'); x.scale(d, d); return x; }
+const dans = (c, x, y, f) => { c.save(); c.translate(x, y); f(); c.restore(); };
+
+function dessiner() {
+  const W = innerWidth, H = innerHeight, mob = W < 600, k = mob ? Math.min(W / 390, H / 844) : Math.min(H / 900, W / 1200);
+  const L = (mob ? 318 : 500) * k, T = (mob ? 560 : 590) * k, pan = (mob ? 26 : 122) * k;
+  const X = mob ? (W - L) / 2 : Math.min(W - L - 40, W * .56), Y = mob ? 150 * k : H - T - 64 * k;
+  // 1. derrière le rideau : ombre au sol, caisse, intérieur, viseur, carreaux
+  const c = prendre('fond', W, H);
+  c.save(); c.shadowColor = 'rgba(30,32,22,.72)'; c.shadowBlur = 18; c.shadowOffsetX = -4000; c.fillStyle = '#000'; c.beginPath(); // ombre douce sans ctx.filter
+  [[8, T - 2], [L, T - 2], [L - 30 * k, T + 18 * k], [-(mob ? 40 : 150) * k, T + 24 * k]].forEach(([a, b], i) => (i ? c.lineTo(X + a + 4000 / 1, Y + b) : c.moveTo(X + a + 4000, Y + b))); c.fill(); c.restore();
+  dans(c, X, Y, () => S.laque(c, L, T, { seed: 4 }));
+  const x = X + pan, w = L - 2 * pan, y = Y + 30 * k, h = T - 44 * k, sol = (mob ? 86 : 96) * k; porte = { x, y, w, h: h - (mob ? 34 : 40) * k };
+  const [i, ic] = S.toile(w, h - sol); S.laque(ic, w, h - sol, { base: '#4A3A2A', seed: 12 }); c.drawImage(i, x, y);
+  const g = c.createLinearGradient(0, y, 0, y + h - sol); g.addColorStop(0, 'rgba(10,8,5,.75)'); g.addColorStop(.4, 'rgba(10,8,5,.35)'); g.addColorStop(1, 'rgba(10,8,5,.6)'); c.fillStyle = g; c.fillRect(x, y, w, h - sol);
+  const vw = w * .62, vh = vw * .8; dans(c, x + (w - vw) / 2, y + 70 * k, () => { c.drawImage(b1, 700, 200, 1500, 1200, 12 * k, 12 * k, vw - 24 * k, vh - 24 * k); S.cadreMusee(c, vw, vh, { e: 16 * k }); });
+  S.sol(c, x, y + h - sol, w, sol, S.gachBong(96), { rang: 4.4 });
+  // 2. devant : encadrement, vitrine, fente, couronne, papier, enseigne, guirlandes
+  const d = prendre('devant', W, H);
+  dans(d, X - 12 * k, Y - 16 * k, () => { S.laque(d, L + 24 * k, 30 * k, { seed: 8 }); S.moulure(d, 0, 0, L + 24 * k, 30 * k, { e: 5 * k }); });
+  d.fillStyle = 'rgba(12,13,8,.45)'; d.fillRect(X, Y + 14 * k, L, 9 * k);
+  S.moulure(d, x - 7 * k, y - 7 * k, w + 14 * k, h + 7 * k, { e: 7 * k });
+  dans(d, X - 8 * k, Y + T - 16 * k, () => { S.laque(d, L + 16 * k, 18 * k, { base: '#2C3425', seed: 21 }); S.moulure(d, 0, 0, L + 16 * k, 18 * k, { e: 3 * k }); });
+  if (!mob) {
+    for (const px of [X, X + L - pan]) S.moulure(d, px + 14 * k, Y + 36 * k, pan - 30 * k, T - 66 * k, { e: 7 * k });
+    const ex = X + 27 * k, ey = Y + 64 * k, ew = pan - 56 * k, eh = 236 * k; S.laiton(d, ex - 5, ey - 5, ew + 10, eh + 10, { rayon: 2 });
+    const l = d.createLinearGradient(0, ey, 0, ey + eh); l.addColorStop(0, '#FFF6DF'); l.addColorStop(1, '#EBCB8C'); d.fillStyle = l; d.fillRect(ex, ey, ew, eh);
+    dans(d, ex + 15 * k, ey + 26 * k, () => { d.rotate(-.05); const sw = ew - 28 * k, sh = 180 * k; S.papier(d, sw, sh, { contour: S.bordDentele(sw, sh, { pas: 6, creux: 1.2 }) });
+      [[b4, 700, 420], [b1, 1000, 300], [b2, 700, 500], [b3, 1300, 1150]].forEach(([im, ox, oy], n) => { d.save(); d.globalCompositeOperation = 'source-over'; d.drawImage(im, ox, oy, 1100, 800, 4 * k, (5 + n * 40) * k, sw - 8 * k, 36 * k); d.globalCompositeOperation = 'saturation'; d.fillStyle = '#808080'; d.fillRect(4 * k, (5 + n * 40) * k, sw - 8 * k, 36 * k); d.restore(); }); });
+    S.fente(d, X + 34 * k, Y + 356 * k, pan - 70 * k, 8 * k);
+    dans(d, X + 22 * k, Y + 440 * k, () => { S.laque(d, pan - 44 * k, 56 * k, { base: P.bois, seed: 9 }); d.fillStyle = 'rgba(10,8,5,.6)'; d.fillRect(6 * k, 5 * k, pan - 56 * k, 20 * k); S.moulure(d, 0, 0, pan - 44 * k, 56 * k, { e: 4 * k }); });
+    dans(d, X + L - pan / 2, Y + 118 * k, () => { d.shadowColor = 'rgba(0,0,0,.4)'; d.shadowBlur = 6; d.shadowOffsetY = 3; S.couronne(d, 43 * k); });
+    dans(d, X + L - pan + 22 * k, Y + 196 * k, () => { d.rotate(.025); const pw = pan - 44 * k, ph = 128 * k; S.papier(d, pw, ph, { contour: S.bordDechire(pw, ph, { rugosite: 4 }) }); d.fillStyle = P.encre; d.font = `italic ${14 * k}px "Old Standard TT"`; d.textAlign = 'center'; ['8 kiểu', '1 bài hát', '2 dải ảnh'].forEach((t, n) => d.fillText(t, pw / 2, (42 + n * 25) * k)); });
+  }
+  const sw = (mob ? 288 : 400) * k, sh = (mob ? 60 : 74) * k; for (const p of [.28, .72]) S.laiton(d, X + L * p - 4, Y - 46 * k, 8 * k, 34 * k, { rayon: 1 });
+  S.enseigne(d, X + (L - sw) / 2, Y - 46 * k - sh, sw, sh, 'Christmas Photobooth');
+  if (H > 700) S.guirlande(d, mob ? [[-10, 8], [W / 2, 14], [W + 10, 8]] : [[-20, 6], [W * .33, 12], [W * .66, 12], [W + 20, 6]], { par: mob ? 5 : 7, fleche: mob ? 16 : 24 });
+  S.guirlande(d, [[X - 12 * k, Y + 12 * k], [X + L / 2, Y + 14 * k], [X + L + 12 * k, Y + 12 * k]], { par: mob ? 4 : 6, fleche: 9 * k, seed: 6 });
+  $('entrer').style.left = x + w / 2 + 'px'; $('entrer').style.top = y + h * .52 + 'px'; tirer(ouvert);
+}
+let ctxRideau; function tirer(o, res = 1) { ouvert = o; const c = ctxRideau && !ctxRideau.perime ? ctxRideau : (ctxRideau = prendre('rideau', innerWidth, innerHeight)); c.clearRect(0, 0, innerWidth, innerHeight); dans(c, porte.x, porte.y, () => S.rideau(c, porte.w, porte.h, { ouvert: o, res })); }
+dessiner(); addEventListener('resize', () => { ctxRideau = null; dessiner(); });
+
+$('entrer').onclick = () => {
+  const audio = new AudioContext(); tissu(audio, audio.destination, audio.currentTime + .02, .95); $('entrer').hidden = true;
+  const doux = matchMedia('(prefers-reduced-motion: reduce)').matches, t0 = performance.now(), duree = doux ? 1 : 950;
+  requestAnimationFrame(function pas(t) { const p = Math.min(1, Math.max(0, (t - t0) / duree)); tirer(.92 * (1 - (1 - p) ** 3), p < 1 ? .5 : 1); if (p < 1) requestAnimationFrame(pas); });
+};
+document.title = 'ok'; if (new URLSearchParams(location.search).has('ouvert')) tirer(.92);
+</script>
+</html>
