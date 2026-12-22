@@ -24,7 +24,7 @@ type Onglet = (typeof ONGLETS)[number][0];
 const EDITE: Partial<Record<Onglet, 'sticker' | 'text'>> = { tabSticker: 'sticker', tabText: 'text' };
 
 export function Atelier() {
-  const t = useTranslations(), { h, selection, verso } = useDeco(), { w: W, h: H } = useEcran(), [onglet, setOnglet] = useState<Onglet>('tabFrame'), contenu = useRef<HTMLDivElement>(null);
+  const t = useTranslations(), { h, selection, verso } = useDeco(), { w: W, h: H, bas } = useEcran(), [onglet, setOnglet] = useState<Onglet>('tabFrame'), contenu = useRef<HTMLDivElement>(null);
   const { photos, format, film } = useStudio(), { legende } = useLegende(), mot = useCadeau((x) => x.cadeau?.message ?? '');
 
   // on arrive avec une composition déjà jolie ; si les photos n'ont pas changé, on retrouve la sienne
@@ -43,7 +43,7 @@ export function Atelier() {
   useEffect(() => { contenu.current?.scrollTo(0, 0); }, [onglet]);
   if (!h) return <Decor id="bg-1"><p role="status" className="sr-only">{t('preparing')}</p></Decor>;
   const s = h.present, choisi = verso === null ? s.items.find((i) => i.id === selection) : undefined, large = W >= 900, bande = verso === null && s.canvas !== 'alone' && selection?.startsWith('bande-') ? selection : null;
-  const basse = H < 700, panneau = large ? { left: W - 436, top: 16, width: 420, height: H - 32 } : { left: 0, top: H - (basse ? 236 : 262), width: W, height: basse ? 236 : 262 };
+  const HAUT = 248 + bas, panneau = large ? { left: W - 436, top: 16, width: 420, height: H - 32 } : { left: 0, top: H - HAUT, width: W, height: HAUT };
   const place = large ? { x: 24, y: 72, w: W - 436 - 48, h: H - 72 - 84 } : { x: 10, y: 64, w: W - 20, h: H - 64 - panneau.height - 58 };
 
   const outil = (Icone: LucideIcon, nom: string, onClick: () => void, inactif = false, appuye?: boolean, court?: string) => <button key={nom} type="button" aria-label={nom} title={nom} aria-pressed={appuye} disabled={inactif} onClick={onClick} className={`outil ${court ? 'outil-nomme' : ''}`}><Icone aria-hidden size={20} strokeWidth={1.5} />{court && <span aria-hidden>{court}</span>}</button>;
@@ -53,8 +53,8 @@ export function Atelier() {
   return (
     <Decor id="bg-1">
       <div aria-hidden className="absolute inset-0" onPointerDown={() => useDeco.setState({ selection: null })} />
-      <div className="pointer-events-none absolute grid place-items-center" style={{ left: place.x, top: place.y, width: place.w, height: place.h }}><Toile scene={s} w={place.w} h={place.h} /></div>
-      <div className="absolute flex justify-center px-2" style={{ left: large ? 0 : 0, width: large ? W - 436 : W, top: place.y + place.h + (large ? 16 : 6) }}>
+      <div className="pointer-events-none absolute grid place-items-center" style={{ left: place.x, top: place.y, width: place.w, height: place.h }}><Toile scene={s} w={place.w} h={place.h} prevoir={onglet === 'tabFrame'} /></div>
+      <div className="absolute flex justify-center px-2" style={{ left: 0, width: large ? W - 436 : W, top: place.y + place.h + (large ? 16 : 6) }}>
         <div className="barre" role="toolbar">
           {bande ? <>
             {outil(RotateCcwSquare, t('turnLeft'), () => quartDeTour(bande, -1))}{outil(RotateCwSquare, t('turn'), () => quartDeTour(bande, 1))}{outil(LocateFixed, t('resetPlace'), () => replacer(bande), !s.strips[Number(bande.slice(6))]?.pose)}{outil(Undo2, t('undo'), defaire, !h.passe.length)}
@@ -70,9 +70,9 @@ export function Atelier() {
       </div>
       <div className={`panneau ${large ? 'panneau-cote' : ''}`} style={{ ...panneau, paddingBottom: 'env(safe-area-inset-bottom)' }}>
         {verso !== null ? <PanneauVerso k={verso} /> : <>
-          <div role="tablist" className="onglets">{ONGLETS.map(([id, Icone]) => <button key={id} type="button" role="tab" aria-selected={onglet === id} onClick={() => { setOnglet(id); if (!choisi || choisi.kind !== EDITE[id]) useDeco.setState({ selection: null }); }} className="onglet"><Icone aria-hidden size={18} strokeWidth={1.5} />{t(id)}</button>)}</div>
-          <div ref={contenu} role="tabpanel" key={onglet} className={`contenu ${large ? 'contenu-large' : ''} ${onglet === 'tabFilm' ? '' : 'contenu-colonne'}`}>
-            {onglet === 'tabFrame' && <PanneauCadres s={s} />}{onglet === 'tabSticker' && <PanneauStickers s={s} />}{onglet === 'tabText' && <PanneauTexte s={s} />}{onglet === 'tabFilm' && <PanneauFilm s={s} />}{onglet === 'tabBack' && <PanneauFond s={s} />}
+          <div role="tablist" className="onglets" style={{ '--n': ONGLETS.findIndex(([id]) => id === onglet) } as React.CSSProperties}><i aria-hidden className="onglet-actif" />{ONGLETS.map(([id, Icone]) => <button key={id} type="button" role="tab" aria-selected={onglet === id} onClick={() => { setOnglet(id); if (!choisi || choisi.kind !== EDITE[id]) useDeco.setState({ selection: null }); }} className="onglet"><Icone aria-hidden size={18} strokeWidth={1.5} />{t(id)}</button>)}</div>
+          <div ref={contenu} role="tabpanel" key={onglet} className={`contenu ${large ? 'contenu-large' : 'contenu-bas'} ${large && onglet !== 'tabFilm' ? 'contenu-colonne' : ''}`}>
+            {onglet === 'tabFrame' && <PanneauCadres s={s} />}{onglet === 'tabSticker' && <PanneauStickers s={s} large={large} />}{onglet === 'tabText' && <PanneauTexte s={s} />}{onglet === 'tabFilm' && <PanneauFilm s={s} large={large} />}{onglet === 'tabBack' && <PanneauFond s={s} large={large} />}
           </div>
         </>}
       </div>

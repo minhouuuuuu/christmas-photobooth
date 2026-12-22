@@ -15,12 +15,12 @@ test('nouvelle séance : on demande avant d’effacer, puis on est prêt à phot
   await expect(page.locator(etape('booth'))).toBeVisible(); await expect(nomme(page, 'Bắt đầu chụp')).toBeEnabled();
 });
 
-test('décorer : sticker, geste, annuler, dos, export identique à l’écran, aucun envoi', async ({ page }) => {
+test('décorer : sticker, geste, annuler, dos, export identique à l’écran, aucun envoi', async ({ page, isMobile }) => {
   test.setTimeout(60_000); const sorties: string[] = [], erreurs: string[] = [];
   page.on('request', (r) => { if (r.method() !== 'GET' || !/^(http:\/\/localhost:3217|blob:|data:)/.test(r.url())) sorties.push(r.url()); }); page.on('pageerror', (e) => erreurs.push(e.message));
   await imprimer(page); await nomme(page, 'Trang trí').click();
   const c = page.locator('[data-composition]'); await expect(c).toBeVisible();
-  await page.getByRole('tab', { name: 'Sticker' }).click(); await nomme(page, 'Nơ dây dài').click();
+  await page.getByRole('tab', { name: 'Sticker' }).click(); if (isMobile) await nomme(page, 'Nơ và ren').click(); await nomme(page, 'Nơ dây dài').click();
   const poignee = nomme(page, 'Xoay và phóng to'); await expect(poignee).toBeVisible();
   // glisser : le sticker suit, et une seule annulation le ramène
   const avant = (await poignee.boundingBox())!;

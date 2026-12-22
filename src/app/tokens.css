@@ -20,6 +20,7 @@
   --trait: color-mix(in srgb, var(--encre), transparent 76%);          /* contour au repos */
   --trait-fort: color-mix(in srgb, var(--encre), transparent 40%);     /* contour survolé */
   --tuile: #ECEBE1;
+  --bas: env(safe-area-inset-bottom, 0px);                                /* lu aussi par useEcran */
 
   --courbe: cubic-bezier(.2, .7, .2, 1);
   --rapide: 220ms; --fort: 900ms;

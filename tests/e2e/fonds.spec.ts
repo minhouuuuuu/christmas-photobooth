@@ -25,11 +25,11 @@ test('déco : motif, image à soi, couleur de sticker', async ({ page, isMobile 
   await page.locator('input[type=file][multiple]').setInputFiles([1, 2, 3, 4].map((n) => `public/paintings/opt/bg-${n}-900.webp`)); await nomme(page, 'In ảnh').click(); await page.locator('[data-fini="true"]').waitFor({ timeout: 15_000 }); await nomme(page, 'Trang trí').click();
   const c = page.locator('[data-composition]'); await c.waitFor(); await page.waitForTimeout(500);
   const coin = () => c.evaluate((x: HTMLCanvasElement) => { const v = document.createElement('canvas'); v.width = 60; v.height = 75; const g = v.getContext('2d')!; g.drawImage(x, 0, 0, 60, 75); return [...g.getImageData(1, 40, 2, 8).data].join(); });
-  const velours = await coin(); await page.getByRole('tab', { name: 'Nền' }).click(); await nomme(page, 'Caro đỏ').click(); await expect.poll(coin).not.toBe(velours); const vichy = await coin();
+  const velours = await coin(); await page.getByRole('tab', { name: 'Nền' }).click(); if (isMobile) await nomme(page, 'Hoạ tiết').click(); await nomme(page, 'Caro đỏ').click(); await expect.poll(coin).not.toBe(velours); const vichy = await coin();
   await page.getByLabel('Tải ảnh nền').last().setInputFiles({ name: 'x.png', mimeType: 'image/png', buffer: Buffer.from('non') }); await expect(page.getByText('Không mở được ảnh này').first()).toBeVisible();
   await page.getByLabel('Tải ảnh nền').last().setInputFiles(MIEN); await expect.poll(coin).not.toBe(vichy); const pose = await coin(); await regler(page); await expect.poll(coin).not.toBe(pose); await expect(nomme(page, 'Căn chỉnh')).toHaveAttribute('aria-pressed', 'true');
   if (!isMobile) { expect(await page.locator('.contenu').evaluate((x) => [x, ...x.querySelectorAll('.rangee, .puces')].every((e) => e.scrollWidth <= e.clientWidth))).toBe(true); await expect(nomme(page, 'Chỉ dải ảnh')).toBeInViewport({ ratio: 1 }); }      // sur ordinateur, rien ne défile de côté
-  await page.getByRole('tab', { name: 'Sticker' }).click(); await nomme(page, 'Nơ dây dài').click(); await expect(nomme(page, 'Xoay và phóng to')).toBeVisible();
+  await page.getByRole('tab', { name: 'Sticker' }).click(); if (isMobile) await nomme(page, 'Nơ và ren').click(); await nomme(page, 'Nơ dây dài').click(); await expect(nomme(page, 'Xoay và phóng to')).toBeVisible();
   const pastilles = page.locator('.pastille'); await pastilles.nth(3).click(); await expect(pastilles.nth(3)).toHaveAttribute('aria-pressed', 'true');
   await nomme(page, 'Xong').click(); await expect(nomme(page, 'Chia sẻ')).toBeEnabled({ timeout: 15_000 }); expect(sorties).toEqual([]);
 });
