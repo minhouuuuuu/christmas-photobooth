@@ -1,19 +1,19 @@
 import { audio } from '@/lib/audio/moteur';
 import { obturateur, top } from '@/lib/audio/bruitages';
 import type { Piste } from '@/lib/audio/pistes';
-import { calendrier } from '@/lib/audio/tempo';
+import { calendrier, RYTHME } from '@/lib/audio/tempo';
 
-/** Instants en secondes depuis le départ. `debuts[i]` : la pose i commence, `photos[i]` : elle est prise. */
-export type Plan = { avant: number; tops: number[]; debuts: number[]; photos: number[]; unite: number; fin: number };
+/** `unite` : durée d'un chiffre du décompte, `temps` : un temps de la musique. Instants en secondes depuis le départ. `debuts[i]` : la pose i commence, `photos[i]` : elle est prise. */
+export type Plan = { avant: number; tops: number[]; debuts: number[]; photos: number[]; unite: number; temps: number; fin: number };
 
 export function planMusique(piste: Piste, poses: number): Plan {
-  const c = calendrier(piste.carte, { poses });
-  return { avant: 3 * c.temps, tops: [-3, -2, -1].map((n) => n * c.temps), debuts: c.photos.map((_, i) => (i ? c.photos[i - 1] : 0)), photos: c.photos, unite: c.temps, fin: c.fin };
+  const c = calendrier(piste.carte, { poses, ...RYTHME });
+  return { avant: 3 * c.temps, tops: [-3, -2, -1].map((n) => n * c.temps), debuts: c.photos.map((_, i) => (i ? c.photos[i - 1] : 0)), photos: c.photos, unite: c.temps * Math.max(1, Math.round(1 / c.temps)), temps: c.temps, fin: c.fin };
 }
 /** À son rythme : `delai` secondes par pose, puis 1,4 s pour voir la photo. */
 export function planLibre(delai: number, poses: number, apercu = 1.4): Plan {
   const debuts = Array.from({ length: poses }, (_, i) => i * (delai + apercu)), photos = debuts.map((d) => d + delai);
-  return { avant: 0, tops: photos.flatMap((t) => [t - 3, t - 2, t - 1]), debuts, photos, unite: 1, fin: photos[poses - 1] + apercu };
+  return { avant: 0, tops: photos.flatMap((t) => [t - 3, t - 2, t - 1]), debuts, photos, unite: 1, temps: 1, fin: photos[poses - 1] + apercu };
 }
 
 export type Instant = { i: number; avance: number; restant: number; avantPhoto: number };
@@ -54,9 +54,9 @@ export function jouer({ plan, piste, surImage, surPhoto, surFin }: Options) {
     if (piste?.tampon) {
       source = son.ctx.createBufferSource(); source.buffer = piste.tampon;
       const g = son.ctx.createGain(); source.connect(g).connect(son.musique);
-      const sortie = depart + plan.fin; g.gain.setValueAtTime(1, sortie - plan.unite * 2); g.gain.linearRampToValueAtTime(0.0001, sortie + 0.6);
+      const sortie = depart + plan.fin; g.gain.setValueAtTime(1, sortie - plan.temps * 3); g.gain.linearRampToValueAtTime(0.0001, sortie + 0.6);
       source.start(depart, piste.decalage); source.stop(sortie + 0.7);
-    } else if (piste) for (let t = 0, i = 0; t < plan.fin; t += plan.unite, i++) if (!plan.photos.some((p) => Math.abs(p - t) < 0.1)) top(son.ctx, bus, depart + t, i % piste.carte.tempsParMesure === 0);
+    } else if (piste) for (let t = 0, i = 0; t < plan.fin; t += plan.temps, i++) if (!plan.photos.some((p) => Math.abs(p - t) < 0.1)) top(son.ctx, bus, depart + t, i % piste.carte.tempsParMesure === 0);
   }
   // onglet caché ou appel : tout s'arrête, puis reprend à la pose en cours
   const visibilite = () => {

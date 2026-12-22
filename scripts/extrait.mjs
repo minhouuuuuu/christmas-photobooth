@@ -11,5 +11,5 @@ const pcm = w.subarray(o + 8 + Math.round(debut * 44100) * 4, o + 8 + Math.round
 const t = Buffer.alloc(44); t.write('RIFF', 0); t.writeUInt32LE(36 + pcm.length, 4); t.write('WAVEfmt ', 8); t.writeUInt32LE(16, 16); t.writeUInt16LE(1, 20); t.writeUInt16LE(2, 22);
 t.writeUInt32LE(44100, 24); t.writeUInt32LE(176400, 28); t.writeUInt16LE(4, 32); t.writeUInt16LE(16, 34); t.write('data', 36); t.writeUInt32LE(pcm.length, 40);
 writeFileSync(b, Buffer.concat([t, pcm]));
-execFileSync('afconvert', ['-f', 'm4af', '-d', 'aac', '-b', '128000', b, 'public/audio/extrait.m4a']);
+execFileSync('afconvert', ['-f', 'm4af', '-d', 'aac', '-b', '96000', b, 'public/audio/extrait.m4a']);
 rmSync(d, { recursive: true });

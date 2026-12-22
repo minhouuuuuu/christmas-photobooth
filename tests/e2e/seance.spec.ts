@@ -7,13 +7,13 @@ async function entrer(page: Page) {
 }
 
 test('en musique @rythme : huit poses à l’heure, puis la machine part seule', async ({ page }) => {
-  test.setTimeout(60_000);
+  test.setTimeout(100_000);
   const sorties: string[] = [];
   page.on('request', (r) => { if (r.method() !== 'GET' || !r.url().startsWith('http://localhost:3217') && !r.url().startsWith('blob:') && !r.url().startsWith('data:')) sorties.push(`${r.method()} ${r.url()}`); });
   await entrer(page);
   await page.getByRole('button', { name: 'Bắt đầu chụp' }).click();
   await expect(page.getByRole('button', { name: 'Tựa đầu vào nhau' })).toBeVisible();
-  const mesure = page.waitForFunction(() => { const v = document.querySelector<HTMLElement>('[data-ecart-max]')?.dataset.ecartMax; if (v) (window as never as { e: string }).e = v; return document.querySelector('main[data-etape="review"]') !== null; }, undefined, { timeout: 40_000, polling: 'raf' });
+  const mesure = page.waitForFunction(() => { const v = document.querySelector<HTMLElement>('[data-ecart-max]')?.dataset.ecartMax; if (v) (window as never as { e: string }).e = v; return document.querySelector('main[data-etape="review"]') !== null; }, undefined, { timeout: 55_000, polling: 'raf' });
   await mesure;
   const ecart = Number(await page.evaluate(() => (window as never as { e: string }).e));
   test.info().annotations.push({ type: 'écart max (ms)', description: String(ecart) }); console.log('écart max', ecart, 'ms');
@@ -33,8 +33,9 @@ test('à son rythme sans audio : 3 carrées, puis refaire et échanger', async (
   await entrer(page);
   await page.getByRole('combobox', { name: 'Cách chụp' }).selectOption('libre');
   await page.getByRole('combobox', { name: 'Khổ ảnh' }).selectOption('strip3');
+  await page.getByRole('combobox', { name: 'Hẹn giờ' }).selectOption('3');
   await page.getByRole('button', { name: 'Bắt đầu chụp' }).click();
-  await expect(page.locator(etape('review'))).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator(etape('review'))).toBeVisible({ timeout: 30_000 });
   await expect(page.getByRole('button', { name: /^Tấm \d$/ })).toHaveCount(3);
   await page.waitForTimeout(3500);
   await expect(page.locator(etape('review'))).toBeVisible();                 // pas de départ automatique hors musique
@@ -70,6 +71,7 @@ test('import : le format s’adapte, un fichier illisible est signalé, la machi
 test('caméra coupée en pleine séance : les poses prises restent', async ({ page }) => {
   await entrer(page);
   await page.getByRole('combobox', { name: 'Cách chụp' }).selectOption('libre');
+  await page.getByRole('combobox', { name: 'Hẹn giờ' }).selectOption('3');
   await page.getByRole('button', { name: 'Bắt đầu chụp' }).click();
   await page.waitForTimeout(3600);
   await page.locator('video').evaluate((v: HTMLVideoElement) => (v.srcObject as MediaStream).getVideoTracks()[0].dispatchEvent(new Event('ended')));

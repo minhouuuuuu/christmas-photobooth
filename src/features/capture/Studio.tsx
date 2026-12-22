@@ -53,9 +53,9 @@ export function Studio({ geo, pret, prendre }: Props) {
     const morceau = enMusique && a ? (piste ?? (await Promise.race([pistePrincipale(a.ctx), pause(6000).then(() => null)]))) : null;
     for (let k = 0; a && a.ctx.state !== 'running' && k < 8; k++) await pause(50);
     const secours = { id: 'principal' as const, tampon: null, decalage: 0, carte: { bpm: 107.8, tempsParMesure: 4, premierTemps: 0, debut: 0 }, droitsConfirmes: false };
-    const plan = enMusique ? planMusique(morceau ?? secours, aFaire.length) : planLibre(cibles ? 3 : delai, aFaire.length);
+    const plan = enMusique ? planMusique(morceau ?? secours, aFaire.length) : planLibre(delai, aFaire.length);
     const liste = choisirPoses(guide, n); setPoses(liste); setCases(aFaire); setI(0); setEtat('seance');
-    const duree = enMusique ? 0.7 : 1.4, fort = useStudio.getState().flash; let finApercu = -1, dernierI = 0, dernierC = 0;
+    const duree = 1.4, fort = useStudio.getState().flash; let finApercu = -1, dernierI = 0, dernierC = 0;
 
     arret.current = jouer({
       plan, piste: enMusique ? (morceau ?? secours) : null,
@@ -146,7 +146,7 @@ export function Studio({ geo, pret, prendre }: Props) {
 
 function Choix({ label, valeur, changer, options }: { label: string; valeur: string; changer: (v: string) => void; options: [string, string][] }) {
   return (
-    <select aria-label={label} title={label} value={valeur} onChange={(e) => changer(e.target.value)} className="choix">
+    <select aria-label={label} title={label} value={valeur} onChange={(e) => changer(e.target.value)} onPointerDown={(e) => { e.currentTarget.dataset.souris = ""; }} onKeyDown={(e) => { delete e.currentTarget.dataset.souris; }} onBlur={(e) => { delete e.currentTarget.dataset.souris; }} className="choix">
       {options.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
     </select>
   );

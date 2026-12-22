@@ -1,10 +1,10 @@
 import carte from './carte.json';
-import { calendrier, estimerTempo, type Carte } from './tempo';
+import { calendrier, estimerTempo, RYTHME, type Carte } from './tempo';
 
 export type Piste = { id: 'principal' | 'perso'; tampon: AudioBuffer | null; decalage: number; carte: Carte; droitsConfirmes: boolean };
 
-/** Le mp3 du dossier public/audio. À passer à `true` seulement quand Minh confirme les droits de diffusion en ligne. */
-export const DROITS_CONFIRMES = false;
+/** Le mp3 du dossier public/audio. Droits confirmés par Minh le 22 décembre 2026. */
+export const DROITS_CONFIRMES: boolean = true;
 const enLigne = process.env.NEXT_PUBLIC_VERCEL_ENV === 'production';
 
 async function lire(ctx: BaseAudioContext, url: string) {
@@ -32,6 +32,6 @@ export async function pistePerso(ctx: BaseAudioContext, fichier: File): Promise<
   for (const c of canaux) for (let i = a; i < b; i++) mono[i - a] += c[i] / canaux.length;
   const { bpm, premierTemps } = estimerTempo(mono, sr);
   const c: Carte = { bpm, tempsParMesure: 4, premierTemps: debut + premierTemps, debut };
-  if (tampon.duration - debut < calendrier(c).fin) throw new Error('trop court');
+  if (tampon.duration - debut < calendrier(c, RYTHME).fin) throw new Error('trop court');
   return { id: 'perso', tampon, decalage: debut, carte: c, droitsConfirmes: false };
 }

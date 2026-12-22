@@ -88,6 +88,9 @@
 .choix { flex: none; height: 44px; padding: 0 24px 0 8px; border: 1px solid var(--encre); border-radius: var(--rayon); color: var(--encre); font: 500 var(--t-16)/1.25 var(--f-ui); max-width: 11rem;
   appearance: none; field-sizing: content; background: var(--papier) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2326281D' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 5px center; }
 .sur-sombre :focus-visible { outline-color: var(--papier); }
+/* dans une rangée défilante, le contour passe à l'intérieur ; après un clic, il n'a rien à dire */
+.choix:focus-visible, .sur-sombre .choix:focus-visible { outline: 3px solid var(--seine); outline-offset: -4px; }
+.choix[data-souris]:focus-visible { outline: none; }
 .titre-pose { font: 400 var(--t-28)/1.3 var(--f-titre); color: var(--papier); text-align: center; min-height: 40px; }
 .declencheur { border-radius: 50%; transition: translate var(--rapide) var(--courbe); }
 .declencheur:not(:disabled):hover { translate: 0 -1px; }

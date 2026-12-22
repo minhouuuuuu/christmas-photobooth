@@ -3,6 +3,9 @@
 export type Carte = { bpm: number; tempsParMesure: number; premierTemps: number; debut: number };
 export type Calendrier = { temps: number; mesure: number; parPhoto: number; ecart: number; premier: number; photos: number[]; fin: number };
 
+// Environ 4,5 s par pose : le temps de lire la consigne, de changer de pose et de sourire.
+export const RYTHME = { ecartVise: 4.4, ecartMin: 3.6 };
+
 // ---------- calendrier ----------
 // carte : { bpm, tempsParMesure, premierTemps (s, dans le fichier), debut (s, début de l'extrait) }
 // Rend les instants des tops, des photos et de la fin, en secondes depuis le début de la musique.

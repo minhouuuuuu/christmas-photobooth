@@ -4,7 +4,7 @@ import { Bouton } from '@/components/Bouton';
 import initiale from '@/lib/audio/carte.json';
 import * as Sons from '@/lib/audio/bruitages';
 import { debloquerAudio } from '@/lib/audio/moteur';
-import { calendrier, estimerTempo, tempoTape } from '@/lib/audio/tempo';
+import { calendrier, estimerTempo, RYTHME, tempoTape } from '@/lib/audio/tempo';
 
 const SONS = {
   'Rideau': (c, o, t) => Sons.tissu(c, o, t), 'Métronome': (c, o, t) => [0, 0.5, 1].forEach((d, i) => Sons.top(c, o, t + d, i === 0)), 'Obturateur': Sons.obturateur,
@@ -24,14 +24,14 @@ export function ReglageTempo() {
     const c = onde.current; if (!c || !tampon) return; const W = (c.width = c.clientWidth * 2), H = (c.height = 280), x = c.getContext('2d')!, d = tampon.getChannelData(0), sr = tampon.sampleRate;
     const X = (t: number) => ((t - vue.de) / (vue.a - vue.de)) * W; x.fillStyle = '#326384';
     for (let i = 0; i < W; i++) { const a = Math.floor((vue.de + (i / W) * (vue.a - vue.de)) * sr), n = Math.floor(((vue.a - vue.de) * sr) / W); let m = 0; for (let k = a; k < a + n; k += 4) m = Math.max(m, Math.abs(d[k] ?? 0)); x.fillRect(i, H / 2 - (m * H) / 2, 1, m * H); }
-    const cal = calendrier(carte); x.fillStyle = 'rgba(38,40,29,.45)';
+    const cal = calendrier(carte, RYTHME); x.fillStyle = 'rgba(38,40,29,.45)';
     for (let t = cal.premier; t < carte.duree; t += cal.mesure) x.fillRect(X(carte.debut + t), 0, 2, H);
     x.fillStyle = '#9A2F22'; cal.photos.forEach((p) => x.fillRect(X(carte.debut + p) - 2, 0, 5, H));
   });
   const stop = () => { arret.current?.(); arret.current = null; };
   function jouer() {
     stop(); const a = debloquerAudio(); if (!a || !tampon) return;
-    const cal = calendrier(carte), t0 = a.ctx.currentTime + 0.1, g = a.ctx.createGain(); g.connect(a.bruitages);
+    const cal = calendrier(carte, RYTHME), t0 = a.ctx.currentTime + 0.1, g = a.ctx.createGain(); g.connect(a.bruitages);
     const s = a.ctx.createBufferSource(); s.buffer = tampon; s.connect(a.musique); s.start(t0, carte.debut, carte.duree);
     if (clic) for (let i = 0; i * cal.temps + cal.premier < carte.duree; i++) Sons.top(a.ctx, g, t0 + cal.premier + i * cal.temps, i % carte.tempsParMesure === 0);
     cal.photos.forEach((p) => Sons.obturateur(a.ctx, g, t0 + p));
