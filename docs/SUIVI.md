@@ -36,7 +36,7 @@ Une décision reste valable jusqu'à ce que Minh en change. Quand elle contredit
 - 3,3 s entre deux photos. L'écart a été de 4,5 s, jugé trop lent. Le décompte 3, 2, 1 suit les temps de la musique, environ une demi-seconde par chiffre.
 - La musique commence au premier couplet, et l'usage du morceau est confirmé par Minh depuis le 22 décembre 2026.
 - Pas de slogan dans la cabine.
-- « Chụp tiếp » ramène dans la cabine, pas à l'accueil.
+- « Chụp lượt mới », sur l'écran final, ramène dans la cabine, pas à l'accueil.
 
 **Décoration**
 - Stickers en silhouette d'une seule couleur. Les découpes de tableaux du début ne plaisaient pas.
