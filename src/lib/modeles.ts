@@ -1,3 +1,4 @@
+import { priorite } from '@/features/capture/seance';
 import type { Placement } from './cadrage';
 import { enImage, lireImage, quartDeTour } from './image';
 import { useStudio } from './studio';
@@ -18,10 +19,11 @@ async function creer(c: HTMLCanvasElement): Promise<Modele> {
   const { image, url } = await enImage(c);
   return { id: `m${n++}`, image, url, placement: { x: 0.5, y: image.height > image.width ? 0.3 : 0.5, zoom: 1 } };      // un portrait : les visages sont dans le haut
 }
-/** Rend le nombre de fichiers illisibles. */
+/** Rend le nombre de fichiers illisibles. Le viseur se fige pendant la lecture : l'encodage attend un temps mort, et il n'en laissait presque pas sur un appareil lent. */
 export async function importerModeles(fichiers: File[], places: number, depuis: number | null) {
   const lus: Modele[] = []; let ratees = 0;
-  for (const f of fichiers.slice(0, places)) { try { lus.push(await creer(await lireImage(f, 1600))); } catch { ratees++; } }
+  priorite.photo = true;
+  try { for (const f of fichiers.slice(0, places)) { try { lus.push(await creer(await lireImage(f, 1600))); } catch { ratees++; } } } finally { priorite.photo = false; }
   useStudio.setState((s) => ({ modeles: ranger(s.modeles, lus, places, depuis) })); return ratees;
 }
 const changer = (f: (l: Liste) => Liste) => useStudio.setState((s) => ({ modeles: f(s.modeles) }));

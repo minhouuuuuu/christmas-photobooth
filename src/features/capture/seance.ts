@@ -24,7 +24,7 @@ export function lire(plan: Plan, t: number): Instant {
   return { i, avance: k < 0 ? 1 : Math.min(1, Math.max(0, (t - plan.debuts[i]) / duree)), restant: Math.max(0, Math.ceil(avantPhoto / plan.unite - 1e-6)), avantPhoto };
 }
 
-/** Vrai juste avant une photo : le viseur se fige pour laisser le fil principal au déclenchement. */
+/** Vrai juste avant une photo, ou pendant la lecture des modèles : le viseur se fige pour laisser le fil principal au travail en cours. */
 export const priorite = { photo: false };
 const MARGE = 0.09;
 
