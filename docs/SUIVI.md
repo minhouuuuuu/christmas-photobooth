@@ -11,8 +11,8 @@ Le parcours est complet, de l'accueil au partage, dans les trois langues.
 | | Version |
 | --- | --- |
 | Dernier travail terminé et testé | lot 9 du tableau ci-dessous |
-| En ligne et sur GitHub | lot 8, commit `0cd0633` |
-| À faire ensuite | pousser et mettre en ligne le lot 9, avec l'accord de Minh |
+| En ligne et sur GitHub | lot 9, commit `53fdd42`, mis en ligne le 23 décembre 2026 |
+| À faire ensuite | essai sur un vrai iPhone (voir les points ouverts) |
 
 ## Ce qui a été fait
 
@@ -75,7 +75,6 @@ Prises le 23 décembre 2026 sur un Mac, avec le lot 9.
 ## Points ouverts
 
 **Décisions ou actions de Minh**
-- [ ] Accord pour pousser et mettre en ligne le lot 9.
 - [ ] Avis par courriel : créer une clé Resend et définir `RESEND_API_KEY` et `AVIS_EMAIL` dans Vercel (voir le README). En attendant, le formulaire passe par Instagram.
 - [ ] Paroles affichées en ligne : elles ont leurs propres droits, distincts de ceux de l'enregistrement. Seul l'usage du morceau a été confirmé.
 
