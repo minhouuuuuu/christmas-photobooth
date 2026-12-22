@@ -1,103 +1,111 @@
 'use client';
 import { useTranslations } from 'next-intl';
-import { useEffect, useRef, useState } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import { Bouton } from '@/components/Bouton';
+import { Cadrer } from '@/components/Cadrer';
 import { Decor } from '@/components/Decor';
+import { Reprendre } from '@/components/Reprendre';
+import { depuisCentre, versCentre } from '@/lib/cadrage';
 import { useEcran } from '@/lib/ecran';
 import { aller } from '@/lib/etapes';
-import { fenetre, tirer, type Photo } from '@/lib/film/film';
+import { tirer, type Photo } from '@/lib/film/film';
 import { reglage, type FilmId } from '@/lib/film/presets';
+import { reordonner } from '@/lib/ordre';
 import { emplacements, FORMATS } from '@/lib/scene/formats';
-import { echanger, remplacer, useStudio, vider } from '@/lib/studio';
+import { echanger, remplacer, useStudio } from '@/lib/studio';
 
-function Tirage({ photo, film, w, h }: { photo: Photo; film: FilmId; w: number; h: number }) {
+const Tirage = memo(function Tirage({ photo, film, w, h }: { photo: Photo; film: FilmId; w: number; h: number }) {
   const ref = useRef<HTMLCanvasElement>(null), d = typeof devicePixelRatio === 'number' ? Math.min(2, devicePixelRatio) : 1;
   useEffect(() => { const id = requestAnimationFrame(() => { if (ref.current) tirer(photo, reglage(film), Math.round(w * d), Math.round(h * d), ref.current); }); return () => cancelAnimationFrame(id); }, [photo, film, w, h, d]);
   return <canvas ref={ref} aria-hidden className="block bg-nuage" style={{ width: w, height: h }} />;
-}
+});
+const ATTENTE = 8000;            // avant l'impression automatique
+let montre = false;            // le petit mouvement qui montre qu'une photo se déplace, une fois par visite
+const SEUIL = 6;            // en dessous, c'est un appui, pas un glissement
+type Saisie = { id: string; de: number; x: number; y: number; pointeur: number; el: HTMLElement; parti: boolean };
 
 export function Planche({ note }: { note: string | null }) {
   const t = useTranslations(), { photos, format, film, auto, regler } = useStudio(), { w: W, h: H } = useEcran();
-  const [choisie, setChoisie] = useState<number | null>(null);
-  const [mode, setMode] = useState<'echange' | 'cadre' | null>(null);
-  const [reste, setReste] = useState(3);
+  const [choisie, setChoisie] = useState<string | null>(null), [cadre, setCadre] = useState(false), [minuterie] = useState(auto), liste = useRef<HTMLUListElement>(null);
+  const [glisse, setGlisse] = useState<{ id: string; de: number; vers: number } | null>(null), saisie = useRef<Saisie | null>(null), aGlisse = useRef(false);
 
-  // en musique, la machine démarre seule au bout de 3 s, sauf si on touche à la planche
+  // en musique, la machine démarre seule au bout de 8 s, sauf si on touche à la planche
   useEffect(() => {
     if (!auto) return;
-    const id = setInterval(() => setReste((r) => r - 1), 1000), stop = () => regler({ auto: false });
+    const id = setTimeout(() => { regler({ auto: false }); aller('print'); }, ATTENTE), stop = () => regler({ auto: false });
     addEventListener('pointerdown', stop, { once: true }); addEventListener('keydown', stop, { once: true });
-    return () => { clearInterval(id); removeEventListener('pointerdown', stop); removeEventListener('keydown', stop); };
+    return () => { clearTimeout(id); removeEventListener('pointerdown', stop); removeEventListener('keydown', stop); };
   }, [auto, regler]);
-  useEffect(() => { if (auto && reste <= 0) { regler({ auto: false }); aller('print'); } }, [auto, reste, regler]);
 
   // les photos se présentent déjà dans leurs bandes, comme elles sortiront de la machine
-  const f = FORMATS[format], ratio = f.photo[0] / f.photo[1], n = f.bandes, ecart = 22;
-  const haut = Math.min(H - 76 - 176 - 34, 760, ((Math.min(W - 44, 900) - ecart * (n - 1)) / n) * (f.h / f.w)), k = haut / f.h, cases = emplacements(format);
+  const f = FORMATS[format], n = f.bandes, ecart = 20, panneau = note ? 124 : 92, bas = W < 1024 ? panneau : panneau + 26, cases = emplacements(format);
+  const haut = Math.min(H - 72 - bas - 36, 820, ((Math.min(W - 36, 1000) - ecart * (n - 1)) / n) * (f.h / f.w)), k = haut / f.h, large = f.w * k, incline = n === 2 ? 1.6 : 0;
+  // toutes les photos partagent un même plan : l'une passe d'une bande à l'autre sans être redessinée
+  const centre = (i: number): [number, number] => { const c = cases[i % f.parBande]; return [Math.floor(i / f.parBande) * (large + ecart) + (c.x + c.w / 2) * k, (c.y + c.h / 2) * k]; };
+  const pose = (i: number) => { const b = Math.floor(i / f.parBande), c = cases[i % f.parBande]; return `translate(${b * (large + ecart) + large / 2}px, ${haut / 2}px) rotate(${b ? incline : -incline}deg) translate(${c.x * k - large / 2}px, ${c.y * k - haut / 2}px)`; };
+  const ordre = glisse ? reordonner(photos, glisse.de, glisse.vers, f.parBande) : photos;
+  const i = photos.findIndex((p) => p?.id === choisie), photo = i < 0 ? null : photos[i];
 
-  function toucher(k: number) {
-    if (mode === 'echange' && choisie !== null) { if (k !== choisie) echanger(choisie, k); setMode(null); setChoisie(null); return; }
-    setMode(null); setChoisie(k === choisie ? null : k);
+  // la première photo se soulève et glisse un peu vers la deuxième
+  const [vx, vy] = [cases[1].x - cases[0].x, cases[1].y - cases[0].y].map((v, _, [a, b]) => (v / Math.hypot(a, b)) * 12);
+  useEffect(() => {
+    if (montre || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const id = setTimeout(() => {
+      const li = liste.current?.firstElementChild; if (!li || saisie.current) return; montre = true;
+      li.animate({ zIndex: [2, 2] }, 600); li.firstElementChild!.animate([{ translate: '0 0', scale: 1 }, { translate: `${vx}px ${vy}px`, scale: 1.05 }, { translate: '0 0', scale: 1 }], { duration: 600, easing: 'ease-in-out' });
+    }, 700);
+    return () => clearTimeout(id);
+  }, [vx, vy]);
+
+  function bouger(e: React.PointerEvent<HTMLElement>) {
+    const s = saisie.current; if (!s || e.pointerId !== s.pointeur) return; const dx = e.clientX - s.x, dy = e.clientY - s.y;
+    if (!s.parti) { if (Math.hypot(dx, dy) < SEUIL) return; s.parti = aGlisse.current = true; e.currentTarget.setPointerCapture(e.pointerId); setChoisie(null); }
+    s.el.style.setProperty('--dx', `${dx}px`); s.el.style.setProperty('--dy', `${dy}px`);
+    const [x, y] = centre(s.de), loin = (j: number) => { const [a, b] = centre(j); return Math.hypot(a - x - dx, b - y - dy); }, vers = photos.reduce((m, _, j) => (loin(j) < loin(m) ? j : m), s.de);
+    if (glisse?.vers !== vers || glisse.id !== s.id) setGlisse({ id: s.id, de: s.de, vers });
   }
-  const photo = choisie !== null ? photos[choisie] : null;
+  function lacher(garder: boolean) {
+    const s = saisie.current; saisie.current = null; if (!s?.parti) return;
+    s.el.style.removeProperty('--dx'); s.el.style.removeProperty('--dy'); if (garder && glisse) regler({ photos: ordre }); setGlisse(null);
+  }
+  function auClavier(e: React.KeyboardEvent, j: number) {
+    const pas = { ArrowUp: -f.colonnes, ArrowDown: f.colonnes, ArrowLeft: n > 1 ? -f.parBande : -1, ArrowRight: n > 1 ? f.parBande : 1 }[e.key]; if (!pas) return; e.preventDefault();
+    if (j + pas in photos) { const b = e.currentTarget as HTMLElement; echanger(j, j + pas); requestAnimationFrame(() => b.focus()); }
+  }
 
   return (
     <Decor id="bg-4">
-      <div className="absolute inset-x-0 bottom-44 top-19 grid place-items-center">
-        {mode === 'cadre' && photo && choisie !== null
-          ? <Cadreur photo={photo} film={film} ratio={ratio} place={{ w: Math.min(W - 56, 680), h: H - 76 - 176 - 90 }} surChange={(p) => remplacer(choisie, p)} />
-          : (
-            <div className="flex" style={{ gap: ecart }}>
-              {Array.from({ length: n }, (_, b) => (
-                <ul key={b} className="relative bg-[#FBFBF6] shadow-[0_1px_2px_rgb(38_40_29/.4),-6px_12px_24px_rgb(38_40_29/.4)]" style={{ width: f.w * k, height: haut, rotate: n === 2 ? (b ? '1.6deg' : '-1.6deg') : undefined }}>
-                  {cases.map((c, j) => { const i = b * f.parBande + j, p = photos[i]; return p && (
-                    <li key={i} className="absolute" style={{ left: c.x * k, top: c.y * k }}>
-                      <button type="button" aria-label={t('photoN', { n: i + 1 })} aria-pressed={choisie === i} onClick={() => toucher(i)} className="vignette"><Tirage photo={p} film={film} w={c.w * k} h={c.h * k} /></button>
-                    </li>
-                  ); })}
-                </ul>
-              ))}
-            </div>
-          )}
+      <div aria-hidden className="absolute inset-0" onPointerDown={() => setChoisie(null)} />
+      <div className="pointer-events-none absolute inset-x-0 top-18 grid place-items-center" style={{ bottom: bas }}>
+        <div className="planche" style={{ width: large * n + ecart * (n - 1), height: haut }} onPointerMove={bouger} onPointerUp={() => lacher(true)} onPointerCancel={() => lacher(false)}>
+          {Array.from({ length: n }, (_, b) => <div key={b} aria-hidden className="planche-bande" style={{ width: large, height: haut, left: b * (large + ecart), rotate: `${b ? incline : -incline}deg` }} />)}
+          <ul ref={liste}>
+            {ordre.map((p, j) => { const c = cases[j % f.parBande], porte = p && glisse?.id === p.id; return p && (
+              <li key={p.id} data-porte={porte || undefined} style={{ transform: `translate(var(--dx, 0px), var(--dy, 0px)) ${pose(porte ? glisse.de : j)}` }}>
+                <button type="button" aria-label={t('photoN', { n: j + 1 })} aria-pressed={choisie === p.id} className="vignette" onKeyDown={(e) => auClavier(e, j)}
+                  onPointerDown={(e) => { aGlisse.current = false; if (e.button || saisie.current) return; saisie.current = { id: p.id, de: j, x: e.clientX, y: e.clientY, pointeur: e.pointerId, el: e.currentTarget.parentElement!, parti: false }; }}
+                  onClick={() => { if (!aGlisse.current) setChoisie(choisie === p.id ? null : p.id); }}><Tirage photo={p} film={film} w={c.w * k} h={c.h * k} /></button>
+              </li>
+            ); })}
+          </ul>
+        </div>
       </div>
-      <div className="absolute inset-x-0 bottom-0 flex h-44 flex-col items-center justify-center gap-2 bg-papier px-3 pb-[env(safe-area-inset-bottom)]">
-        {mode === 'cadre' ? <Bouton onClick={() => { setMode(null); setChoisie(null); }}>{t('done')}</Bouton>
-          : mode === 'echange' ? <><p>{t('swapHint')}</p><Bouton variante="discret" onClick={() => setMode(null)}>{t('close')}</Bouton></>
-          : photo && choisie !== null ? (
-            <>
-              <Bouton onClick={() => { regler({ cibles: [choisie] }); aller('booth'); }}>{t('retakeOne')}</Bouton>
-              <div className="flex gap-2"><Bouton variante="secondaire" onClick={() => setMode('echange')}>{t('swapPlaces')}</Bouton><Bouton variante="secondaire" onClick={() => setMode('cadre')}>{t('crop')}</Bouton></div>
-            </>
-          ) : (
-            <>
-              <Bouton onClick={() => { regler({ auto: false }); aller('print'); }}>{t('printNow')}</Bouton>
-              <p role="status" className="min-h-6 text-center">{auto ? t('autoPrint', { n: Math.max(1, reste) }) : note}</p>
-              <Bouton variante="discret" onClick={() => { vider(); aller('booth'); }}>{t('startOver')}</Bouton>
-            </>
-          )}
+      <div className="panneau panneau-bas" style={{ height: panneau }}>
+        {note && <p role="status">{note}</p>}
+        {auto && <p role="status" className="sr-only">{t('autoPrint', { n: ATTENTE / 1000 })}</p>}
+        <div className="deux-boutons">
+          {photo ? <>
+            <Bouton variante="secondaire" onClick={() => { regler({ cibles: [i] }); aller('booth'); }}>{t('retakeOne')}</Bouton><Bouton variante="secondaire" onClick={() => setCadre(true)}>{t('crop')}</Bouton>
+          </> : <>
+            <Reprendre variante="secondaire" /><Bouton className="bouton-jauge" onClick={() => { regler({ auto: false }); aller('print'); }}>{minuterie && <i aria-hidden className="jauge" data-arret={!auto || undefined} style={{ animationDuration: `${ATTENTE}ms` }} />}{t('printNow')}</Bouton>
+          </>}
+        </div>
       </div>
+      {cadre && photo && (
+        <Cadrer titre={t('crop')} ratio={f.photo[0] / f.photo[1]} taille={[photo.image.width, photo.image.height]} rendu={(w, h) => <Tirage photo={photo} film={film} w={w} h={h} />}
+          placement={depuisCentre(photo.image.width, photo.image.height, f.photo[0] / f.photo[1], photo.cadrage)} surFermer={() => { setCadre(false); setChoisie(null); }}
+          surChange={(p) => remplacer(i, { ...photo, cadrage: versCentre(photo.image.width, photo.image.height, f.photo[0] / f.photo[1], p) })} />
+      )}
     </Decor>
-  );
-}
-
-/** Recadrer : glisser l'image, zoomer au curseur. Clavier : flèches sur l'image. */
-function Cadreur({ photo, film, ratio, place, surChange }: { photo: Photo; film: FilmId; ratio: number; place: { w: number; h: number }; surChange: (p: Photo) => void }) {
-  const t = useTranslations(), w = Math.min(place.w, place.h * ratio), h = w / ratio, depart = useRef<{ x: number; y: number; c: Photo['cadrage'] } | null>(null);
-  const { image, cadrage: c } = photo, f = fenetre(image.width, image.height, ratio, c);
-  const poser = (x: number, y: number, zoom: number) => {
-    // on garde le centre dans la zone utile, sinon le doigt « patine » au bord
-    const g = fenetre(image.width, image.height, ratio, { x, y, zoom }); surChange({ ...photo, cadrage: { x: (g.x + g.w / 2) / image.width, y: (g.y + g.h / 2) / image.height, zoom } });
-  };
-  return (
-    <div className="bg-papier p-4 shadow-[0_18px_40px_rgb(38_40_29/.35)]">
-      <div
-        tabIndex={0} role="group" aria-label={t('crop')} className="cursor-grab touch-none active:cursor-grabbing"
-        onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); depart.current = { x: e.clientX, y: e.clientY, c }; }}
-        onPointerMove={(e) => { const d = depart.current; if (d) poser(d.c.x - ((e.clientX - d.x) / w) * (f.w / image.width), d.c.y - ((e.clientY - d.y) / h) * (f.h / image.height), c.zoom); }}
-        onPointerUp={() => { depart.current = null; }} onPointerCancel={() => { depart.current = null; }}
-        onKeyDown={(e) => { const p = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (p) { e.preventDefault(); poser(c.x + p[0] * 0.02, c.y + p[1] * 0.02, c.zoom); } }}
-      ><Tirage photo={photo} film={film} w={w} h={h} /></div>
-      <label className="mt-3 flex items-center gap-3">{t('zoomIn')}<input type="range" min={1} max={3} step={0.01} value={c.zoom} onChange={(e) => poser(c.x, c.y, Number(e.target.value))} className="h-11 flex-1 accent-seine" /></label>
-    </div>
   );
 }

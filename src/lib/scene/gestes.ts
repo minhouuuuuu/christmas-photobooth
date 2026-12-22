@@ -28,6 +28,14 @@ export function poignee<T extends Pose>(item: T, depuis: Point, vers: Point, W: 
   const c = [item.x * W, item.y * H], a = [depuis[0] - c[0], depuis[1] - c[1]], b = [vers[0] - c[0], vers[1] - c[1]];
   return { ...item, scale: borner((item.scale * Math.hypot(b[0], b[1])) / Math.max(1, Math.hypot(a[0], a[1])), min, max), rotation: item.rotation + Math.atan2(b[1], b[0]) - Math.atan2(a[1], a[0]) };
 }
+/** Où poser la poignée, depuis le centre de l'élément et dans son repère : le premier coin visible, en commençant par en bas à droite. Si aucun ne l'est, elle reste au bord de l'image. `coin` impose le coin pendant un geste. */
+export function placerPoignee(i: Pose, ratio: number, W: number, H: number, coin?: number, marge = 22): { coin: number; x: number; y: number } {
+  const w = (i.scale * W) / 2 + 5, h = (i.scale * W * ratio) / 2 + 5, c = Math.cos(i.rotation), n = Math.sin(i.rotation), coins: Point[] = [[w, h], [-w, h], [w, -h], [-w, -h]];
+  if (coin !== undefined) return { coin, x: coins[coin][0], y: coins[coin][1] };
+  const reels = coins.map(([x, y]): Point => [i.x * W + x * c - y * n, i.y * H + x * n + y * c]), k = reels.findIndex(([x, y]) => x >= marge && x <= W - marge && y >= marge && y <= H - marge);
+  if (k >= 0) return { coin: k, x: coins[k][0], y: coins[k][1] };
+  const x = borner(reels[0][0], marge, W - marge) - i.x * W, y = borner(reels[0][1], marge, H - marge) - i.y * H; return { coin: 0, x: x * c + y * n, y: y * c - x * n };
+}
 /** Aimantation légère au centre de la toile. Rend aussi les axes touchés, pour les montrer. */
 export function aimanter<T extends Pose>(item: T, W: number, H: number, seuil = 7): { item: T; x: boolean; y: boolean } {
   const x = Math.abs(item.x - 0.5) * W < seuil, y = Math.abs(item.y - 0.5) * H < seuil;
@@ -44,7 +52,7 @@ export function semer(ids: string[], ratios: Record<string, number>, { graine = 
     const coin = r() < 0.72, u = r() ** 1.6 * 0.42, v = r() ** 1.6 * 0.42, bas = r() > 0.5, mx = w * (0.5 - debord), my = h * (0.5 - debord);
     const x = borner(coin ? ((diag ? bas : !bas) ? 1 - u : u) : r(), mx, 1 - mx), y = borner(coin ? (bas ? 1 - v : v) : r(), my, 1 - my);
     const touche = protegees.some((q) => x + w / 2 > q.x && x - w / 2 < q.x + q.w && y + h / 2 > q.y && y - h / 2 < q.y + q.h);
-    const colle = [...out, ...occupes].some((o) => Math.hypot(o.x - x, (o.y - y) / aspect) < (o.scale + w) * 0.42), double = out.filter((o) => o.id === id).length >= 2;
+    const colle = [...out, ...occupes].some((o) => Math.hypot(o.x - x, (o.y - y) / aspect) < (o.scale + w) * 0.53), double = out.filter((o) => o.id === id).length >= 2 || out.some((o) => o.id === id && Math.hypot(o.x - x, (o.y - y) / aspect) < 0.55);      // deux fois le même, mais jamais côte à côte
     if (!touche && !colle && !double) out.push({ id, x, y, scale: w, rotation: (r() - 0.5) * 0.628, flip: r() > 0.7 });
   }
   return out;

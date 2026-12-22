@@ -1,8 +1,8 @@
 'use client';
-import { X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { Bouton } from '@/components/Bouton';
+import { Feuille } from '@/components/Feuille';
 
 // Adresses nues : ni photo, ni texte, ni lien cadeau dedans. C'est la personne qui colle l'image, une fois sur place.
 export const RESEAUX = [
@@ -23,13 +23,11 @@ export async function copierImage(image: Blob) {
 type Props = { copie: 'encours' | 'faite' | 'echec'; surGarder: () => void; surAutre?: () => void; surFermer: () => void };
 /** Sans feuille de partage du téléphone : l'image est déjà copiée, il reste à choisir où la coller. */
 export function Partager({ copie, surGarder, surAutre, surFermer }: Props) {
-  const t = useTranslations(), boite = useRef<HTMLDialogElement>(null), [garde, setGarde] = useState(false);
-  useEffect(() => { const b = boite.current; if (b && !b.open) b.showModal(); }, []);
+  const t = useTranslations(), [garde, setGarde] = useState(false);
   const lien = 'bouton bouton-secondaire w-full !px-2';
   return (
-    <dialog ref={boite} onClose={surFermer} aria-labelledby="titre-partage" className="cadeau">
-      <div className="flex items-center justify-between"><h2 id="titre-partage" className="text-[length:var(--t-28)]">{t('share')}</h2><button type="button" aria-label={t('close')} onClick={() => boite.current?.close()} className="outil -mr-3"><X aria-hidden size={20} strokeWidth={1.5} /></button></div>
-      <p role="status" className="mt-1 min-h-12">{t(copie === 'encours' ? 'preparing' : copie === 'faite' ? 'shareReady' : 'shareFailed')}</p>
+    <Feuille titre={t('share')} surFermer={surFermer}>
+      <p role="status" className="min-h-12">{t(copie === 'encours' ? 'preparing' : copie === 'faite' ? 'shareReady' : 'shareFailed')}</p>
       {copie === 'echec' && <Bouton className="mt-3 w-full" onClick={() => { surGarder(); setGarde(true); }}>{t(garde ? 'saved' : 'save')}</Bouton>}
       <div className="mt-3 grid grid-cols-2 gap-2">
         {RESEAUX.map(([nom, url]) => <a key={nom} href={url} target="_blank" rel="noopener noreferrer" className={lien}>{nom}</a>)}
@@ -37,6 +35,6 @@ export function Partager({ copie, surGarder, surAutre, surFermer }: Props) {
       <a href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer" onClick={surGarder} className={`${lien} mt-4`}>Instagram</a>
       <p className="mt-1 text-[length:var(--t-13)]">{t('shareInstagram')}</p>
       {surAutre && <Bouton variante="discret" className="mt-2" onClick={surAutre}>{t('shareOther')}</Bouton>}
-    </dialog>
+    </Feuille>
   );
 }

@@ -16,13 +16,14 @@ test('entre, voit la caméra, ressort avec le bouton retour', async ({ page }) =
   expect(await page.locator('video').evaluate((v: HTMLVideoElement) => v.srcObject)).toBeNull();
 });
 
-for (const [nom, texte] of [['NotAllowedError', 'Chưa mở được camera'], ['NotFoundError', 'Không tìm thấy camera'], ['NotReadableError', 'ứng dụng khác']] as const) {
+for (const [nom, texte] of [['NotAllowedError', 'Camera đang bị chặn'], ['NotFoundError', 'Không tìm thấy camera'], ['NotReadableError', 'ứng dụng khác']] as const) {
   test(`caméra en erreur : ${nom}`, async ({ page }) => {
     await page.addInitScript((n) => { navigator.mediaDevices.getUserMedia = () => Promise.reject(new DOMException('', n)); }, nom);
     await page.goto('/');
     await page.getByRole('button', { name: 'Vào chụp' }).click();
     await expect(page.getByRole('alert').filter({ hasText: texte })).toBeVisible();
-    await expect(page.getByRole('dialog').getByRole('button', { name: 'Tải ảnh lên' })).toBeVisible();
+    const importer = page.getByRole('dialog').getByRole('button', { name: 'Tải ảnh lên' }); await expect(importer).toBeVisible();
+    if (nom === 'NotAllowedError') { await expect(importer).toHaveClass(/secondaire/); await page.getByRole('button', { name: 'Thử lại' }).click(); await expect(importer).toHaveClass(/principal/); }      // deuxième refus : l'import passe devant
   });
 }
 
@@ -30,7 +31,7 @@ test('navigateur intégré sans caméra : copier le lien, photo, import', async 
   await page.addInitScript(() => Object.defineProperty(navigator, 'mediaDevices', { value: undefined }));
   await page.goto('/');
   await page.getByRole('button', { name: 'Vào chụp' }).click();
-  for (const name of ['Chép đường dẫn', 'Chụp một tấm', 'Tải ảnh lên']) await expect(page.getByRole('dialog').getByRole('button', { name })).toBeVisible();
+  for (const name of ['Sao chép link', 'Chụp một tấm', 'Tải ảnh lên']) await expect(page.getByRole('dialog').getByRole('button', { name })).toBeVisible();
 });
 
 test('mémorise la langue et le son', async ({ page }) => {

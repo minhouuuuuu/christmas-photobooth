@@ -10,13 +10,15 @@ import { aller } from '@/lib/etapes';
 import { graineDe, reglage } from '@/lib/film/presets';
 import { famille } from '@/lib/police';
 import { useCadeau } from '@/lib/cadeau';
-import { dessinerBande, dessinerVerso } from '@/lib/scene/dessiner';
+import { garderFichiers } from '@/lib/garder';
+import { dessinerBande, dessinerVerso, enBlob } from '@/lib/scene/dessiner';
 import { police, ressources } from '@/lib/scene/ressources';
 import { FORMATS } from '@/lib/scene/formats';
 import { dateCourte } from '@/lib/scene/legende';
 import { useLegende } from '@/lib/scene/useLegende';
 import { fente, laque, moulure, PALETTE, rng, vis } from '@/lib/skins/skins';
-import { useStudio, vider } from '@/lib/studio';
+import { useStudio } from '@/lib/studio';
+import { useRecommencer } from '../finish/Recommencer';
 import type { Photo } from '@/lib/film/film';
 import { avance, chute, voile } from './chute';
 import { preparer } from '../booth/dessin';
@@ -32,7 +34,7 @@ export function Machine() {
   const bandes = useRef<(HTMLDivElement | null)[]>([]), presser = useRef<() => void>(() => {});
 
   // ---------- géométrie ----------
-  const bas = 92, L = Math.min(W - 24, format === 'sheet6' ? 560 : 520), X = (W - L) / 2, Y = 72, T = H - Y - bas - 12;
+  const bas = 128, L = Math.min(W - 24, format === 'sheet6' ? 560 : 520), X = (W - L) / 2, Y = 72, T = H - Y - bas - 12;
   const bacH = Math.min(118, T * 0.2), yFente = Y + 44, ratio = f.w / f.h, zone = Y + T - bacH - 14 - yFente;
   const h = Math.min(zone * 0.78, (L * (n === 2 ? 0.44 : 0.8)) / ratio), w = h * ratio, enfonce = Math.min(46, h * 0.12);
   const tombe = Y + T - bacH - 14 + enfonce - (yFente + h);
@@ -44,7 +46,7 @@ export function Machine() {
   const rendreBande = (k: number, echelle: number) =>
     dessinerBande({ photoIds: (photos as Photo[]).slice(k * f.parBande, (k + 1) * f.parBande).map((p) => p.id), frame: 'trang', caption: legende, back: { message: '' } }, format, reglage(film), ressources(photos), echelle, false);
   const rendreDos = (echelle: number) => dessinerVerso({ photoIds: [], frame: 'trang', caption: '', back: { message: mot } }, format, tampon, echelle);
-  const [dos, setDos] = useState(false);
+  const [dos, setDos] = useState(false), [garde, setGarde] = useState(false);
   useEffect(() => { if (mot) void Promise.all([police('pinyon'), police('patrick'), police('xanh')]); }, [mot]);
   useEffect(() => {
     let vivant = true;
@@ -110,13 +112,15 @@ export function Machine() {
   }, []);
 
   // ---------- garder l'image ----------
-  function telecharger(k: number | null, verso = false) {
+  async function telecharger(k: number | null, verso = false) {
     const l = verso ? [rendreDos(1)] : k === null ? fins.map((_, j) => rendreBande(j, 1)) : [rendreBande(k, 1)], c = document.createElement('canvas');
     c.width = l.reduce((s, x) => s + x.width, 0); c.height = l[0].height; const x = c.getContext('2d')!; l.reduce((s, b) => { x.drawImage(b, s, 0); return s + b.width; }, 0);
-    c.toBlob((b) => { if (!b) return; const u = URL.createObjectURL(b), a = document.createElement('a'); a.href = u; a.download = `christmas-photobooth-${dateCourte(new Date())}${k === null ? '' : `-${k + 1}`}${verso ? '-dos' : ''}.png`; a.click(); setTimeout(() => URL.revokeObjectURL(u), 10_000); }, 'image/png');
+    const b = await enBlob(c, 'image/jpeg', 0.93), nom = `christmas-photobooth-${dateCourte(new Date())}${k === null ? '' : `-${k + 1}`}${verso ? '-dos' : ''}.jpg`;
+    const ok = await garderFichiers([new File([b], nom, { type: b.type })]); if (ok) { setGarde(true); useStudio.setState({ sauvee: true }); } return ok;
   }
   // eslint-disable-next-line react-hooks/exhaustive-deps -- la bande ne change pas tant qu'on la tient
   const ouvrirBande = useCallback(() => (dos ? rendreDos(0.5) : rendreBande(enMain ?? 0, 0.5)), [enMain, dos]);
+  const { recommencer, demande } = useRecommencer(() => telecharger(null));
   function froisser() { const a = audio(); if (a) sonPapier(a.ctx, a.bruitages, a.ctx.currentTime + 0.01); }
   const nomBande = (k: number) => (n === 2 ? t(k ? 'forThem' : 'forYou') : t('photoN', { n: 1 }));
 
@@ -136,11 +140,12 @@ export function Machine() {
       </div>
       <p role="status" className="sr-only">{fini ? t('oneEach') : t('printing')}</p>
       <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-center gap-3 px-3 pb-[max(16px,env(safe-area-inset-bottom))]" style={{ height: bas }}>
-        {fini
-          ? <div className="pointer-events-auto flex gap-2 max-[420px]:[&>button]:px-3"><Bouton onClick={() => aller('decorate', { remplacer: true })}>{t('decorate')}</Bouton><Bouton variante="secondaire" onClick={() => { vider(); aller('booth'); }}>{t('takeMore')}</Bouton><Bouton variante="secondaire" onClick={() => telecharger(null)}>{t('save')}</Bouton></div>
+        {enMain !== null ? null : fini
+          ? <div className="actions-bac"><Bouton onClick={() => aller('decorate', { remplacer: true })}>{t('decorate')}</Bouton><Bouton variante="papier" onClick={() => { setGarde(false); void telecharger(null); }}>{t(garde ? 'saved' : 'save')}</Bouton><Bouton variante="discret" className="sur-sombre ombre-texte" onClick={() => recommencer()}>{t('takeMore')}</Bouton></div>
           : <p className="etiquette">{t('printing')} {t('speedUp')}</p>}
       </div>
-      {enMain !== null && <EnMain titre={nomBande(enMain)} canvas={ouvrirBande} surGarder={() => telecharger(enMain, dos)} surTourner={mot && enMain === 0 ? () => { froisser(); setDos(!dos); } : undefined} dos={dos} surFermer={() => setEnMain(null)} />}
+      {demande}
+      {enMain !== null && <EnMain titre={nomBande(enMain)} canvas={ouvrirBande} surGarder={() => void telecharger(enMain, dos)} surTourner={mot && enMain === 0 ? () => { froisser(); setDos(!dos); } : undefined} dos={dos} surFermer={() => setEnMain(null)} />}
     </Decor>
   );
 }
@@ -152,7 +157,7 @@ function EnMain({ titre, canvas, dos, surGarder, surTourner, surFermer }: { titr
     <dialog ref={boite} onClose={surFermer} onClick={(e) => { if (e.target === e.currentTarget) e.currentTarget.close(); }} className="en-main">
       <h2 className="text-[length:var(--t-20)]">{titre}</h2>
       <div ref={place} className="h-[min(72svh,900px)] -rotate-1 shadow-[0_2px_4px_rgb(38_40_29/.4),0_20px_50px_rgb(38_40_29/.6)]" />
-      <div className="flex gap-2 max-[420px]:[&>button]:px-3"><Bouton onClick={surGarder}>{t('save')}</Bouton>{surTourner && <Bouton variante="secondaire" onClick={surTourner}>{t(dos ? 'front' : 'seeBack')}</Bouton>}<Bouton variante="secondaire" onClick={() => boite.current?.close()}>{t('close')}</Bouton></div>
+      <div className="flex gap-2 max-[420px]:[&>button]:px-3"><Bouton onClick={surGarder}>{t('save')}</Bouton>{surTourner && <Bouton variante="papier" onClick={surTourner}>{t(dos ? 'front' : 'seeBack')}</Bouton>}<Bouton variante="papier" onClick={() => boite.current?.close()}>{t('close')}</Bouton></div>
     </dialog>
   );
 }

@@ -12,8 +12,24 @@ export const FORMATS: Record<FormatId, Format> = {
 };
 export const nombre = (id: FormatId) => FORMATS[id].parBande * FORMATS[id].bandes;
 
-export function emplacements(id: FormatId) {
-  const f = FORMATS[id], [w, h] = f.photo;
+/** Le sens de la bande : en hauteur, en largeur, ou en carré de deux sur deux. Se choisit à la décoration, après l'impression. */
+export type Sens = 'haut' | 'large' | 'carre';
+export type FormeId = FormatId | `${FormatId}-${'large' | 'carre'}`;
+export const sensDe = (id: FormeId): Sens => (id.endsWith('-large') ? 'large' : id.endsWith('-carre') ? 'carre' : 'haut');
+export const formatDe = (id: FormeId) => id.split('-')[0] as FormatId;
+export const tourner = (id: FormeId, sens: Sens): FormeId => (sens === 'haut' ? formatDe(id) : `${formatDe(id)}-${sens}`);
+export const sensPossibles = (id: FormeId): Sens[] => (FORMATS[formatDe(id)].parBande === 4 ? ['haut', 'large', 'carre'] : ['haut', 'large']);
+/** Mêmes photos, mêmes marges, autre nombre de colonnes. */
+function deployer(id: FormatId, colonnes: number): Format {
+  const f = FORMATS[id], [w, h] = f.photo, e = Math.max(f.entreX, f.entreY), rangs = Math.ceil(f.parBande / colonnes);
+  return { ...f, colonnes, entreX: e, entreY: e, w: 2 * f.marge + colonnes * w + (colonnes - 1) * e, h: f.marge + rangs * h + (rangs - 1) * e + f.bas };
+}
+const COLONNES = { pair4: 4, strip4: 4, strip3: 3, sheet6: 3 };
+export const FORMES = Object.fromEntries((Object.keys(FORMATS) as FormatId[]).flatMap((id) => [[id, FORMATS[id]], [`${id}-large`, deployer(id, COLONNES[id])], [`${id}-carre`, deployer(id, 2)]])) as Record<FormeId, Format>;
+export const FORME_IDS = Object.keys(FORMES) as [FormeId, ...FormeId[]];
+
+export function emplacements(id: FormeId) {
+  const f = FORMES[id], [w, h] = f.photo;
   return Array.from({ length: f.parBande }, (_, i) => ({ x: f.marge + (i % f.colonnes) * (w + f.entreX), y: f.marge + Math.floor(i / f.colonnes) * (h + f.entreY), w, h }));
 }
 /** Format le plus proche du nombre de photos importées. */

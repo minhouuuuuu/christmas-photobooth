@@ -1,6 +1,6 @@
 // Un cadre est une donnée : papier, bord, liseré des photos, ornements, légende. Tout est dessiné en unités d'impression.
-import { alpha, bordDentele, couronne, dahlia, guirlande, laque, mix, PALETTE, papier, rng, type Ctx } from '@/lib/skins/skins';
-import { emplacements, FORMATS, type FormatId } from './formats';
+import { alpha, bordDentele, dahlia, guirlande, laque, mix, PALETTE, papier, rng, type Ctx } from '@/lib/skins/skins';
+import { emplacements, FORMES, type FormeId } from './formats';
 import type { PoliceTexte } from './schema';
 
 type Boite = { x: number; y: number; w: number; h: number };
@@ -105,8 +105,8 @@ export const CADRES = {
   'len-dan': {
     nom: 'Len đan', noel: true,
     papier(c, z) {
-      const m = 30, hm = m * 0.82, bas = Math.floor((z.h - z.bas) / hm) + 1, fin = Math.floor(z.h / hm);
-      tricot(c, z.w, z.h, m, (i, j) => { if (j >= bas && j <= bas + 1) return '#E9E5D6'; if (j >= fin - 2 && j < fin) return '#E9E5D6'; const cote = i < 2 || i >= Math.ceil(z.w / m) - 2; return cote && MOTIF[j % 8][i < 2 ? i : 7 - (Math.ceil(z.w / m) - 1 - i)] === 'X' ? '#E9E5D6' : '#8E2C22'; });
+      const m = 30, hm = m * 0.82, bas = Math.floor((z.h - z.bas) / hm) + 1, fin = Math.floor(z.h / hm), rangs = z.bas < 220 ? 1 : 2;      // marge basse étroite : un seul rang clair, la légende reste sur le rouge
+      tricot(c, z.w, z.h, m, (i, j) => { if (j >= bas && j < bas + rangs) return '#E9E5D6'; if (j >= fin - rangs && j < fin) return '#E9E5D6'; const cote = i < 2 || i >= Math.ceil(z.w / m) - 2; return cote && MOTIF[j % 8][i < 2 ? i : 7 - (Math.ceil(z.w / m) - 1 - i)] === 'X' ? '#E9E5D6' : '#8E2C22'; });
     },
     dessus(c, z) { lisere(c, z, '#E9E5D6', 10); },
     legende: { police: 'patrick', couleur: '#FBF7EA', taille: 78 },
@@ -136,11 +136,9 @@ export const CADRES = {
 export type CadreId = keyof typeof CADRES;
 export const CADRE_IDS = Object.keys(CADRES) as CadreId[];
 export const cadre = (id: CadreId): Cadre => CADRES[id];
-export function zoneDe(format: FormatId): Zone { const f = FORMATS[format]; return { w: f.w, h: f.h, photos: emplacements(format), bas: f.bas, marge: f.marge, colonnes: f.colonnes }; }
+export function zoneDe(format: FormeId): Zone { const f = FORMES[format]; return { w: f.w, h: f.h, photos: emplacements(format), bas: f.bas, marge: f.marge, colonnes: f.colonnes }; }
 
-/** Ornements dessinés, utilisables comme stickers. Carrés de 600, sauf la guirlande. */
-export const ORNEMENTS: Record<string, { nom: string; w: number; h: number; dessiner: (c: Ctx) => void }> = {
-  couronne: { nom: 'Vòng lá thông', w: 600, h: 600, dessiner: (c) => { c.translate(300, 300); couronne(c, 270); } },
-  rameau: { nom: 'Cành thông', w: 640, h: 380, dessiner: (c) => { rameau(c, 30, 200, 580, 0, 4, 5); fleur(c, 92, 200, 74); } },
-  'day-den': { nom: 'Dây đèn', w: 1600, h: 270, dessiner: (c) => { c.scale(4, 4); guirlande(c, [[0, 4], [133, 6], [266, 6], [400, 4]], { par: 5, fleche: 15, seed: 8 }); } },
+/** La guirlande lumineuse : le seul sticker en plusieurs couleurs. */
+export const ORNEMENTS: Record<string, { nom: [vi: string, fr: string, en: string]; w: number; h: number; dessiner: (c: Ctx) => void }> = {
+  'day-den': { nom: ['Dây đèn', 'Guirlande lumineuse', 'String lights'], w: 1600, h: 270, dessiner: (c) => { c.scale(4, 4); guirlande(c, [[0, 4], [133, 6], [266, 6], [400, 4]], { par: 5, fleche: 15, seed: 8 }); } },
 };

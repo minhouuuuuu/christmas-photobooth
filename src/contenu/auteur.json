@@ -1,0 +1,44 @@
+{
+  "vi": {
+    "nom": "Nguyễn Minh",
+    "metier": "Creative developer",
+    "lieu": "Hà Nội",
+    "intro": "Mình làm những gì chuyển động trên màn hình, và cả phần chạy phía sau: import dữ liệu, viết test, theo dõi khi web đã lên production. 4 năm làm sản phẩm thật, khoảng 60 dự án cho khách, 9 website làm từ đầu đến cuối.",
+    "ici": "Ở photobooth này, màu phim được dựng bằng WebGL2 và hiện ngay trong khung ngắm, máy bấm theo đồng hồ âm thanh cho đúng nhịp nhạc, còn cabin thì vẽ bằng code.",
+    "disponible": "Mình đang nhận dự án freelance, làm từ xa: dựng website, làm animation hoặc front-end React.",
+    "projets": [
+      { "nom": "Wattwiller", "fait": "Một lớp animation dùng hơn 90 lần trên 32 template, làm ở agency Izhak Interact." },
+      { "nom": "Askar", "fait": "Đặt chỗ qua WhatsApp, để một công ty gia đình không phải trả hoa hồng nữa." },
+      { "nom": "Brasserie Licorne", "fait": "Biến hơn 50.000 dòng dữ liệu thành bản đồ 2.250 điểm bán, làm ở agency Izhak Interact." }
+    ],
+    "liens": { "portfolio": "Xem portfolio", "linkedin": "Nhắn qua LinkedIn", "github": "Xem GitHub", "instagram": "Theo dõi Instagram" }
+  },
+  "fr": {
+    "nom": "Nguyễn Minh",
+    "metier": "Développeur créatif",
+    "lieu": "Hanoï",
+    "intro": "Je construis ce qui bouge à l'écran, et ce qui le fait tourner derrière : imports de données, tests, suivi une fois en ligne. 4 ans en production, une soixantaine de projets clients, 9 sites menés de A à Z.",
+    "ici": "Ce photobooth a un rendu argentique en WebGL2, visible en direct dans le viseur, une prise de vue calée sur l'horloge audio pour que chaque photo tombe en rythme, et une cabine dessinée par le code.",
+    "disponible": "Disponible pour des missions freelance, à distance : un site à construire, des animations, un front-end React.",
+    "projets": [
+      { "nom": "Wattwiller", "fait": "Une couche d'animation utilisée plus de 90 fois dans 32 gabarits, à l'agence Izhak Interact." },
+      { "nom": "Askar", "fait": "Des réservations par WhatsApp, pour qu'une agence familiale arrête de payer des commissions." },
+      { "nom": "Brasserie Licorne", "fait": "Plus de 50 000 lignes de données devenues une carte de 2 250 revendeurs, à l'agence Izhak Interact." }
+    ],
+    "liens": { "portfolio": "Voir le portfolio", "linkedin": "Écrire sur LinkedIn", "github": "Voir le GitHub", "instagram": "Suivre sur Instagram" }
+  },
+  "en": {
+    "nom": "Nguyễn Minh",
+    "metier": "Creative developer",
+    "lieu": "Hanoi",
+    "intro": "I build what moves on the screen, and what keeps it running behind: data imports, tests, monitoring once it's live. 4 years in production, around 60 client projects, 9 sites built from scratch.",
+    "ici": "This photobooth has film rendering in WebGL2, live in the viewfinder, a shutter tied to the audio clock so every photo lands on the beat, and a booth drawn in code.",
+    "disponible": "Available for freelance work, remotely: a site to build, animations, a React front end.",
+    "projets": [
+      { "nom": "Wattwiller", "fait": "One animation layer, used more than 90 times across 32 templates, at the agency Izhak Interact." },
+      { "nom": "Askar", "fait": "Bookings over WhatsApp, so a family agency stops paying commissions." },
+      { "nom": "Brasserie Licorne", "fait": "50,000+ rows of data turned into a map of 2,250 retailers, at the agency Izhak Interact." }
+    ],
+    "liens": { "portfolio": "See the portfolio", "linkedin": "Message on LinkedIn", "github": "See the GitHub", "instagram": "Follow on Instagram" }
+  }
+}

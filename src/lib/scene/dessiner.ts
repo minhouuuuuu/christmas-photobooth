@@ -1,15 +1,19 @@
 import { tirer } from '@/lib/film/film';
 import type { ReglageFilm } from '@/lib/film/presets';
-import { TABLEAUX, type TableauId } from '@/lib/paintings';
+import { TABLEAUX } from '@/lib/paintings';
 import { fonte } from '@/lib/police';
 import { APP_NAME } from '@/config';
-import { alpha, dahlia, laque, PALETTE, papier, rideau, type Ctx } from '@/lib/skins/skins';
+import { alpha, dahlia, PALETTE, papier, type Ctx } from '@/lib/skins/skins';
 import { cadre, zoneDe } from './cadres';
-import { places, toile } from './disposition';
-import { emplacements, FORMATS, type FormatId } from './formats';
+import { empilement, places, toile } from './disposition';
+import { CENTRE, decouper } from '@/lib/cadrage';
+import { emplacements, FORMES, type FormeId } from './formats';
+import { MATIERES } from './matieres';
+import { cleSilhouette, dessinerMotif } from './motifs';
 import type { Ressources } from './ressources';
 import type { Bande, Item, Scene } from './schema';
-import { ratioSticker } from './stickers';
+import { clarte, couleurAuto, ratioSticker } from './stickers';
+import { estSilhouette } from './silhouettes';
 
 // ---------- cache : ce qui coûte cher et ne change pas d'une image à l'autre ----------
 const cache = new Map<string, HTMLCanvasElement>();
@@ -21,8 +25,8 @@ export const viderCache = () => cache.clear();
 const canvas = (w: number, h: number): [HTMLCanvasElement, Ctx] => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); const x = c.getContext('2d')!; x.imageSmoothingQuality = 'high'; return [c, x]; };
 
 /** Une bande finie. `e` : échelle, 1 pour l'impression. */
-export function dessinerBande(b: Bande, format: FormatId, film: ReglageFilm, r: Ressources, e: number, garde = true): HTMLCanvasElement {
-  const photos = b.photoIds.map((id) => r.photos.get(id)), f = FORMATS[format], C = cadre(b.frame), z = zoneDe(format);
+export function dessinerBande(b: Bande, format: FormeId, film: ReglageFilm, r: Ressources, e: number, garde = true): HTMLCanvasElement {
+  const photos = b.photoIds.map((id) => r.photos.get(id)), f = FORMES[format], C = cadre(b.frame), z = zoneDe(format);
   const faire = () => {
     const [cv, c] = canvas(f.w * e, f.h * e); c.save(); c.scale(e, e); const bord = C.bord?.(z); if (bord) c.clip(bord);
     c.save(); C.papier(c, z); c.restore();
@@ -39,18 +43,18 @@ export function dessinerBande(b: Bande, format: FormatId, film: ReglageFilm, r: 
 }
 
 /** Le dos : papier jauni, filigrane au dahlia, tampon, message. */
-export function dessinerVerso(b: Bande, format: FormatId, date: string, e: number): HTMLCanvasElement {
-  const f = FORMATS[format], [cv, c] = canvas(f.w * e, f.h * e); c.scale(e, e);
+export function dessinerVerso(b: Bande, format: FormeId, date: string, e: number): HTMLCanvasElement {
+  const f = FORMES[format], couche = f.w > f.h * 1.25, [cv, c] = canvas(f.w * e, f.h * e); c.scale(e, e);
   papier(c, f.w, f.h, { teinte: '#F1E8CF', seed: 17, age: 0.55 });
   c.save(); c.globalAlpha = 0.07; for (let y = 300, i = 0; y < f.h; y += 620, i++) for (let x = i % 2 ? 80 : 380; x < f.w + 200; x += 620) { c.save(); c.translate(x, y); c.rotate(0.4); dahlia(c, 150, { couleur: PALETTE.feuillage, sombre: PALETTE.encre, clair: PALETTE.nuage }); c.restore(); } c.restore();
   // tampon encré, légèrement de travers
-  c.save(); c.translate(f.w / 2, f.h - 460); c.rotate(-0.07); c.globalAlpha = 0.72; c.strokeStyle = c.fillStyle = PALETTE.seine; c.lineWidth = 9; c.beginPath(); c.arc(0, 0, 250, 0, 7); c.stroke(); c.lineWidth = 3; c.beginPath(); c.arc(0, 0, 228, 0, 7); c.stroke();
+  c.save(); c.translate(couche ? f.w - 430 : f.w / 2, couche ? f.h / 2 : f.h - 460); c.rotate(-0.07); c.globalAlpha = 0.72; c.strokeStyle = c.fillStyle = PALETTE.seine; c.lineWidth = 9; c.beginPath(); c.arc(0, 0, 250, 0, 7); c.stroke(); c.lineWidth = 3; c.beginPath(); c.arc(0, 0, 228, 0, 7); c.stroke();
   c.save(); c.translate(0, -104); dahlia(c, 74, { couleur: PALETTE.seine, sombre: PALETTE.seine, clair: '#A9C0CE' }); c.restore();
   c.textAlign = 'center'; c.textBaseline = 'middle'; let t = 74; do { c.font = fonte('pinyon', t); t -= 2; } while (c.measureText(APP_NAME).width > 400); c.fillText(APP_NAME, 0, 26); c.font = fonte('xanh', 50); c.fillText(date, 0, 118); c.restore();
   if (b.back.message) {
-    const large = f.w - 260; let taille = 118, lignes: string[] = [];
-    for (; taille > 44; taille -= 4) { c.font = fonte('patrick', taille); lignes = couper(c, b.back.message, large); if (lignes.length * taille * 1.4 < f.h - 1240) break; }
-    c.fillStyle = '#2B3A52'; c.textAlign = 'left'; c.textBaseline = 'alphabetic'; lignes.forEach((l, i) => c.fillText(l, 130, 330 + i * taille * 1.4));
+    const large = f.w - (couche ? 1000 : 260), haut = couche ? f.h - 420 : f.h - 1240; let taille = couche ? 170 : 118, lignes: string[] = [];
+    for (; taille > 44; taille -= 4) { c.font = fonte('patrick', taille); lignes = couper(c, b.back.message, large); if (lignes.length * taille * 1.4 < haut) break; }
+    c.fillStyle = '#2B3A52'; c.textAlign = 'left'; c.textBaseline = 'alphabetic'; lignes.forEach((l, i) => c.fillText(l, 130, (couche ? 290 : 330) + i * taille * 1.4));
   }
   return cv;
 }
@@ -76,13 +80,16 @@ function boiteTexte(i: Extract<Item, { kind: 'text' }>) {
   mesure ??= document.createElement('canvas').getContext('2d')!; mesure.font = fonte(i.police, 100);
   const l = i.texte.split('\n'), w = Math.max(20, ...l.map((x) => mesure!.measureText(x).width)) + 40; return { lignes: l, w, h: l.length * 128 + 24 };
 }
-export function ratioItem(i: Item) { if (i.kind === 'sticker') return ratioSticker(i.ref); const b = boiteTexte(i); return b.h / b.w; }
+/** Une bande se saisit comme un sticker : elle entre dans la liste des éléments, entre ceux de derrière et ceux de devant. */
+export type Element = Item | { id: string; kind: 'bande'; x: number; y: number; scale: number; rotation: number; ratio: number };
+function bandes(s: Scene): Element[] { if (s.canvas === 'alone') return []; const [W, H] = toile(s), l = places(s); return empilement(s).map((i) => { const p = l[i]; return { id: `bande-${i}`, kind: 'bande', x: p.x / W, y: p.y / H, scale: p.w / W, rotation: p.a, ratio: p.h / p.w }; }); }
+export function ratioItem(i: Element) { if (i.kind === 'bande') return i.ratio; if (i.kind === 'sticker') return ratioSticker(i.ref); const b = boiteTexte(i); return b.h / b.w; }
 
-function dessinerItem(c: Ctx, i: Item, r: Ressources, W: number, H: number) {
-  const w = i.scale * W; c.save();
-  c.shadowColor = alpha(PALETTE.encre, 0.42); c.shadowBlur = W * 0.008; c.shadowOffsetX = W * 0.002; c.shadowOffsetY = W * 0.005;
+function dessinerItem(c: Ctx, i: Item, r: Ressources, W: number, H: number, auto: string) {
+  const w = i.scale * W, aplat = i.kind === 'sticker' && estSilhouette(i.ref); c.save();
+  if (!aplat) { c.shadowColor = alpha(PALETTE.encre, 0.42); c.shadowBlur = W * 0.008; c.shadowOffsetX = W * 0.002; c.shadowOffsetY = W * 0.005; }      // une silhouette est un aplat imprimé : pas d'ombre
   c.translate(i.x * W, i.y * H); c.rotate(i.rotation); if (i.flip) c.scale(-1, 1);
-  if (i.kind === 'sticker') { const im = r.images.get(`s:${i.ref}`); if (im) { const h = w * ratioSticker(i.ref); c.drawImage(im, -w / 2, -h / 2, w, h); } }
+  if (i.kind === 'sticker') { const im = r.images.get(aplat ? cleSilhouette(i.ref, i.couleur ?? auto) : `s:${i.ref}`); if (im) { const h = w * ratioSticker(i.ref); c.drawImage(im, -w / 2, -h / 2, w, h); } }
   else {
     const b = boiteTexte(i), k = w / b.w; c.scale(k, k); c.font = fonte(i.police, 100); c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
     if (!i.contour) c.shadowColor = 'transparent';
@@ -95,27 +102,38 @@ function dessinerFond(c: Ctx, s: Scene, r: Ressources, W: number, H: number) {
   if (s.canvas === 'alone') return;
   const b = s.background;
   if (b.kind === 'color') { c.fillStyle = b.id; c.fillRect(0, 0, W, H); return; }
-  if (b.kind === 'painting') {
-    const im = r.images.get(`t:${b.id}`); c.fillStyle = PALETTE.nuage; c.fillRect(0, 0, W, H); if (!im) return;
-    const e = Math.max(W / im.width, H / im.height), [px, py] = TABLEAUX[b.id as TableauId].mobile.split(' ').map((v) => parseFloat(v) / 100); c.drawImage(im, (W - im.width * e) * px, (H - im.height * e) * py, im.width * e, im.height * e); return;
+  if (b.kind === 'pattern') { dessinerMotif(c, b.id, r.images, W, H); return; }
+  if (b.kind === 'painting' || b.kind === 'image') {
+    const im = r.images.get(`${b.kind === 'image' ? 'f' : 't'}:${b.id}`); c.fillStyle = PALETTE.nuage; c.fillRect(0, 0, W, H); if (!im) return;
+    if (b.kind === 'image') { const f = decouper(im.width, im.height, W / H, b.cadrage ?? CENTRE); c.drawImage(im, f.x, f.y, f.w, f.h, 0, 0, W, H); return; }
+    const e = Math.max(W / im.width, H / im.height), [px, py] = TABLEAUX[b.id].mobile.split(' ').map((v) => parseFloat(v) / 100); c.drawImage(im, (W - im.width * e) * px, (H - im.height * e) * py, im.width * e, im.height * e); return;
   }
   // matières dessinées à taille fixe puis agrandies : le même grain de velours à l'écran et à l'export
   const [tw, th] = toile(s);
-  c.drawImage(garder(`f|${b.id}|${tw}x${th}`, () => { const [cv, x] = canvas(tw / 2, th / 2); if (b.id === 'velours') rideau(x, tw / 2, th / 2 + 14, { plis: 4.2, seed: 5, res: 1 }); else if (b.id === 'laque') laque(x, tw / 2, th / 2, { seed: 4 }); else papier(x, tw / 2, th / 2, { teinte: '#EFE9D8', seed: 4 }); return cv; }), 0, 0, W, H);
+  c.drawImage(garder(`f|${b.id}|${tw}x${th}`, () => { const [cv, x] = canvas(tw / 2, th / 2); MATIERES[b.id].dessiner(x, tw / 2, th / 2); return cv; }), 0, 0, W, H);
 }
 
-function dessinerBandes(c: Ctx, s: Scene, r: Ressources, e: number) {
-  places(s).forEach((p, i) => {
-    const w = p.w * e, h = p.h * e, cv = dessinerBande(s.strips[i], s.format, s.film, r, w / FORMATS[s.format].w);
+function dessinerBandes(c: Ctx, s: Scene, r: Ressources, e: number, suivre: (id: string, faire: () => void) => void) {
+  const l = places(s);
+  for (const i of empilement(s)) suivre(`bande-${i}`, () => {
+    const p = l[i], w = p.w * e, h = p.h * e, cv = dessinerBande(s.strips[i], s.format, s.film, r, w / FORMES[s.format].w);
     c.save(); c.translate(p.x * e, p.y * e); c.rotate(p.a);
     if (s.canvas !== 'alone') for (const [f, d, a] of [[0.004, 0.0015, 0.45], [0.022, 0.011, 0.38]]) { const W = toile(s)[0] * e; c.shadowColor = alpha(PALETTE.encre, a); c.shadowBlur = W * f; c.shadowOffsetX = W * d * 0.6; c.shadowOffsetY = W * d; c.drawImage(cv, -w / 2, -h / 2, w, h); }      // lumière en haut à gauche, deux couches
     else c.drawImage(cv, -w / 2, -h / 2, w, h);
     c.restore();
   });
 }
-function dessinerSignature(c: Ctx, s: Scene, W: number, H: number) {
+/** Sur une matière ou un aplat : l'encre des stickers et un léger halo. Sur un motif ou une image : une étiquette de papier, sinon elle s'y perd. */
+function dessinerSignature(c: Ctx, s: Scene, W: number, H: number, encre: string) {
   if (!s.signature || s.canvas === 'alone') return;
-  c.save(); c.font = fonte('pinyon', W * 0.027); c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.fillStyle = PALETTE.papier; c.shadowColor = alpha(PALETTE.encre, 0.85); c.shadowBlur = W * 0.006; c.fillText(APP_NAME, W / 2, H - W * 0.014); c.restore();
+  c.save(); c.font = fonte('pinyon', W * 0.027); c.textAlign = 'center'; c.textBaseline = 'alphabetic';
+  if (s.background.kind !== 'texture' && s.background.kind !== 'color') {
+    const w = c.measureText(APP_NAME).width + W * 0.034, h = W * 0.042, y = H - W * 0.012 - h; c.shadowColor = alpha(PALETTE.encre, 0.35); c.shadowBlur = W * 0.004; c.shadowOffsetY = W * 0.001; c.fillStyle = PALETTE.papier; c.beginPath(); c.roundRect((W - w) / 2, y, w, h, W * 0.004); c.fill();
+    c.shadowColor = 'transparent'; c.fillStyle = PALETTE.encre; c.fillText(APP_NAME, W / 2, y + h * 0.68); c.restore(); return;
+  }
+  c.shadowColor = clarte(encre) > 0.55 ? alpha(PALETTE.encre, 0.85) : alpha(PALETTE.papier, 1); c.shadowBlur = W * 0.006; c.fillStyle = encre;
+  for (let k = clarte(encre) > 0.55 ? 1 : 3; k--;) c.fillText(APP_NAME, W / 2, H - W * 0.014);
+  c.restore();
 }
 
 /**
@@ -125,14 +143,15 @@ function dessinerSignature(c: Ctx, s: Scene, W: number, H: number) {
 export function drawScene(c: Ctx, s: Scene, r: Ressources, echelle: number, couche?: { avant?: string; seul?: string; apres?: string }) {
   const [tw, th] = toile(s), W = tw * echelle, H = th * echelle, cible = couche?.avant ?? couche?.seul ?? couche?.apres; let phase: 'avant' | 'seul' | 'apres' = 'avant';
   const actif = () => !couche || (phase === 'avant' && couche.avant) || (phase === 'seul' && couche.seul) || (phase === 'apres' && couche.apres);
-  const items = (l: Item[]) => l.forEach((i) => { if (i.id === cible) phase = 'seul'; if (actif()) dessinerItem(c, i, r, W, H); if (i.id === cible) phase = 'apres'; });
+  const suivre = (id: string, faire: () => void) => { if (id === cible) phase = 'seul'; if (actif()) faire(); if (id === cible) phase = 'apres'; };
+  const auto = couleurAuto(s.background), items = (l: Item[]) => l.forEach((i) => suivre(i.id, () => dessinerItem(c, i, r, W, H, auto)));
   c.imageSmoothingQuality = 'high';
   if (actif()) dessinerFond(c, s, r, W, H);
-  items(s.items.filter((i) => i.behindStrip)); if (actif()) dessinerBandes(c, s, r, echelle);
-  items(s.items.filter((i) => !i.behindStrip)); if (actif()) dessinerSignature(c, s, W, H);
+  items(s.items.filter((i) => i.behindStrip)); dessinerBandes(c, s, r, echelle, suivre);
+  items(s.items.filter((i) => !i.behindStrip)); if (actif()) dessinerSignature(c, s, W, H, auto);
 }
 /** Ordre d'affichage réel, du fond vers l'avant. */
-export const ordre = (s: Scene) => [...s.items.filter((i) => i.behindStrip), ...s.items.filter((i) => !i.behindStrip)];
+export const ordre = (s: Scene): Element[] => [...s.items.filter((i) => i.behindStrip), ...bandes(s), ...s.items.filter((i) => !i.behindStrip)];
 
 export function exporter(s: Scene, r: Ressources): HTMLCanvasElement { const [w, h] = toile(s), [cv, c] = canvas(w, h); drawScene(c, s, r, 1); return cv; }
 export const enBlob = (c: HTMLCanvasElement, type = 'image/png', q?: number) => new Promise<Blob>((ok, non) => c.toBlob((b) => (b ? ok(b) : non(new Error('toBlob'))), type, q));

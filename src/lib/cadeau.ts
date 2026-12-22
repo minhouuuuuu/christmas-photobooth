@@ -14,7 +14,7 @@ const Paquet = z.strictObject({
   v: z.literal(1),
   n: z.string().max(NOM_MAX).refine((s) => s.trim() !== '' && !CACHES.test(s)),
   m: z.string().max(MESSAGE_MAX).refine((s) => !CACHES_SAUF_LIGNE.test(s)),
-  p: z.enum(ORDRE as [TableauId, ...TableauId[]]),
+  p: z.enum(ORDRE),
   d: z.iso.date().optional(),
 });
 

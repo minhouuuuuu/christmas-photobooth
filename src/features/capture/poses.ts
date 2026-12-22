@@ -42,20 +42,23 @@ export const POSES: Record<Jeu, Pose[]> = {
   ],
 };
 
-export type Guide = Jeu | 'mixed' | 'noGuide';
-export const GUIDES: Guide[] = ['duo', 'solo', 'group', 'mixed', 'noGuide'];
+export type Guide = Jeu | 'friends' | 'mixed' | 'noGuide';
+export const GUIDES: Guide[] = ['duo', 'friends', 'solo', 'group', 'mixed', 'noGuide'];
+/** Entre amis : les poses à deux qui ne supposent pas un couple, complétées par trois autres. */
+const AMIS: Pose[] = [POSES.duo[0], POSES.duo[3], POSES.solo[3], POSES.duo[2], POSES.group[2], POSES.solo[4], POSES.duo[6], POSES.duo[7]];
+const jeu = (g: Jeu | 'friends') => (g === 'friends' ? AMIS : POSES[g]);
 
 /** Les poses d'une séance. « Tự do! » reste la dernière. */
 export function choisirPoses(guide: Guide, n: number, hasard: () => number = Math.random): (Pose | null)[] {
   if (guide === 'noGuide') return Array.from({ length: n }, () => null);
-  if (guide !== 'mixed') { const l = POSES[guide]; return n >= l.length ? l.slice(0, n) : [...l.slice(0, n - 1), l[l.length - 1]]; }
+  if (guide !== 'mixed') { const l = jeu(guide); return n >= l.length ? l.slice(0, n) : [...l.slice(0, n - 1), l[l.length - 1]]; }
   const tas = [...POSES.duo, ...POSES.solo, ...POSES.group].filter((x) => !x.id.endsWith('8'));
   for (let i = tas.length - 1; i > 0; i--) { const j = Math.floor(hasard() * (i + 1)); [tas[i], tas[j]] = [tas[j], tas[i]]; }
   return [...tas.slice(0, n - 1), POSES.duo[7]];
 }
 /** Une autre idée, absente de la séance. */
 export function autrePose(guide: Guide, prises: (Pose | null)[], hasard: () => number = Math.random): Pose | null {
-  const tas = (guide === 'mixed' || guide === 'noGuide' ? [...POSES.duo, ...POSES.solo, ...POSES.group] : POSES[guide]).filter((x) => !prises.some((y) => y?.id === x.id));
+  const tas = (guide === 'mixed' || guide === 'noGuide' ? [...POSES.duo, ...POSES.solo, ...POSES.group] : jeu(guide)).filter((x) => !prises.some((y) => y?.id === x.id));
   const plus = tas.length ? tas : POSES.solo.filter((x) => !prises.some((y) => y?.id === x.id));
   return plus.length ? plus[Math.floor(hasard() * plus.length)] : null;
 }

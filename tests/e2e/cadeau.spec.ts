@@ -17,9 +17,9 @@ function surveiller(page: Page, secrets: string[]) {
 test('offrir : le lien copié ouvre la cabine au prénom choisi', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']); const fuites = surveiller(page, [NOM, MOT, '#t=']);
   await page.goto('/'); await bouton(page, 'Tặng bạn bè').click(); const d = page.getByRole('dialog');
-  await expect(d.getByRole('button', { name: 'Chép đường dẫn' })).toBeDisabled();
-  await d.getByLabel('Tên người nhận').fill(NOM); await d.getByLabel('Lời nhắn').fill(MOT); await d.getByRole('radio', { name: /Oarsmen/ }).check({ force: true }); await d.getByLabel('Ngày').fill('2026-12-25');
-  await d.getByRole('button', { name: 'Chép đường dẫn' }).click(); await expect(d.getByRole('button', { name: 'Đã chép' })).toBeVisible();
+  await expect(d.getByRole('button', { name: 'Sao chép link' })).toBeDisabled();
+  await d.getByLabel('Tên người nhận').fill(NOM); await d.getByLabel('Lời nhắn').fill(MOT); await d.getByRole('radio', { name: /Oarsmen/ }).check(); await d.getByLabel('Ngày in').fill('2026-12-25');
+  await d.getByRole('button', { name: 'Sao chép link' }).click(); await expect(d.getByRole('button', { name: 'Đã sao chép' })).toBeVisible();
   const url = await page.evaluate(() => navigator.clipboard.readText()); expect(url).toMatch(/^http:\/\/localhost:3217\/#t=[\w-]+$/); expect(url).not.toContain('Dương');
   await d.getByRole('button', { name: 'Đóng' }).click(); await expect(d).toBeHidden();
   const autre = await context.newPage(), fuites2 = surveiller(autre, [NOM, MOT, url.split('#t=')[1]]); await autre.goto(url);
@@ -32,13 +32,13 @@ test('recevoir : prénom, tableau, mot au dos, et rien ne sort de l’appareil',
   await page.goto(url); await expect(page.getByRole('heading', { level: 1 })).toHaveText(`Photobooth của ${NOM}`);
   await page.locator('input[type=file][multiple]').setInputFiles(photos); await bouton(page, 'In ảnh').click(); await page.locator('[data-fini="true"]').waitFor({ timeout: 15_000 });
   await bouton(page, 'Có lời nhắn ở mặt sau').click(); const d = page.getByRole('dialog'); await expect(bouton(page, 'Xem mặt trước')).toBeVisible();
-  const [f] = await Promise.all([page.waitForEvent('download'), d.getByRole('button', { name: 'Lưu ảnh' }).click()]); expect(f.suggestedFilename()).toContain('-1-dos.png');
+  const [f] = await Promise.all([page.waitForEvent('download'), d.getByRole('button', { name: 'Lưu ảnh' }).click()]); expect(f.suggestedFilename()).toContain('-1-dos.jpg');
   await bouton(page, 'Xem mặt trước').click(); await expect(bouton(page, 'Xem mặt sau')).toBeVisible(); await d.getByRole('button', { name: 'Đóng' }).click();
   await bouton(page, 'Trang trí').click(); await page.locator('[data-composition]').waitFor();
   await expect(page.getByPlaceholder('Dòng chữ dưới dải ảnh')).toHaveValue(`${NOM}, 25.12.2026`);
   await bouton(page, 'Viết mặt sau').click(); await expect(page.locator('textarea')).toHaveValue(MOT);
   await bouton(page, 'Một cho người ấy').click(); await expect(page.locator('textarea')).toHaveValue('');
-  await bouton(page, 'Xong').click(); await page.locator('[data-resultat]').waitFor(); await expect(page.getByRole('checkbox', { name: 'Kèm mặt sau' })).toBeChecked();
+  await bouton(page, 'Xong').click(); await expect(page.locator('textarea')).toHaveCount(0); await bouton(page, 'Xong').click(); await page.locator('[data-resultat]').waitFor(); await expect(page.getByRole('checkbox', { name: 'Lưu cả mặt sau' })).toBeChecked();
   expect(page.url()).toContain('#t='); expect(await page.evaluate(() => JSON.stringify(localStorage))).not.toContain('Dương'); expect(fuites).toEqual([]); expect(erreurs).toEqual([]);
 });
 

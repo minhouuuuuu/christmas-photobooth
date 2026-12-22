@@ -1,9 +1,19 @@
-import decoupes from '@/lib/paintings/decoupes.json';
 import { ORNEMENTS } from './cadres';
-import tailles from './stickers.json';
+import { MATIERES } from './matieres';
+import { MOTIFS } from './motifs';
+import type { Fond } from './schema';
+import { estSilhouette, SILHOUETTE_IDS, SILHOUETTES } from './silhouettes';
 
-type DecoupeId = keyof typeof tailles;
-export const DECOUPES = decoupes.map((d) => ({ id: d.id as DecoupeId, nom: d.nom, tableau: d.tableau }));
-export const STICKER_IDS = [...DECOUPES.map((d) => d.id as string), ...Object.keys(ORNEMENTS)];
-export const estDecoupe = (id: string): id is DecoupeId => id in tailles;
-export const ratioSticker = (id: string) => { const [w, h] = estDecoupe(id) ? tailles[id] : ORNEMENTS[id] ? [ORNEMENTS[id].w, ORNEMENTS[id].h] : [1, 1]; return h / w; };
+export const STICKER_IDS: string[] = [...SILHOUETTE_IDS, ...Object.keys(ORNEMENTS)];
+export const ratioSticker = (id: string) => { const s = estSilhouette(id) ? SILHOUETTES[id] : ORNEMENTS[id]; return s ? (s.h ?? 100) / (s.w ?? 100) : 1; };
+
+export const CREME = '#F6F2E6', BLEU = '#3A5C9B', ROUGE = '#9A2F22';
+/** Clarté perçue, de 0 à 1. */
+export const clarte = (hex: string) => { const [r, v, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255); return 0.299 * r + 0.587 * v + 0.114 * b; };
+/** Couleur d'un sticker qui n'en a pas choisi : celle qui ressort sur ce fond. */
+export function couleurAuto(f: Fond): string {
+  if (f.kind === 'pattern') return MOTIFS[f.id].encre;
+  if (f.kind === 'texture') return MATIERES[f.id].clair ? BLEU : CREME;
+  if (f.kind === 'color') return clarte(f.id) < 0.6 ? CREME : f.id === '#E9AFB4' ? ROUGE : BLEU;
+  return CREME;
+}

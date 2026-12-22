@@ -7,12 +7,13 @@ export type Langue = (typeof LANGUES)[number];
 
 type Preferences = {
   langue: Langue; muet: boolean; tableau: TableauId;
-  changer: (p: Partial<Pick<Preferences, 'langue' | 'muet' | 'tableau'>>) => void;
+  choisi: boolean;                          // la personne a choisi son décor : il la suit sur tous les écrans
+  changer: (p: Partial<Pick<Preferences, 'langue' | 'muet' | 'tableau' | 'choisi'>>) => void;
 };
 
 // skipHydration : la page est statique, on relit le stockage après le premier rendu (voir Langues)
 export const usePreferences = create<Preferences>()(
-  persist((set) => ({ langue: 'vi', muet: false, tableau: 'bg-3', changer: (p) => set(p) }), {
+  persist((set) => ({ langue: 'vi', muet: false, tableau: 'bg-3', choisi: false, changer: (p) => set(p) }), {
     name: 'photobooth',
     skipHydration: true,
     partialize: ({ langue, muet }) => ({ langue, muet }),

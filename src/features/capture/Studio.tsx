@@ -1,16 +1,21 @@
 'use client';
-import { Moon, Square, Sun, SwitchCamera } from 'lucide-react';
+import { ImageUp, Moon, Square, Sun, SwitchCamera } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
+import { Bouton } from '@/components/Bouton';
+import { Reprendre } from '@/components/Reprendre';
 import { audio, debloquerAudio } from '@/lib/audio/moteur';
 import { pistePerso, pistePrincipale } from '@/lib/audio/pistes';
+import { chargerParoles, versA } from '@/lib/audio/paroles';
+import { styleCadre } from '@/lib/cadrage';
 import { aller } from '@/lib/etapes';
 import { tirer } from '@/lib/film/film';
 import { FILM_IDS, FILMS, reglage, type FilmId } from '@/lib/film/presets';
 import { FORMATS, nombre, type FormatId } from '@/lib/scene/formats';
-import { nouvellePhoto, remplacer, useStudio } from '@/lib/studio';
+import { completes, nouvellePhoto, remplacer, useStudio, vider } from '@/lib/studio';
 import type { Geometrie } from '../booth/geometrie';
 import { Croquis } from './Croquis';
+import { Modeles } from './Modeles';
 import { Declencheur, type DeclencheurRef } from './Declencheur';
 import { autrePose, choisirPoses, GUIDES, type Guide, type Pose } from './poses';
 import { jouer, planLibre, planMusique } from './seance';
@@ -27,13 +32,20 @@ export function Studio({ geo, pret, prendre }: Props) {
   const [i, setI] = useState(0);
   const [chiffre, setChiffre] = useState(0);
   const [erreurMusique, setErreurMusique] = useState(false);
+  const [vers, setVers] = useState<string | null>(null);      // null : pas de paroles pour cette séance
+  const [modeles, setModeles] = useState(false);
   const fleur = useRef<DeclencheurRef>(null), segments = useRef<HTMLDivElement>(null), eclair = useRef<HTMLDivElement>(null);
   const apercu = useRef<HTMLCanvasElement>(null), fichier = useRef<HTMLInputElement>(null), arret = useRef<(() => void) | null>(null);
   const v = geo.cible, vitre = { left: v.x + v.e, top: v.y + v.e, width: v.w - 2 * v.e, height: v.h - 2 * v.e };
   const carre = FORMATS[s.format].photo[0] === FORMATS[s.format].photo[1];
+  const prises = s.photos.filter(Boolean).length, entamee = s.cibles === null && prises > 0 && prises < nombre(s.format);
+  const gardees = s.cibles === null && completes(s.photos, s.format);      // on est revenu en arrière : les photos attendent
   const reprise = s.cibles !== null, choix = s.mode === 'libre' ? 'libre' : s.piste ? 'perso' : 'musique';
 
+  // juste après « arrêter », la même place change de rôle : un double appui retournait la caméra
+  const arretA = useRef(-Infinity);
   function arreter() {
+    arretA.current = performance.now();
     arret.current?.(); arret.current = null; setEtat('repos'); setChiffre(0); fleur.current?.fermer(0);
     if (apercu.current) apercu.current.style.opacity = '0';
     if (eclair.current) eclair.current.style.opacity = '0';
@@ -48,14 +60,16 @@ export function Studio({ geo, pret, prendre }: Props) {
     const { mode, format, cibles, photos, guide, delai, piste } = useStudio.getState(), n = nombre(format);
     const manquantes = photos.length === n && photos.some(Boolean) ? photos.flatMap((p, k) => (p ? [] : [k])) : [];
     const aFaire = cibles ?? (manquantes.length ? manquantes : Array.from({ length: n }, (_, k) => k));
-    if (!cibles && !manquantes.length) s.regler({ photos: Array(n).fill(null), ecarts: [] });
+    if (!cibles && !manquantes.length) { vider(); s.regler({ photos: Array(n).fill(null), ecarts: [] }); }
     const a = audio(), enMusique = mode === 'musique' && !cibles;
     const morceau = enMusique && a ? (piste ?? (await Promise.race([pistePrincipale(a.ctx), pause(6000).then(() => null)]))) : null;
+    const paroles = morceau?.id === 'principal' ? await Promise.race([chargerParoles(), pause(1500).then(() => [])]) : []; let chante = '';
+    setVers(paroles.length ? '' : null);
     for (let k = 0; a && a.ctx.state !== 'running' && k < 8; k++) await pause(50);
     const secours = { id: 'principal' as const, tampon: null, decalage: 0, carte: { bpm: 107.8, tempsParMesure: 4, premierTemps: 0, debut: 0 }, droitsConfirmes: false };
     const plan = enMusique ? planMusique(morceau ?? secours, aFaire.length) : planLibre(delai, aFaire.length);
     const liste = choisirPoses(guide, n); setPoses(liste); setCases(aFaire); setI(0); setEtat('seance');
-    const duree = 1.4, fort = useStudio.getState().flash; let finApercu = -1, dernierI = 0, dernierC = 0;
+    const duree = 1.4, fort = useStudio.getState().flash; let finApercu = -Infinity, dernierI = 0, dernierC = 0;
 
     arret.current = jouer({
       plan, piste: enMusique ? (morceau ?? secours) : null,
@@ -64,6 +78,7 @@ export function Studio({ geo, pret, prendre }: Props) {
         const seg = segments.current?.children[x.i]?.firstElementChild as HTMLElement | undefined; if (seg) seg.style.transform = `scaleX(${x.avance})`;
         if (x.i !== dernierI) { dernierI = x.i; setI(x.i); }
         const c = x.avantPhoto > 0 && x.restant <= 3 && temps >= plan.debuts[x.i] ? x.restant : 0; if (c !== dernierC) { dernierC = c; setChiffre(c); }
+        if (paroles.length) { const l = versA(paroles, temps + morceau!.carte.debut); if (l !== chante) { chante = l; setVers(l); } }
         if (apercu.current) apercu.current.style.opacity = temps < finApercu ? '1' : '0';
         // flash : allumé juste avant la photo pour éclairer, puis il retombe
         const depuis = x.i ? temps - plan.photos[x.i - 1] : Infinity, fin = temps - plan.photos[plan.photos.length - 1], apres = fin >= 0 ? fin : depuis;
@@ -100,26 +115,48 @@ export function Studio({ geo, pret, prendre }: Props) {
 
   const nom = (p: Pose | null | undefined) => p?.nom[langue] ?? '';
   const actuelle = poses[cases[i]], suivante = i + 1 < cases.length ? poses[cases[i + 1]] : null;
+  // le modèle de la pose en cours ; avant de commencer, celui de la première
+  const prochaine = etat === 'seance' ? cases[i] : (s.cibles?.[0] ?? Math.max(0, s.photos.findIndex((p) => !p))), modele = s.modeles[prochaine] ?? null, total = nombre(s.format), fournis = s.modeles.slice(0, total).filter(Boolean).length;
 
   return (
     <div data-seance={etat} data-ecart-max={s.ecarts.length ? Math.max(...s.ecarts).toFixed(1) : undefined}>
       <div className="pointer-events-none absolute overflow-hidden" style={vitre}>
         {carre && <><i className="absolute inset-y-0 left-0 w-[12.5%] bg-encre/70" /><i className="absolute inset-y-0 right-0 w-[12.5%] bg-encre/70" /></>}
+        {/* eslint-disable-next-line @next/next/no-img-element -- image locale de la personne */}
+        {modele && <div className={`absolute inset-y-0 overflow-hidden ${carre ? 'inset-x-[12.5%]' : 'inset-x-0'} transition-opacity duration-200`} style={{ opacity: chiffre ? s.voile * 0.4 : s.voile }}><img key={modele.id} src={modele.url} alt="" data-modele className="h-full w-full object-cover" style={styleCadre(modele.placement)} /></div>}
         <canvas ref={apercu} aria-hidden className="absolute left-1/2 top-1/2 h-[64%] w-auto -translate-1/2 border-[6px] border-papier opacity-0 shadow-[0_8px_30px_rgb(38_40_29/.6)] transition-opacity duration-100" />
-        {etat === 'seance' && actuelle && <div className="absolute bottom-2 left-2 w-[24%] max-w-36 -rotate-2 bg-papier p-1 shadow-[0_2px_6px_rgb(38_40_29/.4)]"><Croquis pose={actuelle} className="block w-full" /></div>}
-        {chiffre > 0 && <span key={chiffre} className="chiffre">{chiffre}</span>}
+        {etat === 'seance' && (modele || actuelle) && (
+          <div className="absolute bottom-2 left-2 w-[24%] max-w-36 -rotate-2 bg-papier p-1 shadow-[0_2px_6px_rgb(38_40_29/.4)]">
+            {/* eslint-disable-next-line @next/next/no-img-element -- la même image, nette, pour la suivre pendant que le voile s'efface */}
+            {modele ? <span className="block overflow-hidden" style={{ aspectRatio: FORMATS[s.format].photo.join(' / ') }}><img src={modele.url} alt="" className="h-full w-full object-cover" style={styleCadre(modele.placement)} /></span> : <Croquis pose={actuelle!} className="block w-full" />}
+          </div>
+        )}
+        {chiffre > 0 && !geo.mob && <span key={chiffre} className="chiffre">{chiffre}</span>}
       </div>
+
+      {/* téléphone : le chiffre se pose sur le bois, près de l'objectif, pour ne couvrir aucun visage */}
+      {chiffre > 0 && geo.mob && <span key={chiffre} className="chiffre chiffre-haut" style={{ top: v.y / 2 + 2, width: Math.min(92, v.y - 18), fontSize: Math.min(92, v.y - 18) * 0.68 }}>{chiffre}</span>}
 
       <div className="sur-sombre absolute inset-x-0 bottom-0 flex flex-col items-center px-3 pb-[max(14px,env(safe-area-inset-bottom))]" style={{ top: v.y + v.h + 10 }}>
         {etat === 'seance' ? (
           <>
-            <button type="button" title={t('otherPose')} onClick={() => setPoses((l) => l.map((p, k) => (k === cases[i] ? autrePose(s.guide, l) : p)))} className="titre-pose" disabled={!actuelle}>{nom(actuelle) || t('look')}</button>
+            <button type="button" title={t('otherPose')} onClick={() => setPoses((l) => l.map((p, k) => (k === cases[i] ? autrePose(s.guide, l) : p)))} className="titre-pose" disabled={!actuelle || !!modele}>{modele ? t('photoN', { n: prochaine + 1 }) : nom(actuelle) || t('look')}</button>
             <div ref={segments} aria-hidden className="mt-2 flex w-full max-w-md gap-1.5">
               {cases.map((k, n) => <span key={k} className="h-1.5 flex-1 overflow-hidden rounded-full bg-papier/25"><i className="block h-full origin-left bg-papier" style={{ transform: `scaleX(${n < i ? 1 : 0})` }} /></span>)}
             </div>
-            <p className="mt-1.5 h-6 text-center text-nuage">{suivante ? t('next', { pose: nom(suivante) }) : ''}</p>
+            {vers === null ? <p className="mt-1.5 h-6 text-center text-nuage">{suivante && !s.modeles[cases[i + 1]] ? t('next', { pose: nom(suivante) }) : ''}</p> : <p key={vers} data-paroles className="paroles">{vers}</p>}
           </>
-        ) : reprise ? <p className="titre-pose">{t('retakeOne')}</p> : (
+        ) : reprise ? <p className="titre-pose">{t('retakeOne')}</p> : entamee ? (
+          <>
+            <p className="titre-pose">{t('sessionLeft', { n: nombre(s.format) - prises })}</p>
+            <Reprendre variante="discret" className="sur-sombre" />
+          </>
+        ) : gardees ? (
+          <>
+            <p className="titre-pose">{t('photosKept')}</p>
+            <div className="mt-2 flex items-center gap-2"><Bouton variante="papier" onClick={() => aller('review')}>{t('seePhotos')}</Bouton><Reprendre variante="discret" className="sur-sombre" /></div>
+          </>
+        ) : (
           <div className="options">
             <Choix label={t('mode')} valeur={choix} changer={choisirMode} options={[['musique', t('withMusic')], ['perso', t('myMusic')], ['libre', t('ownPace')]]} />
             {s.mode === 'libre' && <Choix label={t('format')} valeur={s.format} changer={(f) => s.regler({ format: f as FormatId, photos: [] })} options={[['strip4', t('format4')], ['strip3', t('format3')], ['sheet6', t('format6')]]} />}
@@ -128,15 +165,18 @@ export function Studio({ geo, pret, prendre }: Props) {
             <Choix label={t('film')} valeur={s.film} changer={(f) => s.regler({ film: f as FilmId })} options={FILM_IDS.map((f) => [f, FILMS[f].label])} />
           </div>
         )}
-        <div className="mt-auto flex items-center gap-8">
+        {entamee && etat === 'repos' && <p aria-hidden className="mt-auto pb-2 font-semibold">{t('shootRest')}</p>}
+        <div className={`flex items-center gap-8 ${entamee && etat === 'repos' ? '' : 'mt-auto'}`}>
           <button type="button" className="rond" aria-label={t('flash')} title={t('flash')} aria-pressed={s.flash} disabled={etat !== 'repos'} onClick={() => s.regler({ flash: !s.flash })}>{s.flash ? <Sun aria-hidden size={22} strokeWidth={1.5} /> : <Moon aria-hidden size={22} strokeWidth={1.5} />}</button>
-          <Declencheur ref={fleur} label={t('shoot')} onClick={demarrer} disabled={!pret || etat !== 'repos'} />
+          <Declencheur ref={fleur} label={t(entamee ? 'shootRest' : 'shoot')} onClick={demarrer} disabled={!pret || etat !== 'repos'} />
           {etat === 'seance'
-            ? <button type="button" className="rond" aria-label={t('stop')} title={t('stop')} onClick={() => { arreter(); if (!reprise) s.regler({ photos: [] }); }}><Square aria-hidden size={20} strokeWidth={1.5} /></button>
-            : <button type="button" className="rond" aria-label={t('flipCamera')} title={t('flipCamera')} disabled={etat !== 'repos'} onClick={() => s.regler({ face: s.face === 'user' ? 'environment' : 'user' })}><SwitchCamera aria-hidden size={22} strokeWidth={1.5} /></button>}
+            ? <button type="button" className="rond" aria-label={t('stop')} title={t('stop')} onClick={arreter}><Square aria-hidden size={20} strokeWidth={1.5} /></button>
+            : <button type="button" className="rond" aria-label={t('flipCamera')} title={t('flipCamera')} disabled={etat !== 'repos'} onClick={() => { if (performance.now() - arretA.current > 600) s.regler({ face: s.face === 'user' ? 'environment' : 'user' }); }}><SwitchCamera aria-hidden size={22} strokeWidth={1.5} /></button>}
         </div>
       </div>
       <p role="status" className="sr-only">{etat === 'seance' ? `${nom(actuelle)} ${chiffre || ''}` : ''}</p>
+      {etat !== 'seance' && <button type="button" onClick={() => setModeles(true)} className="etiquette etiquette-action a-cote-du-retour"><ImageUp aria-hidden size={18} strokeWidth={1.5} />{t('refs')}{fournis > 0 && ` ${fournis}/${total}`}</button>}
+      {modeles && <Modeles surFermer={() => setModeles(false)} />}
       {erreurMusique && <p role="alert" className="etiquette absolute left-1/2 top-16 -translate-x-1/2">{t('badMusic')}</p>}
       <input ref={fichier} type="file" accept="audio/*" hidden onChange={(e) => { void recevoirMusique(e.target.files?.[0]); e.target.value = ''; }} />
       <div ref={eclair} aria-hidden className="pointer-events-none fixed inset-0 z-50 bg-[#fff6e6] opacity-0" />
@@ -146,8 +186,8 @@ export function Studio({ geo, pret, prendre }: Props) {
 
 function Choix({ label, valeur, changer, options }: { label: string; valeur: string; changer: (v: string) => void; options: [string, string][] }) {
   return (
-    <select aria-label={label} title={label} value={valeur} onChange={(e) => changer(e.target.value)} onPointerDown={(e) => { e.currentTarget.dataset.souris = ""; }} onKeyDown={(e) => { delete e.currentTarget.dataset.souris; }} onBlur={(e) => { delete e.currentTarget.dataset.souris; }} className="choix">
+    <label className="choix-nomme"><span>{label}</span><select value={valeur} onChange={(e) => changer(e.target.value)} onPointerDown={(e) => { e.currentTarget.dataset.souris = ""; }} onKeyDown={(e) => { delete e.currentTarget.dataset.souris; }} onBlur={(e) => { delete e.currentTarget.dataset.souris; }} className="choix">
       {options.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
-    </select>
+    </select></label>
   );
 }

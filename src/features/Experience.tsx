@@ -1,9 +1,12 @@
 'use client';
-import { ArrowLeft, Gift, Image as Peinture } from 'lucide-react';
+import { ArrowLeft, CircleQuestionMark, Gift, Image as Peinture } from 'lucide-react';
+import dynamic from 'next/dynamic';
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Bouton } from '@/components/Bouton';
+import { ChoisirFond } from '@/components/ChoisirFond';
 import { Credit } from '@/components/Credit';
+import { FondImporte } from '@/components/Decor';
 import { Grain } from '@/components/Grain';
 import { Reglages } from '@/components/Reglages';
 import { Tableau } from '@/components/Tableau';
@@ -11,7 +14,8 @@ import { APP_NAME } from '@/config';
 import { debloquerAudio } from '@/lib/audio/moteur';
 import { decoder, useCadeau } from '@/lib/cadeau';
 import { aller, brancherHistorique, useMachine } from '@/lib/etapes';
-import { suivant, TABLEAUX, type TableauId } from '@/lib/paintings';
+import { fondAccueil, useFonds } from '@/lib/fonds';
+import { TABLEAUX, type TableauId } from '@/lib/paintings';
 import { usePreferences } from '@/lib/preferences';
 import { Cabine, type CabineRef } from './booth/Cabine';
 import type { Geometrie } from './booth/geometrie';
@@ -26,14 +30,20 @@ import { importer as rangerPhotos } from './review/importer';
 import { Planche } from './review/Planche';
 import { completes, useStudio, vider } from '@/lib/studio';
 
+const Coulisses = dynamic(() => import('./about/Coulisses').then((m) => m.Coulisses));
+type Couche = { cle: string; url?: string };
+
 export function Experience() {
   const t = useTranslations();
   const etape = useMachine((s) => s.etape);
-  const { tableau, changer } = usePreferences();
-  const [precedent, setPrecedent] = useState<TableauId | null>(null);
+  const tableau = usePreferences((s) => s.tableau), perso = useFonds(fondAccueil);
+  // l'ancien décor reste dessous pendant que le nouveau apparaît
+  const decor: Couche = perso ? { cle: perso.id, url: perso.url } : { cle: tableau }, [couches, setCouches] = useState<Couche[]>([decor]);
+  if (couches[couches.length - 1].cle !== decor.cle) setCouches([couches[couches.length - 1], decor]);
+  const [feuille, setFeuille] = useState<'fond' | 'aide' | null>(null);
   const [geo, setGeo] = useState<Geometrie | null>(null);
   const [camera, setCamera] = useState<CaptureSource | null>(null);
-  const [occupe, setOccupe] = useState(false);
+  const [occupe, setOccupe] = useState<'camera' | 'photos' | null>(null), [refus, setRefus] = useState(0);
   const [enMouvement, setEnMouvement] = useState(false);
   const [erreur, setErreur] = useState<ErreurCamera | null>(null);
   const [note, setNote] = useState<string | null>(null);
@@ -52,21 +62,21 @@ export function Experience() {
 
   const entrer = useCallback(async () => {
     if (enCours.current) return;
-    enCours.current = true; setOccupe(true); setErreur(null); setNote(null); debloquerAudio();
+    enCours.current = true; setOccupe('camera'); setErreur(null); setNote(null); debloquerAudio();
     try {
       await ouvrir();
       if (useMachine.getState().etape !== 'booth') aller('booth');
       if (!dedans.current) { dedans.current = true; setEnMouvement(true); await cabine.current?.entrer(); }
     } catch (e) {
-      poserCamera(null); setErreur(classer(e));
+      poserCamera(null); setErreur(classer(e)); setRefus((n) => n + 1);
       if (useMachine.getState().etape === 'booth' && !dedans.current) history.back();
-    } finally { enCours.current = false; setOccupe(false); setEnMouvement(false); }
+    } finally { enCours.current = false; setOccupe(null); setEnMouvement(false); }
   }, [ouvrir, poserCamera]);
 
   useEffect(() => brancherHistorique(), []);
   // le lien cadeau : lu à l'ouverture, et si on en colle un autre dans le même onglet
   useEffect(() => {
-    const lire = () => { const c = decoder(location.hash); useCadeau.setState({ cadeau: c }); if (c) usePreferences.getState().changer({ tableau: c.tableau }); };
+    const lire = () => { const c = decoder(location.hash); useCadeau.setState({ cadeau: c }); if (c) usePreferences.getState().changer({ tableau: c.tableau, choisi: true }); };
     lire(); addEventListener('hashchange', lire); return () => removeEventListener('hashchange', lire);
   }, []);
   useEffect(() => useMachine.subscribe(({ etape: e }) => {
@@ -76,7 +86,8 @@ export function Experience() {
     } else if (e === 'booth' && !source.current) void entrer();       // retour, ou bouton « suivant »
     else if (e === 'print') poserCamera(null);
     if (e !== 'home' && e !== 'booth' && !completes(useStudio.getState().photos, useStudio.getState().format)) queueMicrotask(() => useMachine.getState().poser('home'));
-    if (e === 'home') vider();
+    // revenir à l'accueil n'efface que ce qui est déjà enregistré
+    if (e === 'home' && useStudio.getState().sauvee) vider();
   }), [entrer, poserCamera]);
   // caméra avant ou arrière : on rouvre le flux sans quitter la cabine
   const faceOuverte = useRef(face);
@@ -86,14 +97,11 @@ export function Experience() {
   }, [face, ouvrir, poserCamera]);
   useEffect(() => () => source.current?.fermer(), []);
 
-  function changerTableau() {
-    setPrecedent(tableau); changer({ tableau: suivant(tableau) });
-  }
   async function recevoir(f: File[]) {
     if (!f.length) return;
-    setOccupe(true); debloquerAudio();
-    const { lues, ratees, gardees } = await rangerPhotos(f);
-    setOccupe(false); setNote([ratees && t('importFailed', { n: ratees }), lues > gardees && t('importExtra', { n: gardees })].filter(Boolean).join('. ') || null);
+    setOccupe('photos'); debloquerAudio();
+    const { lues, ratees, gardees } = await rangerPhotos(f, etape !== 'home');
+    setOccupe(null); setNote([ratees && t('importFailed', { n: ratees }), lues > gardees && t('importExtra', { n: gardees })].filter(Boolean).join('. ') || null);
     if (lues) { setErreur(null); aller('review'); }
   }
   const accueil = etape === 'home' && !enMouvement;
@@ -101,16 +109,17 @@ export function Experience() {
   return (
     <main data-etape={etape} className="relative h-svh overflow-hidden bg-encre" style={{ '--accent': art.accent } as React.CSSProperties}>
       <h1 className="sr-only">{enseigne}</h1>
-      {precedent && <Tableau key={`${precedent}-avant`} id={precedent} />}
-      <Tableau key={tableau} id={tableau} className={precedent ? 'fondu-tableau' : ''} />
+      {couches.map((c, i) => { const entre = i ? 'fondu-tableau' : ''; return c.url ? <FondImporte key={c.cle} url={c.url} className={entre} /> : <Tableau key={c.cle} id={c.cle as TableauId} className={entre} />; })}
       <Cabine ref={cabine} flux={camera?.flux ?? null} miroir={face === 'user'} film={film} enseigne={enseigne} actif={etape === 'home' || etape === 'booth'} surGeometrie={setGeo} />
       <Grain trou={etape === 'booth' && !enMouvement && geo ? { x: geo.cible.x + geo.cible.e, y: geo.cible.y + geo.cible.e, w: geo.cible.w - 2 * geo.cible.e, h: geo.cible.h - 2 * geo.cible.e } : undefined} />
 
       {accueil && geo && (
         <div className="absolute flex -translate-x-1/2 flex-col items-center gap-2" style={{ left: geo.bouton.x, top: geo.bouton.y }}>
-          <Bouton variante="inverse" occupe={occupe} onClick={entrer}>{t('enter')}</Bouton>
+          <Bouton variante="inverse" occupe={occupe !== null} onClick={entrer}>{t('enter')}</Bouton>
           <Bouton variante="discret" className="sur-sombre ombre-texte" onClick={() => importer.current?.click()}>{t('upload')}</Bouton>
+          {occupe === 'camera' && <p role="status" className="etiquette tarde">{t('camAsk')}</p>}
           {note && <p role="alert" className="etiquette">{note}</p>}
+          {cadeau?.message && <p className="etiquette text-center">{t('giftHint')}</p>}
           <input ref={importer} type="file" accept="image/*,.heic,.heif" multiple hidden onChange={(e) => { void recevoir([...(e.target.files ?? [])]); e.target.value = ''; }} />
         </div>
       )}
@@ -125,13 +134,17 @@ export function Experience() {
       {accueil && <button type="button" onClick={() => setOffrir(true)} className="etiquette etiquette-action absolute left-[max(12px,env(safe-area-inset-left))] top-[max(12px,env(safe-area-inset-top))]"><Gift aria-hidden size={16} strokeWidth={1.5} />{t('gift')}</button>}
       {offrir && <Offrir tableau={tableau} surFermer={() => setOffrir(false)} />}
 
+      {feuille === 'fond' && <ChoisirFond surFermer={() => setFeuille(null)} />}
+      {feuille === 'aide' && <Coulisses depart="help" surFermer={() => setFeuille(null)} />}
+
       {accueil && (
         <footer className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-3 pb-[max(12px,env(safe-area-inset-bottom))] sm:p-4">
           <div className="flex items-end gap-2 max-sm:w-full max-sm:items-center max-sm:justify-between">
             <Credit className="flex min-h-11 items-center gap-1" />
-            <button type="button" onClick={changerTableau} className="etiquette etiquette-action"><Peinture aria-hidden size={16} strokeWidth={1.5} />{t('swapPainting')}</button>
+            <button type="button" onClick={() => setFeuille('aide')} aria-label={t('help')} title={t('help')} className="etiquette etiquette-action !px-0 sm:!px-4"><CircleQuestionMark aria-hidden size={18} strokeWidth={1.5} /><span className="max-sm:hidden">{t('help')}</span></button>
+            <button type="button" onClick={() => setFeuille('fond')} className="etiquette etiquette-action"><Peinture aria-hidden size={16} strokeWidth={1.5} />{t('swapPainting')}</button>
           </div>
-          <p className="cartel etiquette flex min-h-11 max-w-88 items-center max-sm:hidden"><span>{art.artiste}, <i>{art.titre}</i>, {art.date}</span></p>
+          {!perso && <p className="cartel etiquette flex min-h-11 max-w-88 items-center max-sm:hidden"><span>{art.artiste}, <i>{art.titre}</i>, {art.date}</span></p>}
         </footer>
       )}
 
@@ -144,7 +157,7 @@ export function Experience() {
         </>
       )}
 
-      {erreur && <PanneauCamera erreur={erreur} surReessai={entrer} surFichiers={recevoir} surFermer={() => setErreur(null)} />}
+      {erreur && <PanneauCamera erreur={erreur} insiste={refus > 1} surReessai={entrer} surFichiers={recevoir} surFermer={() => setErreur(null)} />}
     </main>
   );
 }

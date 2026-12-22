@@ -1,8 +1,8 @@
 import type { ButtonHTMLAttributes } from 'react';
 
 type Props = ButtonHTMLAttributes<HTMLButtonElement> & {
-  variante?: 'principal' | 'secondaire' | 'discret' | 'inverse';
-  occupe?: boolean;
+  variante?: 'principal' | 'secondaire' | 'discret' | 'inverse' | 'papier';      // papier : secondaire posé sur une image
+  occupe?: boolean; 'data-fermer'?: boolean;
   etat?: 'survol' | 'focus' | 'appuye';      // pour la page de contrôle
 };
 

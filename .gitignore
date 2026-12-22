@@ -10,6 +10,8 @@ refs/
 
 # extrait tiré de la musique personnelle : mêmes droits, même règle
 public/audio/extrait.*
+# paroles de la chanson, protégées elles aussi
+public/audio/paroles.*
 # générés
 .vercel
 *.tsbuildinfo
