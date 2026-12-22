@@ -69,8 +69,9 @@ export function Studio({ geo, pret, prendre }: Props) {
     for (let k = 0; a && a.ctx.state !== 'running' && k < 8; k++) await pause(50);
     const secours = { id: 'principal' as const, tampon: null, decalage: 0, carte: { bpm: 107.8, tempsParMesure: 4, premierTemps: 0, debut: 0 }, droitsConfirmes: false };
     const plan = enMusique ? planMusique(morceau ?? secours, aFaire.length) : planLibre(delai, aFaire.length);
+    const vers = morceau ? paroles.filter((p) => p.t - morceau.carte.debut < plan.fin - 1.5) : [];      // un vers qui commencerait juste avant la fin n'aurait pas le temps d'être lu
     const liste = choisirPoses(guide, n); setPoses(liste); setCases(aFaire); setI(0); setEtat('seance');
-    const duree = enMusique ? 1.4 : 1, fort = useStudio.getState().flash; let finApercu = -Infinity, dernierI = 0, dernierC = 0;
+    const duree = 1, fort = useStudio.getState().flash; let finApercu = -Infinity, dernierI = 0, dernierC = 0;
 
     arret.current = jouer({
       plan, piste: enMusique ? (morceau ?? secours) : null,
@@ -79,7 +80,7 @@ export function Studio({ geo, pret, prendre }: Props) {
         const seg = segments.current?.children[x.i]?.firstElementChild as HTMLElement | undefined; if (seg) seg.style.transform = `scaleX(${x.avance})`;
         if (x.i !== dernierI) { dernierI = x.i; setI(x.i); }
         const c = x.avantPhoto > 0 && x.restant <= 3 && temps >= plan.debuts[x.i] ? x.restant : 0; if (c !== dernierC) { dernierC = c; setChiffre(c); }
-        if (paroles.length) { const l = versA(paroles, temps + morceau!.carte.debut); if (l !== chante) { chante = l; setVers(l); } }
+        if (vers.length) { const l = versA(vers, temps + morceau!.carte.debut); if (l !== chante) { chante = l; setVers(l); } }
         if (apercu.current) apercu.current.style.opacity = temps < finApercu ? '1' : '0';
         // flash : allumé juste avant la photo pour éclairer, puis il retombe
         const depuis = x.i ? temps - plan.photos[x.i - 1] : Infinity, fin = temps - plan.photos[plan.photos.length - 1], apres = fin >= 0 ? fin : depuis;

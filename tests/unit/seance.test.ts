@@ -5,9 +5,9 @@ import carte from '@/lib/audio/carte.json';
 
 const piste = { id: 'principal' as const, tampon: null, decalage: 0, carte, droitsConfirmes: false };
 describe('plan de séance', () => {
-  it('le morceau : huit photos, environ 4,5 s d’écart, dans l’extrait', () => {
+  it('le morceau : huit photos, 3,3 s d’écart, dans l’extrait', () => {
     const p = planMusique(piste, 8);
-    for (let i = 1; i < 8; i++) { const e = p.photos[i] - p.photos[i - 1]; expect(e).toBeGreaterThanOrEqual(3.6); expect(e).toBeLessThanOrEqual(5.5); }
+    for (let i = 1; i < 8; i++) { const e = p.photos[i] - p.photos[i - 1]; expect(e).toBeCloseTo(6 * p.temps); expect(e).toBeGreaterThan(3.2); expect(e).toBeLessThan(3.4); }
     expect(p.fin + 0.7).toBeLessThan(carte.duree); expect(p.tops).toHaveLength(3);
     expect(p.unite).toBeCloseTo(p.temps); expect(p.unite).toBeLessThan(0.6);      // 3, 2, 1 sur les temps de la musique
   });

@@ -3,18 +3,19 @@
 export type Carte = { bpm: number; tempsParMesure: number; premierTemps: number; debut: number };
 export type Calendrier = { temps: number; mesure: number; parPhoto: number; ecart: number; premier: number; photos: number[]; fin: number };
 
-// Environ 4,5 s par pose : le temps de lire la consigne, de changer de pose et de sourire.
-export const RYTHME = { ecartVise: 4.4, ecartMin: 3.6 };
+// Environ 3,3 s par pose : une seconde pour voir la photo, le reste pour la pose suivante et le 3, 2, 1.
+export const RYTHME = { ecartVise: 3.3, ecartMin: 2.8 };
 
 // ---------- calendrier ----------
 // carte : { bpm, tempsParMesure, premierTemps (s, dans le fichier), debut (s, début de l'extrait) }
 // Rend les instants des tops, des photos et de la fin, en secondes depuis le début de la musique.
 export function calendrier(carte: Carte, { poses = 8, ecartVise = 2.6, ecartMin = 2.1 } = {}): Calendrier {
   const temps = 60 / carte.bpm, mesure = temps * carte.tempsParMesure;
-  // nombre entier de mesures par photo, le plus proche de l'écart visé, jamais sous le minimum
-  let parPhoto = Math.max(1, Math.round(ecartVise / mesure));
-  while (parPhoto * mesure < ecartMin) parPhoto++;
-  const ecart = parPhoto * mesure;
+  // nombre entier de demi-mesures par photo (deux temps à 4/4, donc toujours un temps fort ; la mesure entière à 3/4), le plus proche de l'écart visé, jamais sous le minimum
+  const appui = carte.tempsParMesure % 2 ? mesure : mesure / 2;
+  let parPhoto = Math.max(1, Math.round(ecartVise / appui));
+  while (parPhoto * appui < ecartMin) parPhoto++;
+  const ecart = parPhoto * appui;
   let premier = carte.premierTemps - carte.debut;
   while (premier < 0) premier += mesure;
   const photos = Array.from({ length: poses }, (_, i) => premier + ecart * (i + 1));

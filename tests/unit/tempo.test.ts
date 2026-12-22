@@ -2,14 +2,14 @@ import { describe, expect, it } from 'vitest';
 import { calendrier, estimerTempo, etat, tempoTape } from '@/lib/audio/tempo';
 
 describe('calendrier', () => {
-  it.each([[70, 4], [90, 3], [112, 4], [128, 4], [160, 3], [170, 4]])('%i bpm à %i temps : huit photos sur un premier temps', (bpm, tempsParMesure) => {
+  it.each([[70, 4], [90, 3], [112, 4], [128, 4], [160, 3], [170, 4]])('%i bpm à %i temps : huit photos sur un temps fort', (bpm, tempsParMesure) => {
     const cal = calendrier({ bpm, tempsParMesure, premierTemps: 0.4, debut: 12 });
     expect(cal.photos).toHaveLength(8);
     expect(cal.ecart).toBeGreaterThanOrEqual(2.1);
     expect(cal.premier).toBeGreaterThanOrEqual(0);
     for (const p of cal.photos) {
-      const mesures = (p + 12 - 0.4) / cal.mesure;
-      expect(Math.abs(mesures - Math.round(mesures))).toBeLessThan(1e-6);
+      const appuis = (p + 12 - 0.4) / (tempsParMesure % 2 ? cal.mesure : cal.mesure / 2);      // début ou milieu de mesure, jamais entre deux temps
+      expect(Math.abs(appuis - Math.round(appuis))).toBeLessThan(1e-6);
     }
   });
   it('rend la pose et sa progression', () => {
