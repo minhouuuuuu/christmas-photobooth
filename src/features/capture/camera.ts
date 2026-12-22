@@ -16,11 +16,20 @@ export function classer(e: unknown): ErreurCamera {
   }
 }
 
-export async function ouvrirCamera(face: Face, surCoupure: () => void): Promise<CaptureSource> {
+/** La caméra d'après : l'autre côté du téléphone, ou la suivante d'un ordinateur. `null` s'il n'y en a qu'une. */
+export async function cameraSuivante(flux: MediaStream, face: Face): Promise<{ face: Face; appareil: string | null } | null> {
+  const l = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === 'videoinput'); if (l.length < 2) return null;
+  const { facingMode, deviceId } = flux.getVideoTracks()[0]?.getSettings() ?? {};
+  // un téléphone a souvent trois objectifs au dos : on passe de l'avant à l'arrière, pas de l'un à l'autre
+  if (facingMode === 'user' || facingMode === 'environment') return { face: face === 'user' ? 'environment' : 'user', appareil: null };
+  return { face: 'user', appareil: l[(l.findIndex((d) => d.deviceId === deviceId) + 1) % l.length].deviceId };
+}
+
+export async function ouvrirCamera(face: Face, surCoupure: () => void, appareil: string | null = null): Promise<CaptureSource> {
   if (!navigator.mediaDevices?.getUserMedia) throw Object.assign(new Error('mediaDevices absent'), { name: 'NotSupportedError' });
   const flux = await navigator.mediaDevices.getUserMedia({
     audio: false,
-    video: { facingMode: face, width: { ideal: 1920 }, height: { ideal: 1440 }, frameRate: { ideal: 30 } },
+    video: { ...(appareil ? { deviceId: appareil } : { facingMode: face }), width: { ideal: 1920 }, height: { ideal: 1440 }, frameRate: { ideal: 30 } },
   });
   let ferme = false;
   flux.getVideoTracks().forEach((p) => p.addEventListener('ended', () => { if (!ferme) surCoupure(); }));

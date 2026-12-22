@@ -9,7 +9,8 @@ import { nombre, type FormatId } from './scene/formats';
 
 export type Mode = 'musique' | 'libre';
 type Studio = {
-  mode: Mode; format: FormatId; delai: 3 | 5 | 10; guide: Guide; film: FilmId; flash: boolean; face: 'user' | 'environment';
+  mode: Mode; format: FormatId; delai: 3 | 5 | 10; guide: Guide; film: FilmId; face: 'user' | 'environment';
+  appareil: string | null;                  // la caméra choisie sur un ordinateur qui en a plusieurs
   piste: Piste | null;                      // null : le morceau principal
   photos: (Photo | null)[];
   modeles: (Modele | null)[]; voile: number;   // photos à reproduire, une par pose, et leur opacité dans le viseur
@@ -20,7 +21,7 @@ type Studio = {
   regler: (p: Partial<Omit<Studio, 'regler'>>) => void;
 };
 export const useStudio = create<Studio>((set) => ({
-  mode: 'musique', format: 'pair4', delai: 3, guide: 'duo', film: FILM_DEFAUT, flash: false, face: 'user', piste: null,
+  mode: 'musique', format: 'pair4', delai: 3, guide: 'duo', film: FILM_DEFAUT, face: 'user', appareil: null, piste: null,
   photos: [], modeles: [], voile: 0.35, cibles: null, auto: false, sauvee: false, ecarts: [], regler: (p) => set(p),
 }));
 export const completes = (photos: (Photo | null)[], format: FormatId) => photos.length === nombre(format) && photos.every(Boolean);

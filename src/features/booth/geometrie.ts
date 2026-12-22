@@ -21,6 +21,9 @@ export function viseurCible(W: number, H: number): Geometrie['cible'] {
   return { x: (W - w) / 2, y: haut + Math.max(0, (H - haut - bas - h) * 0.4), w, h, e };
 }
 
+/** La hauteur des trois boutons d'entrée : ils restent sur le velours, le dernier n'a pas de fond et ne se lirait pas sur les carreaux. */
+export const BOUTONS = 176;
+
 export function geometrie(W: number, H: number): Geometrie {
   const mob = W < 600, tablette = !mob && H > W;
   const k = mob ? Math.min(W / 390, H / 844) : Math.min(H / 900, W / (tablette ? 900 : 1200));
@@ -33,7 +36,7 @@ export function geometrie(W: number, H: number): Geometrie {
   return {
     W, H, mob, k, X, Y, L, T, pan, porte, interieur, cible,
     viseur: { x: x + (w - vw) / 2, y: y + (mob ? 104 : 92) * k, w: vw, h: vh },
-    bouton: { x: x + w / 2, y: y + h * (mob ? 0.6 : 0.52) },
+    bouton: { x: x + w / 2, y: Math.min(y + h * (mob ? 0.6 : 0.52), porte.y + porte.h - BOUTONS) },
   };
 }
 

@@ -182,16 +182,17 @@
 /* dans une rangée défilante, le contour passe à l'intérieur ; après un clic, il n'a rien à dire */
 .choix:focus-visible, .sur-sombre .choix:focus-visible { outline: 3px solid var(--seine); outline-offset: -4px; }
 .choix[data-souris]:focus-visible { outline: none; }
-.a-cote-du-retour { position: absolute; top: max(12px, env(safe-area-inset-top)); left: calc(max(12px, env(safe-area-inset-left)) + 52px); }
 .paroles { display: grid; place-items: center; min-height: 3.9rem; max-width: 34rem; margin-top: 4px; font: italic 400 var(--t-20)/1.45 var(--f-titre); color: var(--papier); text-align: center; text-wrap: balance; animation: apparait var(--rapide) var(--courbe); }
 .titre-pose { font: 400 var(--t-28)/1.3 var(--f-titre); color: var(--papier); text-align: center; min-height: 40px; }
 .declencheur { border-radius: 50%; transition: scale 320ms var(--courbe); }
 .declencheur:not(:disabled):active { scale: .93; transition-duration: 90ms; }
-.rond { width: 48px; height: 48px; display: grid; place-items: center; border-radius: 50%; color: var(--papier); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--papier), transparent 50%); transition: background-color var(--rapide) var(--courbe), scale 320ms var(--courbe); }
+.rond { position: relative; width: 48px; height: 48px; display: grid; place-items: center; border-radius: 50%; color: var(--papier); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--papier), transparent 50%); transition: background-color var(--rapide) var(--courbe), scale 320ms var(--courbe); }
 .rond[aria-pressed="true"] { background: var(--papier); color: var(--encre); }
 .rond:active:not(:disabled) { scale: .92; transition-duration: var(--rapide), 90ms; }
 @media (hover: hover) { .rond:hover:not(:disabled) { background: var(--papier); color: var(--encre); } }
 .rond:disabled { opacity: .45; cursor: default; }
+/* le nom sous le bouton : il fait partie de la zone à toucher */
+.rond > span { position: absolute; top: 100%; left: 50%; translate: -50% 0; padding: 3px 6px 0; font-size: 12.5px; font-weight: 500; line-height: 1.4; white-space: nowrap; color: var(--papier); }
 /* le chiffre porte son propre fond : devant un mur blanc, une ombre ne suffisait pas */
 .chiffre { position: absolute; right: 5%; top: 5%; display: grid; place-items: center; width: clamp(84px, 13vw, 132px); aspect-ratio: 1; border-radius: 50%; background: rgb(38 40 29 / .62); font: 400 clamp(56px, 9vw, 92px)/1 var(--f-titre); color: var(--papier); animation: bat 260ms var(--courbe); }
 .chiffre-haut { left: 50%; right: auto; translate: -50% -50%; background: rgb(246 242 230 / .94); color: var(--encre); }
@@ -448,6 +449,31 @@ textarea.champ { padding-block: 11px; }
 .partage-image > .attente > i { display: block; }
 .partage-suite { display: grid; gap: 12px; padding-top: 14px; animation: apparait var(--fort) var(--courbe); }
 .partage-reseaux { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 8px; }
+
+/* ---------- à deux, à distance ---------- */
+.distance { display: flex; flex-direction: column; gap: 14px; }
+.distance > .bouton { align-self: stretch; }
+.distance > .bouton-discret { align-self: center; }
+.cotes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.cotes > legend { margin-bottom: 8px; font-weight: 600; }
+.cote { position: relative; display: grid; justify-items: center; gap: 8px; padding: 12px 12px 10px; border-radius: var(--rayon-tuile); background: var(--tuile); font-weight: 500; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: box-shadow var(--rapide) var(--courbe), scale 320ms var(--courbe); }
+.cote:active { scale: .97; transition-duration: var(--rapide), 90ms; }
+.cote:has(input:checked) { box-shadow: inset 0 0 0 2.5px var(--accent); font-weight: 600; }
+.cote:has(input:focus-visible) { outline: 3px solid var(--seine); outline-offset: 2px; }
+/* la photo et ses deux moitiés : la sienne est pleine */
+.cote-dessin { display: grid; grid-template-columns: 1fr 1fr; width: min(100%, 8.5rem); aspect-ratio: 4 / 3; padding: 5px; background: #fff; box-shadow: 0 1px 3px rgb(38 40 29 / .3); }
+.cote-dessin > i { background: #D9D2C1; }
+.cote[data-cote="gauche"] .cote-dessin > i:first-child, .cote[data-cote="droite"] .cote-dessin > i:last-child { background: var(--accent); }
+.distance-charge { display: flex; align-items: center; justify-content: center; gap: 12px; min-height: 9rem; }
+.distance-charge > .attente > i { display: block; }
+.adresse { overflow: hidden; line-height: 48px; text-overflow: ellipsis; white-space: nowrap; user-select: all; -webkit-user-select: all; }
+.distance > .deux-boutons { max-width: none; }
+.distance-apercu { display: flex; justify-content: center; padding: 6px 0 10px; min-height: 9rem; }
+.distance-apercu > canvas { width: 54%; border: 7px solid #FBFBF6; background: #FBFBF6; box-shadow: 0 2px 4px rgb(38 40 29 / .3), 0 12px 24px -8px rgb(38 40 29 / .55); }
+.distance-apercu > :first-child { rotate: -3deg; margin-right: -9%; }
+.distance-apercu > :last-child { rotate: 2.5deg; translate: 0 10px; }
+.retour-duo { position: absolute; z-index: 20; top: max(12px, env(safe-area-inset-top)); left: 50%; translate: -50% 0; display: flex; align-items: center; min-height: 44px; animation: apparait var(--fort) var(--courbe); }
+@media (max-width: 599px) { .retour-duo { top: calc(max(12px, env(safe-area-inset-top)) + 52px); white-space: nowrap; } }
 
 /* ---------- questions, auteur, avis ---------- */
 /* chaque question est opaque et passe devant la réponse du dessus : en glissant, elle la découvre */

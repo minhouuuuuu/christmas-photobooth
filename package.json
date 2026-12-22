@@ -14,6 +14,7 @@
     "extrait": "node scripts/extrait.mjs"
   },
   "dependencies": {
+    "@vercel/blob": "^3.0.1",
     "heic-to": "^1.6.7",
     "lucide-react": "^1.94.0",
     "next": "16.5.3",

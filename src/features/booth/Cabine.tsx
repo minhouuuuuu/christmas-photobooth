@@ -9,6 +9,8 @@ import { couvrir, enDirect, rendre } from '@/lib/film/film';
 import { reglage, type FilmId } from '@/lib/film/presets';
 import { cadreMusee, rideau } from '@/lib/skins/skins';
 import { dessinerDevant, dessinerFond, dessinerInterieur, preparer, type Vues } from './dessin';
+import { MOITIE } from '@/lib/distance/moities';
+import type { Cote } from '@/lib/distance/paquet';
 import { priorite } from '../capture/seance';
 import { geometrie, zoom, type Geometrie } from './geometrie';
 
@@ -21,6 +23,7 @@ type Props = {
   ref: Ref<CabineRef>;
   flux: MediaStream | null;
   miroir: boolean;
+  moitie: Cote | null;                 // à distance : on ne remplit que son côté du cadre
   film: FilmId;
   enseigne: string;
   actif: boolean;                      // le viseur ne tourne que quand on le voit
@@ -42,14 +45,14 @@ function charger(id: TableauId) {
  * La cabine et son viseur. Quatre calques : fond, viseur, rideau, devant, puis l'intérieur.
  * Rien ne passe par l'état React pendant l'animation, tout s'écrit dans les styles.
  */
-export function Cabine({ ref, flux, miroir, film, enseigne, actif, surGeometrie, surPret }: Props) {
+export function Cabine({ ref, flux, miroir, moitie, film, enseigne, actif, surGeometrie, surPret }: Props) {
   const t = useTranslations();
   const boite = useRef<HTMLDivElement>(null), fond = useRef<HTMLCanvasElement>(null), voile = useRef<HTMLCanvasElement>(null);
   const devant = useRef<HTMLCanvasElement>(null), dedans = useRef<HTMLCanvasElement>(null), cadre = useRef<HTMLCanvasElement>(null);
   const viseur = useRef<HTMLDivElement>(null), video = useRef<HTMLVideoElement>(null), vif = useRef<HTMLCanvasElement>(null), nuit = useRef<HTMLDivElement>(null);
   const etat = useRef<{ g: Geometrie | null; o: number; z: number; vues: Vues; anim: number }>({ g: null, o: 0, z: 0, vues: {}, anim: 0 });
 
-  const texte = useRef(enseigne), redessiner = useRef<(() => void) | null>(null);
+  const texte = useRef(enseigne), part = useRef(moitie), redessiner = useRef<(() => void) | null>(null);
 
   // ---------- pose du rideau (o) et du zoom (z) ----------
   function tirer(o: number, res: number) {
@@ -68,6 +71,12 @@ export function Cabine({ ref, flux, miroir, film, enseigne, actif, surGeometrie,
     const dehors = 1 - borne((z - 0.45) / 0.45);
     for (const c of [fond, voile, devant]) { c.current!.style.opacity = String(dehors); c.current!.style.visibility = dehors ? 'visible' : 'hidden'; }
     dedans.current!.style.opacity = String(borne((z - 0.35) / 0.45));
+  }
+
+  /** L'image de la caméra remplit le cadre, ou seulement son côté. */
+  function cadrer() {
+    const { g } = etat.current; if (!g) return; const c = g.cible, l = c.w - 2 * c.e + 2, w = part.current ? l / 2 : l;
+    for (const v of [video, vif]) Object.assign(v.current!.style, { left: `${c.e - 1 + (part.current === 'droite' ? w : 0)}px`, top: `${c.e - 1}px`, width: `${w}px`, height: `${c.h - 2 * c.e + 2}px` });
   }
 
   function animer(duree: number, pas: (p: number) => void) {
@@ -103,6 +112,7 @@ export function Cabine({ ref, flux, miroir, film, enseigne, actif, surGeometrie,
     },
     photographier() {
       const v = video.current; if (!v || v.readyState < 2 || !v.videoWidth) return null;
+      if (moitie) return couvrir(document.createElement('canvas'), v, MOITIE[0], MOITIE[1], miroir);
       const e = Math.min(1, 1600 / Math.max(v.videoWidth, v.videoHeight)), c = document.createElement('canvas');
       return couvrir(c, v, Math.round(v.videoWidth * e), Math.round(v.videoHeight * e), miroir);
     },
@@ -128,7 +138,7 @@ export function Cabine({ ref, flux, miroir, film, enseigne, actif, surGeometrie,
       dessinerInterieur(preparer(dedans.current!, W, H), g);
       preparer(voile.current!, g.porte.w, g.porte.h + 14);
       Object.assign(viseur.current!.style, { left: `${c.x}px`, top: `${c.y}px`, width: `${c.w}px`, height: `${c.h}px` });
-      for (const v of [video, vif]) Object.assign(v.current!.style, { left: `${c.e - 1}px`, top: `${c.e - 1}px`, width: `${c.w - 2 * c.e + 2}px`, height: `${c.h - 2 * c.e + 2}px` });
+      cadrer();
       cadreMusee(preparer(cadre.current!, c.w, c.h), c.w, c.h, { e: c.e });
       tirer(e.o, 1); placer(e.z); surGeometrie(g);
       b.style.opacity = '1';
@@ -152,6 +162,7 @@ export function Cabine({ ref, flux, miroir, film, enseigne, actif, surGeometrie,
     void document.fonts.load(`40px "${famille('--police-enseigne')}"`, enseigne).catch(() => {}).then(() => redessiner.current?.());
   }, [enseigne]);
 
+  useEffect(() => { part.current = moitie; cadrer(); }, [moitie]);
   useEffect(() => { const v = video.current; if (v && v.srcObject !== flux) { v.srcObject = flux; if (flux) void v.play().catch(() => {}); } }, [flux]);
 
   // ---------- viseur en direct : la pellicule choisie, grain renouvelé 12 fois par seconde ----------
@@ -164,14 +175,14 @@ export function Cabine({ ref, flux, miroir, film, enseigne, actif, surGeometrie,
       id = requestAnimationFrame(image);
       if (priorite.photo || v.readyState < 2 || v.currentTime === vu) return;
       vu = v.currentTime; const t0 = performance.now(), w = paliers[palier];
-      rendre(c, v, reglage(film), { largeur: w, hauteur: (w * 3) / 4, graine: Math.floor(t0 / 83), miroir });
+      rendre(c, v, reglage(film), { largeur: moitie ? w / 2 : w, hauteur: (w * 3) / 4, graine: Math.floor(t0 / 83), miroir });
       c.style.visibility = 'visible';
       lentes = performance.now() - t0 > 24 ? lentes + 1 : 0;
       if (lentes > 6 && palier < paliers.length - 1) { palier++; lentes = 0; }
     };
     let vu = -1; id = requestAnimationFrame(image);
     return () => { vivant = false; cancelAnimationFrame(id); };
-  }, [flux, film, miroir, actif]);
+  }, [flux, film, miroir, moitie, actif]);
 
   const calque = 'absolute left-0 top-0 origin-top-left will-change-transform';
   return (

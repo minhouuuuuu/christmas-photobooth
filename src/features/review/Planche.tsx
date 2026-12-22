@@ -11,6 +11,8 @@ import { aller, quandParti } from '@/lib/etapes';
 import { tirer, type Photo } from '@/lib/film/film';
 import { reglage, type FilmId } from '@/lib/film/presets';
 import { reordonner } from '@/lib/ordre';
+import { renvoyer, useDuo } from '@/lib/distance/duo';
+import { usePrevoirAtelier } from '../decorate/prevoir';
 import { emplacements, FORMATS } from '@/lib/scene/formats';
 import { echanger, remplacer, useStudio } from '@/lib/studio';
 
@@ -24,10 +26,13 @@ let montre = false;            // le petit mouvement qui montre qu'une photo se 
 const SEUIL = 6;            // en dessous, c'est un appui, pas un glissement
 type Saisie = { id: string; de: number; x: number; y: number; pointeur: number; el: HTMLElement; parti: boolean };
 
-export function Planche({ note }: { note: string | null }) {
+export function Planche({ note, surEnvoyer }: { note: string | null; /** À distance : crée le lien pour l'autre personne. */ surEnvoyer: () => void }) {
   const t = useTranslations(), { photos, format, film, auto, regler } = useStudio(), { w: W, h: H } = useEcran();
   const [choisie, setChoisie] = useState<string | null>(null), [cadre, setCadre] = useState(false), [minuterie] = useState(auto), liste = useRef<HTMLUListElement>(null);
   const [glisse, setGlisse] = useState<{ id: string; de: number; vers: number } | null>(null), saisie = useRef<Saisie | null>(null), aGlisse = useRef(false);
+
+  const role = useDuo((s) => s.duo?.role), imprimer = () => { regler({ auto: false }); if (role === 'second') void renvoyer(); aller('print'); };
+  usePrevoirAtelier(role !== 'premier' && !glisse && !cadre, 500);
 
   // en musique, la machine démarre seule au bout de 8 s, sauf si on touche à la planche
   useEffect(() => {
@@ -95,9 +100,9 @@ export function Planche({ note }: { note: string | null }) {
         {auto && <p role="status" className="sr-only">{t('autoPrint', { n: ATTENTE / 1000 })}</p>}
         <div className="deux-boutons">
           {photo ? <>
-            <Bouton variante="secondaire" onClick={() => { regler({ cibles: [i] }); aller('booth'); }}>{t('retakeOne')}</Bouton><Bouton variante="secondaire" onClick={() => setCadre(true)}>{t('crop')}</Bouton>
+            {role !== 'fini' && <Bouton variante="secondaire" onClick={() => { regler({ cibles: [i] }); aller('booth'); }}>{t('retakeOne')}</Bouton>}{role !== 'premier' && <Bouton variante="secondaire" onClick={() => setCadre(true)}>{t('crop')}</Bouton>}
           </> : <>
-            <Reprendre variante="secondaire" /><Bouton className="bouton-jauge" onClick={() => { regler({ auto: false }); aller('print'); }}>{minuterie && <i aria-hidden className="jauge" data-arret={!auto || undefined} style={{ animationDuration: `${ATTENTE}ms` }} />}{t('printNow')}</Bouton>
+            {role !== 'fini' && <Reprendre variante="secondaire" />}{role === 'premier' ? <Bouton onClick={surEnvoyer}>{t('apartSend')}</Bouton> : <Bouton className="bouton-jauge" onClick={imprimer}>{minuterie && <i aria-hidden className="jauge" data-arret={!auto || undefined} style={{ animationDuration: `${ATTENTE}ms` }} />}{t('printNow')}</Bouton>}
           </>}
         </div>
       </div>
