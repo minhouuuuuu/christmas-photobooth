@@ -78,8 +78,12 @@ export function moulure(ctx: Ctx, x: number, y: number, w: number, h: number, { 
 // ---------- rideau de velours ----------
 // ouvert : 0 (fermé) à 1. Les plis se TASSENT sur les côtés, leur nombre ne change pas.
 // Calculé pixel par pixel. res : 1 au repos, 0.5 pendant l'animation (quatre fois moins de calcul, le velours reste doux).
-const _r: { c?: HTMLCanvasElement; x?: Ctx; im?: ImageData } = {};
-export function rideau(ctx: Ctx, w: number, h: number, { ouvert = 0, couleur = PALETTE.dahlia, plis = 5.5, seed = 5, res = 1 } = {}) {
+type Tampon = { c?: HTMLCanvasElement; x?: Ctx; im?: ImageData };
+type Velours = { ouvert?: number; couleur?: string; plis?: number; seed?: number; res?: number };
+const commun: Tampon = {};
+export function rideau(ctx: Ctx, w: number, h: number, o: Velours = {}) { const pas = tisser(ctx, w, h, o, commun); while (!pas.next().done); }
+/** Le même velours, par tranches : deux millions de points pour une story, trop pour une seule image. `_r` : la toile de travail, à soi si on s'arrête en route. */
+export function* tisser(ctx: Ctx, w: number, h: number, { ouvert = 0, couleur = PALETTE.dahlia, plis = 5.5, seed = 5, res = 1 }: Velours = {}, _r: Tampon = {}): Generator<void, void> {
   const W = Math.round(w * res), H = Math.round((h + 10) * res), h1 = h * res, demi = W / 2, larg = demi * (1 - ouvert * .78);
   if (!_r.c || _r.c.width !== W || _r.c.height !== H) { _r.c = document.createElement('canvas'); _r.c.width = W; _r.c.height = H; _r.x = _r.c.getContext('2d')!; _r.im = _r.x.createImageData(W, H); }
   const D = _r.im!.data; D.fill(0); const base = hex(couleur), ombre = [34, 8, 5], feu = [246, 150, 122], grain = rng(seed + 9);
@@ -100,6 +104,7 @@ export function rideau(ctx: Ctx, w: number, h: number, { ouvert = 0, couleur = P
         for (let k = 0; k < 3; k++) D[i + k] = base[k] * (1 - o) + ombre[k] * o + (feu[k] - base[k]) * e;
         D[i + 3] = 255;
       }
+      if (x % 40 === 39) yield;
     }
   }
   _r.x!.putImageData(_r.im!, 0, 0); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(_r.c, 0, 0, w, h + 10);

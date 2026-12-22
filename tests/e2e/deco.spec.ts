@@ -53,26 +53,31 @@ test('décorer : sticker, geste, annuler, dos, export identique à l’écran, a
 /** Va jusqu'à l'écran de fin et attend que l'image soit prête. */
 async function finir(page: Page) { await imprimer(page); await nomme(page, 'Trang trí').click(); await page.locator('[data-composition]').waitFor(); await nomme(page, 'Xong').click(); await expect(nomme(page, 'Chia sẻ')).toBeEnabled({ timeout: 15_000 }); }
 
-test('partager sans feuille système : image copiée, réseaux au choix, adresses nues', async ({ page, context }) => {
+test('partager sur ordinateur : story, message ou publication, l’image copiée au bon format, adresses nues', async ({ page, context }) => {
   test.setTimeout(60_000); await context.grantPermissions(['clipboard-read', 'clipboard-write']); await page.addInitScript(() => { Object.defineProperty(navigator, 'canShare', { value: undefined }); });
-  await finir(page); await nomme(page, 'Chia sẻ').click(); const d = page.getByRole('dialog'); await expect(d.getByRole('status')).toHaveText('Đã sao chép ảnh. Chọn một nơi rồi dán ảnh vào.', { timeout: 15_000 });
-  const taille = await page.evaluate(async () => { const [i] = await navigator.clipboard.read(), b = await createImageBitmap(await i.getType('image/png')); return [b.width, b.height]; }); expect(taille).toEqual([1080, 1350]);
-  const liens = await d.getByRole('link').evaluateAll((l) => l.map((a) => ({ url: (a as HTMLAnchorElement).href, rel: (a as HTMLAnchorElement).rel }))); expect(liens).toHaveLength(7);
-  for (const l of liens) { const u = new URL(l.url); expect(u.protocol).toBe('https:'); expect(u.search + u.hash).toBe(''); expect(l.rel).toContain('noreferrer'); }
+  await finir(page); await nomme(page, 'Chia sẻ').click(); const d = page.getByRole('dialog'), vus: string[] = [];
+  for (const [nom, haut, n] of [['Story', 1920, 1], ['Tin nhắn', 1350, 4], ['Bài đăng', 1350, 4]] as const) {
+    await d.getByRole('button', { name: nom, exact: true }).click({ timeout: 15_000 }); await expect(d.getByRole('status')).toHaveText('Đã sao chép ảnh. Bạn chọn app rồi dán vào nhé.', { timeout: 15_000 });
+    expect(await page.evaluate(async () => { const [i] = await navigator.clipboard.read(), b = await createImageBitmap(await i.getType('image/png')); return [b.width, b.height]; })).toEqual([1080, haut]);
+    const l = await d.getByRole('link').evaluateAll((l) => l.map((a) => ({ url: (a as HTMLAnchorElement).href, rel: (a as HTMLAnchorElement).rel }))); expect(l).toHaveLength(n);
+    for (const x of l) { const u = new URL(x.url); expect(u.protocol).toBe('https:'); expect(u.search + u.hash).toBe(''); expect(x.rel).toContain('noreferrer'); vus.push(u.href); }
+  }
+  expect(new Set(vus).size).toBe(vus.length);
   await context.route(/instagram\.com/, (r) => r.fulfill({ body: 'ok' })); const [f] = await Promise.all([page.waitForEvent('download'), d.getByRole('link', { name: 'Instagram' }).click()]); expect(f.suggestedFilename()).toMatch(/\.jpg$/);
 });
 
 test('partager quand la copie est refusée : on propose d’enregistrer', async ({ page }) => {
   test.setTimeout(60_000); await page.addInitScript(() => { Object.defineProperty(navigator, 'canShare', { value: undefined }); Object.defineProperty(navigator, 'clipboard', { value: undefined }); });
-  await finir(page); await nomme(page, 'Chia sẻ').click(); const d = page.getByRole('dialog'); await expect(d.getByRole('status')).toContainText('chưa sao chép được ảnh');
+  await finir(page); await nomme(page, 'Chia sẻ').click(); const d = page.getByRole('dialog'); await d.getByRole('button', { name: 'Tin nhắn' }).click(); await expect(d.getByRole('status')).toContainText('không cho sao chép');
   const [f] = await Promise.all([page.waitForEvent('download'), d.getByRole('button', { name: 'Lưu ảnh' }).click()]); expect(f.suggestedFilename()).toMatch(/\.jpg$/);
 });
 
-test('partager au téléphone : la feuille du système reçoit l’image', async ({ page, isMobile }) => {
+test('partager au téléphone : la feuille du système reçoit l’image au format choisi', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'réservé au tactile'); test.setTimeout(60_000);
-  await page.addInitScript(() => { Object.defineProperty(navigator, 'canShare', { value: () => true }); Object.defineProperty(navigator, 'share', { value: async (d: ShareData) => { (window as never as { envoi: unknown }).envoi = { cles: Object.keys(d), fichiers: d.files!.map((f) => [f.type, f.size > 100_000]) }; } }); });
-  await finir(page); await nomme(page, 'Chia sẻ').click(); await expect(page.getByRole('dialog')).toHaveCount(0);
-  expect(await page.evaluate(() => (window as never as { envoi: unknown }).envoi)).toEqual({ cles: ['files'], fichiers: [['image/jpeg', true]] });
+  await page.addInitScript(() => { Object.defineProperty(navigator, 'canShare', { value: () => true }); Object.defineProperty(navigator, 'share', { value: async (d: ShareData) => { const b = await createImageBitmap(d.files![0]); (window as never as { envoi: unknown }).envoi = { cles: Object.keys(d), n: d.files!.length, type: d.files![0].type, taille: [b.width, b.height] }; } }); });
+  await finir(page); await nomme(page, 'Chia sẻ').click(); const envoi = () => page.evaluate(() => (window as never as { envoi: unknown }).envoi);
+  await nomme(page, 'Story').click({ timeout: 15_000 }); await expect.poll(envoi).toEqual({ cles: ['files'], n: 1, type: 'image/jpeg', taille: [2160, 3840] });
+  await nomme(page, 'Bài đăng').click(); await expect.poll(envoi).toEqual({ cles: ['files'], n: 1, type: 'image/jpeg', taille: [2160, 2700] });
 });
 
 test('sens de la bande, bande déplacée et tournée, tout s’annule', async ({ page }) => {

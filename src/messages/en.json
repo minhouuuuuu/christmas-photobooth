@@ -122,10 +122,9 @@
   "giftPreview": "Preview",
   "giftWaiting": "There’s a note on the back",
   "seeBack": "See the back",
-  "shareReady": "Photo copied. Pick a place, then paste it into your post.",
-  "shareFailed": "Your browser couldn't copy the photo. Save it, then add it to your post.",
+  "shareReady": "Image copied. Open one of these and paste it.",
+  "shareFailed": "This browser can't copy the image. Save it, then post it.",
   "shareInstagram": "Instagram needs a file: the photo will be saved to your device.",
-  "shareOther": "Another app",
   "yourImages": "Your images",
   "addImage": "Upload a background",
   "imageFailed": "This image can't be opened",
@@ -186,5 +185,11 @@
   "photosKept": "Your photos are still here",
   "seePhotos": "See photos",
   "camAsk": "Tap “Allow” to turn on the camera",
-  "frontShort": "Front"
+  "frontShort": "Front",
+  "shareStory": "Story",
+  "shareMessage": "Message",
+  "sharePost": "Post",
+  "sharePick": "Pick one, then choose Instagram, Zalo or Messenger.",
+  "shareChoose": "Where is it going?",
+  "shareStoryPhone": "Instagram stories can only be posted from a phone."
 }

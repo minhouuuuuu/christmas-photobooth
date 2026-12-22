@@ -8,7 +8,7 @@ import { cadre, zoneDe } from './cadres';
 import { empilement, places, toile } from './disposition';
 import { CENTRE, decouper } from '@/lib/cadrage';
 import { emplacements, FORMES, type FormeId } from './formats';
-import { MATIERES } from './matieres';
+import { MATIERES, type MatiereId } from './matieres';
 import { cleSilhouette, dessinerMotif } from './motifs';
 import type { Ressources } from './ressources';
 import type { Bande, Item, Scene } from './schema';
@@ -38,16 +38,20 @@ function couche(quoi: 'papier' | 'dessus', b: Bande, format: FormeId, echelle: n
 }
 /** Une bande finie. `e` : échelle, 1 pour l'impression. */
 export function dessinerBande(b: Bande, format: FormeId, film: ReglageFilm, r: Ressources, e: number, garde = true): HTMLCanvasElement {
+  const pas = bandeParPas(b, format, film, r, e, garde); for (;;) { const x = pas.next(); if (x.done) return x.value; }
+}
+/** La même, une photo à la fois. */
+function* bandeParPas(b: Bande, format: FormeId, film: ReglageFilm, r: Ressources, e: number, garde = true): Generator<void, HTMLCanvasElement> {
   const f = FORMES[format], C = cadre(b.frame), z = zoneDe(format), cle = cleBande(b, format, film, r, e), deja = garde ? cache.get(cle) : undefined; if (deja) return garder(cle, () => deja);
   const [cv, c] = canvas(f.w * e, f.h * e), parCouches = garde && e < 0.6; let complet = true;      // à la taille d'impression, une couche pèse autant que la bande : on dessine directement
   c.save(); c.scale(e, e); const bord = C.bord?.(z); if (bord) c.clip(bord);
   const poser = (quoi: 'papier' | 'dessus') => { if (parCouches) { const l = couche(quoi, b, format, e, r.manque); complet &&= l.juste; c.drawImage(l.cv, 0, 0, f.w, f.h); } else { c.save(); if (quoi === 'papier') C.papier(c, z); else C.dessus?.(c, z); c.restore(); } };
-  poser('papier');
-  emplacements(format).forEach((p, i) => {
-    const ph = r.photos.get(b.photoIds[i]); if (!ph) return; const w = Math.max(2, Math.round(p.w * e)), h = Math.max(2, Math.round(p.h * e)), v = r.manque ? tirageVoisin(ph, film, w, h) : null;
+  poser('papier'); yield;
+  for (const [i, p] of emplacements(format).entries()) {
+    const ph = r.photos.get(b.photoIds[i]); if (!ph) continue; const w = Math.max(2, Math.round(p.w * e)), h = Math.max(2, Math.round(p.h * e)), v = r.manque ? tirageVoisin(ph, film, w, h) : null;
     if (v) { complet = false; r.manque!.push(() => tirage(ph, film, w, h)); }
-    c.drawImage(v ?? tirage(ph, film, w, h), p.x, p.y, p.w, p.h);
-  });
+    c.drawImage(v ?? tirage(ph, film, w, h), p.x, p.y, p.w, p.h); yield;
+  }
   if (C.dessus) poser('dessus');
   if (b.caption) {
     const L = C.legende, large = f.w - 2 * f.marge - (b.frame === 'banh-gung' || b.frame === 'thiep-cu' || b.frame === 'vong-la-thong' ? 330 : 40); let t = L.taille; c.fillStyle = L.couleur; c.textAlign = 'center'; c.textBaseline = 'middle';
@@ -138,8 +142,15 @@ function dessinerFond(c: Ctx, s: Scene, r: Ressources, W: number, H: number) {
     const e = Math.max(W / im.width, H / im.height), [px, py] = TABLEAUX[b.id].mobile.split(' ').map((v) => parseFloat(v) / 100); c.drawImage(im, (W - im.width * e) * px, (H - im.height * e) * py, im.width * e, im.height * e); return;
   }
   // matières dessinées à taille fixe puis agrandies : le même grain de velours à l'écran et à l'export
-  const [tw, th] = toile(s);
-  c.drawImage(garder(`f|${b.id}|${tw}x${th}`, () => { const [cv, x] = canvas(tw / 2, th / 2); MATIERES[b.id].dessiner(x, tw / 2, th / 2); return cv; }), 0, 0, W, H);
+  c.drawImage(matiere(b.id, toile(s)), 0, 0, W, H);
+}
+const matiere = (id: MatiereId, [tw, th]: [number, number]) => garder(`f|${id}|${tw}x${th}`, () => { const [cv, x] = canvas(tw / 2, th / 2); MATIERES[id].dessiner(x, tw / 2, th / 2); return cv; });
+const aMatiere = (s: Scene) => (s.canvas !== 'alone' && s.background.kind === 'texture' ? s.background.id : null);
+export const fondPret = (s: Scene) => { const id = aMatiere(s); return !id || cache.has(`f|${id}|${toile(s).join('x')}`); };
+/** Dessine d'avance la matière du fond, par tranches. Sans effet sur un tableau, un motif ou un aplat. */
+export function* fondParPas(s: Scene): Generator<void, void> {
+  const id = aMatiere(s); if (!id || fondPret(s)) return; const [tw, th] = toile(s), M = MATIERES[id]; if (!M.parPas) { matiere(id, [tw, th]); return; }
+  const [cv, x] = canvas(tw / 2, th / 2); yield* M.parPas(x, tw / 2, th / 2); garder(`f|${id}|${tw}x${th}`, () => cv);
 }
 
 function dessinerBandes(c: Ctx, s: Scene, r: Ressources, e: number, suivre: (id: string, faire: () => void) => void) {
@@ -195,4 +206,11 @@ export function detacher(s: Scene, i: Element, r: Ressources, echelle: number): 
 export const ordre = (s: Scene): Element[] => [...s.items.filter((i) => i.behindStrip), ...bandes(s), ...s.items.filter((i) => !i.behindStrip)];
 
 export function exporter(s: Scene, r: Ressources): HTMLCanvasElement { const [w, h] = toile(s), [cv, c] = canvas(w, h); drawScene(c, s, r, 1); return cv; }
-export const enBlob = (c: HTMLCanvasElement, type = 'image/png', q?: number) => new Promise<Blob>((ok, non) => c.toBlob((b) => (b ? ok(b) : non(new Error('toBlob'))), type, q));
+/** La même image qu'`exporter`, en petits pas : entre deux, la page répond et les animations continuent. */
+export function* exporterParPas(s: Scene, r: Ressources): Generator<void, HTMLCanvasElement> {
+  yield* fondParPas(s); yield; yield* bandesParPas(s, r); yield; return exporter(s, r);
+}
+/** Les bandes à la taille du fichier, une photo à la fois. Elles servent tant que ni la photo, ni le cadre, ni le film ne changent. */
+export function* bandesParPas(s: Scene, r: Ressources): Generator<void, void> {
+  for (const [i, p] of places(s).entries()) yield* bandeParPas(s.strips[i], s.format, s.film, r, p.w / FORMES[s.format].w);
+}

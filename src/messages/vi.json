@@ -122,10 +122,9 @@
   "giftPreview": "Xem thử",
   "giftWaiting": "Có lời nhắn ở mặt sau",
   "seeBack": "Xem mặt sau",
-  "shareReady": "Đã sao chép ảnh. Chọn một nơi rồi dán ảnh vào.",
-  "shareFailed": "Trình duyệt chưa sao chép được ảnh. Hãy lưu ảnh rồi đăng lên nhé.",
-  "shareInstagram": "Instagram cần tệp ảnh: ảnh sẽ được lưu về máy.",
-  "shareOther": "Ứng dụng khác",
+  "shareReady": "Đã sao chép ảnh. Bạn chọn app rồi dán vào nhé.",
+  "shareFailed": "Trình duyệt này không cho sao chép ảnh. Bạn lưu ảnh về rồi đăng nhé.",
+  "shareInstagram": "Instagram chỉ nhận ảnh lưu trong máy, nên ảnh sẽ được tải về luôn.",
   "yourImages": "Ảnh của bạn",
   "addImage": "Tải ảnh nền",
   "imageFailed": "Không mở được ảnh này",
@@ -186,5 +185,11 @@
   "photosKept": "Ảnh vừa chụp vẫn còn",
   "seePhotos": "Xem ảnh",
   "camAsk": "Bấm “Cho phép” để bật camera",
-  "frontShort": "Mặt trước"
+  "frontShort": "Mặt trước",
+  "shareStory": "Story",
+  "shareMessage": "Tin nhắn",
+  "sharePost": "Bài đăng",
+  "sharePick": "Chọn một kiểu, rồi chọn Instagram, Zalo hay Messenger.",
+  "shareChoose": "Bạn muốn gửi đi đâu?",
+  "shareStoryPhone": "Story Instagram thì phải đăng từ điện thoại."
 }

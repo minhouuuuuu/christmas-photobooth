@@ -42,3 +42,12 @@ test('retour pendant un passage, ou navigateur sans passage animé : la bonne é
   await nomme(page, 'In ảnh').evaluate((b: HTMLElement) => { b.click(); history.back(); }); await page.waitForTimeout(1200); await expect(page.locator(etape('review'))).toBeVisible(); await expect(nomme(page, 'Tấm 4')).toBeVisible();
   await page.addInitScript(() => { delete (Document.prototype as Partial<Document>).startViewTransition; }); await page.goto('/'); await page.locator('.prelude').waitFor({ state: 'detached' }); await page.locator('input[type=file][multiple]').setInputFiles(F); await nomme(page, 'In ảnh').click(); await expect(page.locator(etape('print'))).toBeVisible(); await page.goBack(); await expect(nomme(page, 'Tấm 4')).toBeVisible();
 });
+
+test('changer de format : revenir à un format déjà vu est immédiat, et rien ne bouge autour de l’image', async ({ page, isMobile }) => {
+  test.setTimeout(60_000); await page.goto('/'); await page.locator('.prelude').waitFor({ state: 'detached' }); await page.locator('input[type=file][multiple]').setInputFiles(F); await nomme(page, 'In ảnh').click(); await page.locator('[data-fini="true"]').waitFor({ timeout: 15_000 }); await nomme(page, 'Trang trí').click(); await page.locator('[data-composition]').waitFor(); await nomme(page, 'Xong').click();
+  const ratio = () => page.locator('[data-resultat]').evaluate((i: HTMLImageElement) => Math.round((i.naturalWidth / i.naturalHeight) * 100) / 100), panneau = async () => { const b = (await page.locator('.panneau-fin').boundingBox())!; return [b.x, b.y].map(Math.round); };
+  await expect.poll(ratio).toBe(0.8); const place = await panneau(); await nomme(page, 'Story 9:16').click(); await expect.poll(ratio).toBe(0.56); await nomme(page, 'Vuông 1:1').click(); await expect.poll(ratio).toBe(1);
+  // l'image est déjà faite : elle est là à l'image suivante
+  expect(await nomme(page, 'Bài đăng 4:5').evaluate(async (b: HTMLElement) => { b.click(); await new Promise(requestAnimationFrame); const i = document.querySelector<HTMLImageElement>('[data-resultat]'); return i && i.naturalWidth / i.naturalHeight; })).toBeCloseTo(0.8, 2); await expect(nomme(page, 'Lưu ảnh')).toBeEnabled();
+  await expect(page.locator('.fin-image img')).toHaveCount(1); if (!isMobile) expect(await panneau()).toEqual(place);
+});

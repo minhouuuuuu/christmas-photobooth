@@ -122,10 +122,9 @@
   "giftPreview": "Aperçu",
   "giftWaiting": "Un mot au dos",
   "seeBack": "Voir le dos",
-  "shareReady": "Image copiée. Choisis un réseau, puis colle-la dans ton message.",
-  "shareFailed": "Le navigateur n'a pas pu copier l'image. Enregistre-la, puis ajoute-la à ton message.",
+  "shareReady": "Image copiée. Ouvre un réseau et colle-la.",
+  "shareFailed": "Ce navigateur ne permet pas de copier l'image. Enregistre-la, puis publie-la.",
   "shareInstagram": "Instagram demande un fichier : l'image sera enregistrée sur ton appareil.",
-  "shareOther": "Autre application",
   "yourImages": "Tes images",
   "addImage": "Importer un fond",
   "imageFailed": "Cette image est illisible",
@@ -186,5 +185,11 @@
   "photosKept": "Tes photos sont toujours là",
   "seePhotos": "Voir les photos",
   "camAsk": "Appuie sur « Autoriser » pour la caméra",
-  "frontShort": "Devant"
+  "frontShort": "Devant",
+  "shareStory": "Story",
+  "shareMessage": "Message",
+  "sharePost": "Publication",
+  "sharePick": "Choisis un format, puis Instagram, Zalo ou Messenger.",
+  "shareChoose": "Tu veux la mettre où ?",
+  "shareStoryPhone": "Les stories Instagram ne se publient que depuis un téléphone."
 }

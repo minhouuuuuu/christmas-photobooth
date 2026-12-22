@@ -1,8 +1,9 @@
 // Fonds de matière, dessinés une fois à demi-taille puis agrandis : le même grain à l'écran et à l'export.
-import { laque, papier, rideau, rng, type Ctx } from '@/lib/skins/skins';
+import { laque, papier, rideau, rng, tisser, type Ctx } from '@/lib/skins/skins';
 
-type Matiere = { nom: [vi: string, fr: string, en: string]; clair: boolean; dessiner: (c: Ctx, w: number, h: number) => void };
-const velours = (couleur: string, seed = 5) => (c: Ctx, w: number, h: number) => rideau(c, w, h + 14, { plis: 4.2, seed, res: 1, couleur });
+/** `parPas` : le même dessin en tranches, pour ce qui se calcule point par point. */
+type Matiere = { nom: [vi: string, fr: string, en: string]; clair: boolean; dessiner: (c: Ctx, w: number, h: number) => void; parPas?: (c: Ctx, w: number, h: number) => Generator<void, void> };
+const velours = (couleur: string, seed = 5) => { const o = { plis: 4.2, seed, res: 1, couleur }; return { dessiner: (c: Ctx, w: number, h: number) => rideau(c, w, h + 14, o), parPas: (c: Ctx, w: number, h: number) => tisser(c, w, h + 14, o) }; };
 const degrade = (arrets: [number, string][], dx = 0.35) => (c: Ctx, w: number, h: number) => {
   const g = c.createLinearGradient(w * dx, 0, w * (1 - dx), h); for (const [t, k] of arrets) g.addColorStop(t, k); c.fillStyle = g; c.fillRect(0, 0, w, h);
   // un grain léger : sans lui, un dégradé fait des marches une fois compressé par les réseaux
@@ -15,10 +16,10 @@ const lumieres = (c: Ctx, w: number, h: number) => {
 };
 
 const M = {
-  velours: { nom: ['Nhung đỏ', 'Velours rouge', 'Red velvet'], clair: false, dessiner: velours('#9A2F22') },
-  'velours-hong': { nom: ['Nhung hồng', 'Velours rose', 'Pink velvet'], clair: false, dessiner: velours('#C9707C', 8) },
-  'velours-xanh': { nom: ['Nhung xanh lá', 'Velours vert', 'Green velvet'], clair: false, dessiner: velours('#2F5A41', 12) },
-  'velours-lam': { nom: ['Nhung xanh lam', 'Velours bleu', 'Blue velvet'], clair: false, dessiner: velours('#2B4C86', 3) },
+  velours: { nom: ['Nhung đỏ', 'Velours rouge', 'Red velvet'], clair: false, ...velours('#9A2F22') },
+  'velours-hong': { nom: ['Nhung hồng', 'Velours rose', 'Pink velvet'], clair: false, ...velours('#C9707C', 8) },
+  'velours-xanh': { nom: ['Nhung xanh lá', 'Velours vert', 'Green velvet'], clair: false, ...velours('#2F5A41', 12) },
+  'velours-lam': { nom: ['Nhung xanh lam', 'Velours bleu', 'Blue velvet'], clair: false, ...velours('#2B4C86', 3) },
   'den-dem': { nom: ['Đèn đêm', 'Lumières de nuit', 'Night lights'], clair: false, dessiner: lumieres },
   'hoang-hon': { nom: ['Hoàng hôn', 'Crépuscule', 'Sunset'], clair: false, dessiner: degrade([[0, '#3B4A78'], [0.45, '#B77A8C'], [0.75, '#E9A27C'], [1, '#F2C78F']]) },
   'suong-mai': { nom: ['Sương mai', 'Brume du matin', 'Morning mist'], clair: true, dessiner: degrade([[0, '#C9D9E6'], [0.5, '#EFE3E4'], [1, '#F3D9CE']]) },

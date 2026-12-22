@@ -4,18 +4,21 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 import { Bouton } from '@/components/Bouton';
 import { Decor } from '@/components/Decor';
+import { Pilules } from '@/components/Pilules';
 import { audio } from '@/lib/audio/moteur';
 import { papier as sonPapier } from '@/lib/audio/bruitages';
 import { changerItem, decaler, defaire, dupliquer, modifier, ouvrirScene, quartDeTour, refaire, replacer, scene as lireScene, supprimer, useDeco } from '@/lib/deco';
 import { useEcran } from '@/lib/ecran';
 import { aller } from '@/lib/etapes';
 import type { Photo } from '@/lib/film/film';
-import { creerScene, garnir, graineSuivante } from '@/lib/scene/creer';
+import { garnir, graineSuivante } from '@/lib/scene/creer';
 import { formatDe } from '@/lib/scene/formats';
 import { useCadeau } from '@/lib/cadeau';
 import { useLegende } from '@/lib/scene/useLegende';
 import { useStudio } from '@/lib/studio';
 import { PanneauCadres, PanneauFilm, PanneauFond, PanneauStickers, PanneauTexte } from './Panneaux';
+import { disposer } from './mesures';
+import { composer, usePrevoirExport } from './prevoir';
 import { Toile } from './Toile';
 
 const ONGLETS = [['tabFrame', Frame], ['tabSticker', Sticker], ['tabText', Type], ['tabFilm', Pellicule], ['tabBack', Peinture]] as const satisfies readonly (readonly [string, LucideIcon])[];
@@ -37,7 +40,7 @@ export function Atelier() {
       let k = 0; const strips = s.strips.map((b) => ({ ...b, photoIds: b.photoIds.map(() => l[k++].id) }));
       if (strips.some((b, i) => b.photoIds.join() !== s.strips[i].photoIds.join())) ouvrirScene({ ...s, strips }); return;
     }
-    ouvrirScene(creerScene(l, format, film, legende, mot));
+    ouvrirScene(composer({ photos: l, format, film, legende, mot }));
   }, [photos, format, film, legende, mot]);
   // la langue ou la date du cadeau a changé : une légende que personne n'a réécrite suit
   useEffect(() => { const avant = legendeAuto; legendeAuto = legende; if (avant && avant !== legende && lireScene()?.strips.some((b) => b.caption === avant)) modifier((x) => ({ ...x, strips: x.strips.map((b) => (b.caption === avant ? { ...b, caption: legende } : b)) }), 'legende-auto'); }, [legende]);
@@ -46,10 +49,9 @@ export function Atelier() {
     addEventListener('keydown', touche); return () => removeEventListener('keydown', touche);
   }, []);
   useEffect(() => { contenu.current?.scrollTo(0, 0); }, [onglet]);
+  usePrevoirExport(h?.present, photos);
   if (!h) return <Decor id="bg-1"><p role="status" className="sr-only">{t('preparing')}</p></Decor>;
-  const s = h.present, choisi = verso === null ? s.items.find((i) => i.id === selection) : undefined, large = W >= 900, bande = verso === null && s.canvas !== 'alone' && selection?.startsWith('bande-') ? selection : null;
-  const HAUT = 248 + bas, panneau = large ? { left: W - 436, top: 16, width: 420, height: H - 32 } : { left: 0, top: H - HAUT, width: W, height: HAUT };
-  const place = large ? { x: 24, y: 72, w: W - 436 - 48, h: H - 72 - 84 } : { x: 10, y: 64, w: W - 20, h: H - 64 - panneau.height - 58 };
+  const s = h.present, choisi = verso === null ? s.items.find((i) => i.id === selection) : undefined, { large, panneau, place } = disposer(W, H, bas), bande = verso === null && s.canvas !== 'alone' && selection?.startsWith('bande-') ? selection : null;
 
   const outil = (Icone: LucideIcon, nom: string, onClick: () => void, inactif = false, appuye?: boolean, court?: string) => <button key={nom} type="button" aria-label={nom} title={nom} aria-pressed={appuye} disabled={inactif} onClick={onClick} className={`outil ${court ? 'outil-nomme' : ''}`}><Icone aria-hidden size={20} strokeWidth={1.5} />{court && <span aria-hidden>{court}</span>}</button>;
   function retourner() { const a = audio(); if (a) sonPapier(a.ctx, a.bruitages, a.ctx.currentTime + 0.01); useDeco.setState({ verso: verso === null ? 0 : null, selection: null }); }
@@ -75,7 +77,7 @@ export function Atelier() {
       </div>
       <div className={`panneau ${large ? 'panneau-cote' : ''}`} style={{ ...panneau, paddingBottom: 'env(safe-area-inset-bottom)' }}>
         {verso !== null ? <PanneauVerso k={verso} /> : <>
-          <div role="tablist" className="onglets" style={{ '--n': ONGLETS.findIndex(([id]) => id === onglet) } as React.CSSProperties}><i aria-hidden className="onglet-actif" />{ONGLETS.map(([id, Icone]) => <button key={id} type="button" role="tab" aria-selected={onglet === id} onClick={() => { setOnglet(id); if (!choisi || choisi.kind !== EDITE[id]) useDeco.setState({ selection: null }); }} className="onglet"><Icone aria-hidden size={18} strokeWidth={1.5} />{t(id)}</button>)}</div>
+          <Pilules role="tablist" className="onglets">{ONGLETS.map(([id, Icone]) => <button key={id} type="button" role="tab" data-pilule={onglet === id ? 'oui' : ''} aria-selected={onglet === id} onClick={() => { setOnglet(id); if (!choisi || choisi.kind !== EDITE[id]) useDeco.setState({ selection: null }); }} className="onglet"><Icone aria-hidden size={18} strokeWidth={1.5} />{t(id)}</button>)}</Pilules>
           <div ref={contenu} role="tabpanel" key={onglet} className={`contenu ${large ? 'contenu-large' : 'contenu-bas'} ${large && onglet !== 'tabFilm' ? 'contenu-colonne' : ''}`}>
             {onglet === 'tabFrame' && <PanneauCadres s={s} />}{onglet === 'tabSticker' && <PanneauStickers s={s} large={large} />}{onglet === 'tabText' && <PanneauTexte s={s} />}{onglet === 'tabFilm' && <PanneauFilm s={s} large={large} />}{onglet === 'tabBack' && <PanneauFond s={s} large={large} />}
           </div>

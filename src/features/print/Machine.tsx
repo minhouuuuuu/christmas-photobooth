@@ -5,19 +5,22 @@ import { Bouton } from '@/components/Bouton';
 import { Decor } from '@/components/Decor';
 import { audio } from '@/lib/audio/moteur';
 import { impression, papier as sonPapier, type Repere } from '@/lib/audio/bruitages';
+import { animation } from '@/lib/avance';
 import { useEcran } from '@/lib/ecran';
 import { aller, quandParti } from '@/lib/etapes';
 import { graineDe, reglage } from '@/lib/film/presets';
 import { famille } from '@/lib/police';
 import { useCadeau } from '@/lib/cadeau';
 import { garderFichiers } from '@/lib/garder';
-import { dessinerBande, dessinerVerso, enBlob } from '@/lib/scene/dessiner';
+import { enBlob } from '@/lib/encoder';
+import { dessinerBande, dessinerVerso } from '@/lib/scene/dessiner';
 import { police, ressources } from '@/lib/scene/ressources';
 import { FORMATS } from '@/lib/scene/formats';
 import { dateCourte } from '@/lib/scene/legende';
 import { useLegende } from '@/lib/scene/useLegende';
 import { fente, laque, moulure, PALETTE, rng, vis } from '@/lib/skins/skins';
 import { useStudio } from '@/lib/studio';
+import { usePrevoirAtelier } from '../decorate/prevoir';
 import { useRecommencer } from '../finish/Recommencer';
 import type { Photo } from '@/lib/film/film';
 import { avance, chute, voile } from './chute';
@@ -29,7 +32,7 @@ export function Machine() {
   const t = useTranslations(), langue = useLocale(), { photos, format, film } = useStudio(), { w: W, h: H } = useEcran();
   const f = FORMATS[format], n = f.bandes;
   const [fini, setFini] = useState(false);
-  const [enMain, setEnMain] = useState<number | null>(null);
+  const [enMain, setEnMain] = useState<number | null>(null), ouvrirAtelier = usePrevoirAtelier(true, 400);
   const mur = useRef<HTMLCanvasElement>(null), bac = useRef<HTMLCanvasElement>(null), voyant = useRef<HTMLSpanElement>(null);
   const bandes = useRef<(HTMLDivElement | null)[]>([]), presser = useRef<() => void>(() => {});
 
@@ -91,7 +94,8 @@ export function Machine() {
       else { r = impression(sourd, sourd.destination, 0, { bandes: n - premiere, duree }); r.reperes.forEach((x) => { x.debut += t0; x.lacher += t0; x.impact += t0; x.acoups.forEach((c) => { c.t += t0; }); }); r.fin += t0; }
       cree = [...cree.slice(0, premiere), ...r.reperes]; fin = r.fin;
     };
-    const terminer = () => { cancelAnimationFrame(image); fins.forEach((_, k) => poser.current(k, 1, 1, 0, 0)); if (voyant.current) voyant.current.dataset.on = 'non'; setFini(true); };
+    animation.enCours = true;
+    const terminer = () => { animation.enCours = false; cancelAnimationFrame(image); fins.forEach((_, k) => poser.current(k, 1, 1, 0, 0)); if (voyant.current) voyant.current.dataset.on = 'non'; setFini(true); };
     const etatA = (k: number, x: number) => base[k] + (1 - base[k]) * avance(cree[k], x);
     const boucle = () => {
       if (!vivant) return; const x = maintenant();
@@ -107,7 +111,7 @@ export function Machine() {
     if (son) { son.musique.gain.setTargetAtTime(0.3, son.ctx.currentTime, 0.07); }
     programmer(0, 2.8, doux() ? 0.05 : 0.7);
     if (doux()) { cree = []; image = requestAnimationFrame(terminer); } else image = requestAnimationFrame(boucle);
-    return () => { vivant = false; cancelAnimationFrame(image); if (bus) bus.disconnect(); if (son) son.musique.gain.setTargetAtTime(0.8, son.ctx.currentTime, 0.07); };
+    return () => { vivant = animation.enCours = false; cancelAnimationFrame(image); if (bus) bus.disconnect(); if (son) son.musique.gain.setTargetAtTime(0.8, son.ctx.currentTime, 0.07); };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- la scène se joue une fois, le redimensionnement passe par `poser`
   }, []);
 
@@ -141,7 +145,7 @@ export function Machine() {
       <p role="status" className="sr-only">{fini ? t('oneEach') : t('printing')}</p>
       <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-center gap-3 px-3 pb-[max(16px,env(safe-area-inset-bottom))]" style={{ height: bas }}>
         {enMain !== null ? null : fini
-          ? <div className="actions-bac"><Bouton onClick={() => aller('decorate', { remplacer: true })}>{t('decorate')}</Bouton><Bouton variante="papier" onClick={() => { setGarde(false); void telecharger(null); }}>{t(garde ? 'saved' : 'save')}</Bouton><Bouton variante="discret" className="sur-sombre ombre-texte" onClick={() => recommencer()}>{t('takeMore')}</Bouton></div>
+          ? <div className="actions-bac"><Bouton onClick={() => aller('decorate', { remplacer: true, avec: ouvrirAtelier })}>{t('decorate')}</Bouton><Bouton variante="papier" onClick={() => { setGarde(false); void telecharger(null); }}>{t(garde ? 'saved' : 'save')}</Bouton><Bouton variante="discret" className="sur-sombre ombre-texte" onClick={() => recommencer()}>{t('takeMore')}</Bouton></div>
           : <p className="etiquette">{t('printing')} {t('speedUp')}</p>}
       </div>
       {demande}

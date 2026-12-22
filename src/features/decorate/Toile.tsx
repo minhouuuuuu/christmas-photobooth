@@ -3,18 +3,16 @@ import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { changerPose, derniereVue, supprimer, useDeco } from '@/lib/deco';
 import { quandParti } from '@/lib/etapes';
-import { toile } from '@/lib/scene/disposition';
-import { detacher, dessinerVerso, drawScene, etapesBandes, ordre, ratioItem, type Element, type Piece } from '@/lib/scene/dessiner';
+import { derouler } from '@/lib/avance';
+import { detacher, dessinerVerso, drawScene, etapesBandes, fondParPas, fondPret, ordre, ratioItem, type Element, type Piece } from '@/lib/scene/dessiner';
 import { FORMES, sensDe, sensPossibles, tourner } from '@/lib/scene/formats';
 import { aimanter, geste, placerPoignee, poignee, toucher, type Point } from '@/lib/scene/gestes';
 import { useLegende } from '@/lib/scene/useLegende';
 import { manquants, ressources, type Ressources } from '@/lib/scene/ressources';
 import type { Scene } from '@/lib/scene/schema';
 import { useStudio } from '@/lib/studio';
+import { ajuster, densite as dpr } from './mesures';
 
-const dpr = () => Math.min(2, devicePixelRatio || 1);
-/** La taille affichée d'une scène dans la place `w` × `h`. */
-function ajuster(s: Scene, w: number, h: number) { const [tw, th] = toile(s), k = Math.min(w / tw, h / th); return { tw, W: Math.round(tw * k), H: Math.round(th * k) }; }
 /** Ce qui change toute l'image d'un coup : on passe de l'ancienne à la nouvelle en fondu. Un curseur ou une frappe, eux, se suivent en direct. */
 const allure = (s: Scene, verso: number | null) => [s.format, s.layout, s.canvas, s.background.kind, s.background.id, s.seed, verso, ...s.strips.map((b) => b.frame)].join();
 function fondre(c: HTMLCanvasElement, v: HTMLCanvasElement) {
@@ -100,7 +98,8 @@ export function Toile({ scene: s, w, h, prevoir }: { scene: Scene; w: number; h:
     const plusTard = (f: () => void) => { annuler = quandParti(() => { if (!vivant) return; if (saisie.current || roule.current) minuteur = window.setTimeout(() => plusTard(f), 200); else f(); }); };
     // d'abord toute l'image, puis une photo par image du navigateur, puis l'image nette
     const montrer = () => { const l = dessiner(), suite = () => { l.shift()?.(); if (l.length) plusTard(suite); else dessiner(); }; if (l.length) plusTard(suite); };
-    const tout = () => { const attente = manquants(s); montrer(); if (attente.length) void Promise.all(attente).then(() => { calques.current = null; if (vivant) plusTard(montrer); }); };
+    // un velours à calculer : l'image d'avant reste, et la page répond, le temps de le tisser
+    const tout = () => { if (!fondPret(s)) { void derouler(fondParPas(s), () => vivant).then(() => { if (vivant) plusTard(tout); }); return; } const attente = manquants(s); montrer(); if (attente.length) void Promise.all(attente).then(() => { calques.current = null; if (vivant) plusTard(montrer); }); };
     // une bande a changé de place sans qu'on la tienne (bouton, clavier, annulation) : elle y glisse, puis l'image est redessinée
     const avant = vue.current, id = useDeco.getState().selection; vue.current = s;
     if (avant !== s && id?.startsWith('bande-') && s.canvas !== 'alone' && (vol.current || !leves.current) && !calme() && memeDecor(avant, s, id)) {
