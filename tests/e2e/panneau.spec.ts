@@ -40,3 +40,11 @@ test('téléphone : la page prolonge la feuille derrière la barre du navigateur
   const fond = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor); await page.goto('/'); const sombre = await fond(); await atelier(page); const clair = await fond();
   expect(clair).not.toBe(sombre); expect(clair).toBe(await page.locator('.panneau').evaluate((x) => getComputedStyle(x).backgroundColor));
 });
+
+test('téléphone : le clavier s’ouvre et se referme, la composition garde sa taille', async ({ page }) => {
+  await atelier(page); const c = page.locator('[data-composition]'), haut = async () => Math.round((await c.boundingBox())!.height), avant = await haut(); await onglet(page, 'Chữ'); const champ = page.getByLabel('Viết gì đó'); await champ.focus();
+  // l'iPhone, clavier ouvert : la fenêtre se dit plus petite, sans l'annoncer, et ne redit rien quand il se ferme
+  await page.evaluate(() => Object.defineProperty(window, 'innerHeight', { get: () => 380, configurable: true })); await champ.fill('Hihi'); await expect(nomme(page, 'Thêm chữ')).toBeVisible(); expect(await haut()).toBe(avant);
+  await nomme(page, 'Thêm chữ').click(); await expect(champ).not.toBeFocused(); await expect(nomme(page, 'Xoay và phóng to')).toBeVisible(); expect(await haut()).toBe(avant); expect((await page.locator('.panneau').boundingBox())!.y).toBeGreaterThan(300);
+  await page.setViewportSize({ width: 390, height: 700 }); await expect.poll(haut).not.toBe(avant);      // une vraie rotation ou une fenêtre agrandie, elle, compte
+});

@@ -168,7 +168,7 @@ export function PanneauTexte({ s }: { s: Scene }) {
   const poser = () => { const x = brouillon.trim(); if (!x) return; ajouter({ id: nouvelId(), kind: 'text', texte: x, police, couleur, contour, x: 0.5, y: 0.5, scale: Math.min(0.8, 0.16 + x.length * 0.028), rotation: -0.05, flip: false, behindStrip: false }); setBrouillon(''); };
   return (
     <div className="panneau-texte">
-      <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); if (texte) useDeco.setState({ selection: null }); else poser(); }}>
+      <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); (document.activeElement as HTMLElement | null)?.blur(); if (texte) useDeco.setState({ selection: null }); else poser(); }}>
         <input aria-label={t('yourText')} placeholder={t('yourText')} maxLength={140} value={texte ? texte.texte : brouillon} onChange={(e) => (texte ? regler({ texte: e.target.value }, `texte-${texte.id}`) : setBrouillon(e.target.value))} className="champ min-w-0 flex-1" />
         <Bouton variante="secondaire" type="submit" className="!px-4">{t(texte ? 'done' : 'addText')}</Bouton>
       </form>
