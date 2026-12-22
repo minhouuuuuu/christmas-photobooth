@@ -65,10 +65,10 @@ function Rang({ rayon, children }: { rayon: string; children: React.ReactNode })
 const Famille = ({ titre, children }: { titre: string; children: React.ReactNode }) => <section className="famille" aria-label={titre}><h3>{titre}</h3><div className="tuiles">{children}</div></section>;
 
 export function PanneauCadres({ s }: { s: Scene }) {
-  const photos = useStudio((x) => x.photos), t = useTranslations(), choisi = s.strips.every((b) => b.frame === s.strips[0].frame) ? s.strips[0].frame : '', ref = useCentre(choisi);
+  const photos = useStudio((x) => x.photos), t = useTranslations(), langue = LANGUES.indexOf(useLocale() as Langue), choisi = s.strips.every((b) => b.frame === s.strips[0].frame) ? s.strips[0].frame : '', ref = useCentre(choisi);
   return (
     <>
-      <div ref={ref} className="defile">{CADRE_IDS.filter((id) => CADRES[id].noel).concat('trang').map((id) => <Choix key={id} nom={CADRES[id].nom} actif={choisi === id} onClick={() => modifier((x) => ({ ...x, strips: x.strips.map((b) => ({ ...b, frame: id })) }))}><VignetteCadre scene={s} id={id} photos={photos} /></Choix>)}</div>
+      <div ref={ref} className="defile">{CADRE_IDS.filter((id) => CADRES[id].noel).concat('trang').map((id) => <Choix key={id} nom={CADRES[id].nom[langue]} actif={choisi === id} onClick={() => modifier((x) => ({ ...x, strips: x.strips.map((b) => ({ ...b, frame: id })) }))}><VignetteCadre scene={s} id={id} photos={photos} /></Choix>)}</div>
       <div className="ligne-legende"><Legende s={s} nom={t('caption')} /><SensBande s={s} /></div>
     </>
   );
@@ -105,8 +105,8 @@ function Curseur({ s, cle, min, max, nom }: { s: Scene; cle: Reglage; min: numbe
 }
 /** Les films sur une ligne, les réglages juste en dessous. Sur téléphone, un seul curseur à la fois : celui du réglage choisi. */
 export function PanneauFilm({ s, large }: { s: Scene; large: boolean }) {
-  const t = useTranslations(), photos = useStudio((x) => x.photos), photo = photos[0], { film: ouvert } = useRayons(), neuf = reglage(s.film.id), ref = useCentre(s.film.id);
-  const films = photo && FILM_IDS.map((id) => <Choix key={id} nom={FILMS[id].label} actif={s.film.id === id} onClick={() => modifier((x) => ({ ...x, film: { ...x.film, id } }))}><VignetteFilm photo={photo} id={id} /></Choix>);
+  const t = useTranslations(), langue = LANGUES.indexOf(useLocale() as Langue), photos = useStudio((x) => x.photos), photo = photos[0], { film: ouvert } = useRayons(), neuf = reglage(s.film.id), ref = useCentre(s.film.id);
+  const films = photo && FILM_IDS.map((id) => <Choix key={id} nom={FILMS[id].nom[langue]} actif={s.film.id === id} onClick={() => modifier((x) => ({ ...x, film: { ...x.film, id } }))}><VignetteFilm photo={photo} id={id} /></Choix>);
   if (large) return <><div className="defile">{films}</div><div className="reglettes">{REGLAGES.map(([cle, min, max]) => <div key={cle} className="reglette"><span aria-hidden>{t(cle)}</span><Curseur s={s} cle={cle} min={min} max={max} nom={t(cle)} /></div>)}</div></>;
   const [cle, min, max] = REGLAGES.find(([x]) => x === ouvert)!;
   return (
@@ -172,7 +172,7 @@ export function PanneauTexte({ s }: { s: Scene }) {
         <input aria-label={t('yourText')} placeholder={t('yourText')} maxLength={140} value={texte ? texte.texte : brouillon} onChange={(e) => (texte ? regler({ texte: e.target.value }, `texte-${texte.id}`) : setBrouillon(e.target.value))} className="champ min-w-0 flex-1" />
         <Bouton variante="secondaire" type="submit" className="!px-4">{t(texte ? 'done' : 'addText')}</Bouton>
       </form>
-      <div className="rangee" role="group" aria-label={t('tabText')}>{POLICES_TEXTE.map((p) => <button key={p} type="button" aria-pressed={P === p} title={TEXTES[p].nom} onClick={() => regler({ police: p })} className="ecriture" style={{ fontFamily: `var(${TEXTES[p].variable})`, fontStyle: TEXTES[p].style }}>{(texte?.texte || brouillon).slice(0, 12) || 'Thương'}</button>)}</div>
+      <div className="rangee" role="group" aria-label={t('tabText')}>{POLICES_TEXTE.map((p) => <button key={p} type="button" aria-pressed={P === p} title={TEXTES[p].nom} onClick={() => regler({ police: p })} className="ecriture" style={{ fontFamily: `var(${TEXTES[p].variable})`, fontStyle: TEXTES[p].style }}>{(texte?.texte || brouillon).slice(0, 12) || t('fontSample')}</button>)}</div>
       <Pastilles nom={t('colour')} valeur={C} surChoix={(c) => regler({ couleur: c })}><label className="flex shrink-0 items-center gap-2 pl-2"><input type="checkbox" checked={B} onChange={(e) => regler({ contour: e.target.checked })} className="size-5 accent-seine" />{t('outline')}</label></Pastilles>
     </div>
   );

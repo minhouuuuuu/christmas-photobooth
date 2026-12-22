@@ -19,7 +19,7 @@ export function ControleFilm() {
     const p = photo ?? { id: 'mire', image: mire(), cadrage: { x: 0.5, y: 0.5, zoom: 1 } };
     const poser = (nom: string, c: HTMLCanvasElement) => { const f = document.createElement('figure'), l = document.createElement('figcaption'); l.textContent = nom; c.dataset.film = nom; c.className = 'w-full'; f.append(c, l); return f; };
     const repli = (id: FilmId) => { const c = document.createElement('canvas'); c.width = 528; c.height = 396; const x = c.getContext('2d')!; x.drawImage(p.image, 0, 0, 528, 396); const im = x.getImageData(0, 0, 528, 396); developperPixels(im.data, 528, 396, FILMS[id], reglage(id), 5); x.putImageData(im, 0, 0); return c; };
-    grille.current!.replaceChildren(...FILM_IDS.map((id) => poser(FILMS[id].label, tirer(p, reglage(id), 528, 396))), ...(['nang-san', 'tiem-anh'] as const).map((id) => poser(`${FILMS[id].label}, repli`, repli(id))));
+    grille.current!.replaceChildren(...FILM_IDS.map((id) => poser(FILMS[id].nom[1], tirer(p, reglage(id), 528, 396))), ...(['nang-san', 'tiem-anh'] as const).map((id) => poser(`${FILMS[id].nom[1]}, repli`, repli(id))));
     (window as unknown as { __tirer: unknown }).__tirer = (w: number, h: number) => tirer(p, reglage('pho-co'), w, h);
   }, [photo]);
   return (

@@ -12,6 +12,7 @@ import { aller } from '@/lib/etapes';
 import { tirer } from '@/lib/film/film';
 import { FILM_IDS, FILMS, reglage, type FilmId } from '@/lib/film/presets';
 import { FORMATS, nombre, type FormatId } from '@/lib/scene/formats';
+import { LANGUES, type Langue } from '@/lib/preferences';
 import { completes, nouvellePhoto, remplacer, useStudio, vider } from '@/lib/studio';
 import type { Geometrie } from '../booth/geometrie';
 import { Croquis } from './Croquis';
@@ -160,7 +161,7 @@ export function Studio({ geo, pret, prendre }: Props) {
             {s.mode === 'libre' && <Choix label={t('format')} valeur={s.format} changer={(f) => s.regler({ format: f as FormatId, photos: [] })} options={[['strip4', t('format4')], ['strip3', t('format3')], ['sheet6', t('format6')]]} />}
             {s.mode === 'libre' && <Choix label={t('timer')} valeur={String(s.delai)} changer={(d) => s.regler({ delai: Number(d) as 3 | 5 | 10 })} options={[3, 5, 10].map((n) => [String(n), t('seconds', { n })])} />}
             <Choix label={t('who')} valeur={s.guide} changer={(g) => s.regler({ guide: g as Guide })} options={GUIDES.map((g) => [g, t(g)])} />
-            <Choix label={t('film')} valeur={s.film} changer={(f) => s.regler({ film: f as FilmId })} options={FILM_IDS.map((f) => [f, FILMS[f].label])} />
+            <Choix label={t('film')} valeur={s.film} changer={(f) => s.regler({ film: f as FilmId })} options={FILM_IDS.map((f) => [f, FILMS[f].nom[LANGUES.indexOf(langue as Langue)]])} />
           </div>
         )}
         {entamee && etat === 'repos' && <p aria-hidden className="mt-auto pb-2 font-semibold">{t('shootRest')}</p>}

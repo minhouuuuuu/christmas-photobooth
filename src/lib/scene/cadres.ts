@@ -6,7 +6,7 @@ import type { PoliceTexte } from './schema';
 type Boite = { x: number; y: number; w: number; h: number };
 type Zone = { w: number; h: number; photos: Boite[]; bas: number; marge: number; colonnes: number };
 export type Cadre = {
-  nom: string; noel: boolean;
+  nom: [vi: string, fr: string, en: string]; noel: boolean;
   papier: (c: Ctx, z: Zone) => void;
   bord?: (z: Zone) => Path2D;
   dessus?: (c: Ctx, z: Zone) => void;
@@ -71,9 +71,9 @@ function tricot(c: Ctx, w: number, h: number, m: number, teinte: (i: number, j: 
 const MOTIF = ['X.......', '.X.....X', '..X...X.', 'X..X.X..', '.X..X..X', 'X..X.X..', '..X...X.', '.X.....X'];
 
 export const CADRES = {
-  trang: { nom: 'Trắng', noel: false, papier: uni('#FBFBF6'), legende: { police: 'xanh', couleur: PALETTE.encre, taille: 58 } },
+  trang: { nom: ['Trắng', 'Blanc', 'White'], noel: false, papier: uni('#FBFBF6'), legende: { police: 'xanh', couleur: PALETTE.encre, taille: 58 } },
   'vong-la-thong': {
-    nom: 'Vòng lá thông', noel: true, papier: (c, z) => papier(c, z.w, z.h, { teinte: '#F7F4E8', seed: 7, age: 0.12 }),
+    nom: ['Vòng lá thông', 'Branches de sapin', 'Pine branches'], noel: true, papier: (c, z) => papier(c, z.w, z.h, { teinte: '#F7F4E8', seed: 7, age: 0.12 }),
     dessus(c, z) {
       lisere(c, z, alpha(PALETTE.feuillage, 0.75), 4, 8);
       c.save(); c.shadowColor = 'rgba(38,40,29,.35)'; c.shadowBlur = 12; c.shadowOffsetY = 6;
@@ -83,7 +83,7 @@ export const CADRES = {
     legende: { police: 'pinyon', couleur: PALETTE.feuillage, taille: 80, x: 0.43, y: 0.42 },
   },
   'day-den': {
-    nom: 'Dây đèn', noel: true, papier: (c, z) => laque(c, z.w, z.h, { base: '#34402B', seed: 14 }),
+    nom: ['Dây đèn', 'Guirlande', 'Fairy lights'], noel: true, papier: (c, z) => laque(c, z.w, z.h, { base: '#34402B', seed: 14 }),
     dessus(c, z) {
       lisere(c, z, '#B79A5B', 5);
       const rangs = [...new Set(z.photos.map((p) => p.y))];
@@ -92,7 +92,7 @@ export const CADRES = {
     legende: { police: 'xanh', couleur: '#FFE2A6', taille: 56 },
   },
   'banh-gung': {
-    nom: 'Bánh gừng', noel: true,
+    nom: ['Bánh gừng', 'Pain d’épices', 'Gingerbread'], noel: true,
     papier(c, z) { c.fillStyle = '#9A6233'; c.fillRect(0, 0, z.w, z.h); const r = rng(12); for (let i = 0; i < (z.w * z.h) / 700; i++) { c.fillStyle = r() > 0.5 ? `rgba(70,36,12,${0.05 + r() * 0.12})` : `rgba(255,214,150,${0.04 + r() * 0.08})`; c.beginPath(); c.arc(r() * z.w, r() * z.h, 1 + r() * 5, 0, 7); c.fill(); } const g = c.createLinearGradient(0, 0, z.w, 0); g.addColorStop(0, 'rgba(60,28,8,.35)'); g.addColorStop(0.08, 'rgba(60,28,8,0)'); g.addColorStop(0.92, 'rgba(60,28,8,0)'); g.addColorStop(1, 'rgba(60,28,8,.35)'); c.fillStyle = g; c.fillRect(0, 0, z.w, z.h); },
     dessus(c, z) {
       for (const p of z.photos) { c.strokeStyle = '#F4EFE4'; c.lineWidth = 12; c.lineJoin = 'round'; c.strokeRect(p.x, p.y, p.w, p.h); }
@@ -103,7 +103,7 @@ export const CADRES = {
     legende: { police: 'patrick', couleur: '#FFF8EA', taille: 72 },
   },
   'len-dan': {
-    nom: 'Len đan', noel: true,
+    nom: ['Len đan', 'Tricot', 'Knitwear'], noel: true,
     papier(c, z) {
       const m = 30, hm = m * 0.82, bas = Math.floor((z.h - z.bas) / hm) + 1, fin = Math.floor(z.h / hm), rangs = z.bas < 220 ? 1 : 2;      // marge basse étroite : un seul rang clair, la légende reste sur le rouge
       tricot(c, z.w, z.h, m, (i, j) => { if (j >= bas && j < bas + rangs) return '#E9E5D6'; if (j >= fin - rangs && j < fin) return '#E9E5D6'; const cote = i < 2 || i >= Math.ceil(z.w / m) - 2; return cote && MOTIF[j % 8][i < 2 ? i : 7 - (Math.ceil(z.w / m) - 1 - i)] === 'X' ? '#E9E5D6' : '#8E2C22'; });
@@ -112,7 +112,7 @@ export const CADRES = {
     legende: { police: 'patrick', couleur: '#FBF7EA', taille: 78 },
   },
   'dem-tuyet': {
-    nom: 'Đêm tuyết', noel: true,
+    nom: ['Đêm tuyết', 'Nuit de neige', 'Snowy night'], noel: true,
     papier(c, z) { const g = c.createLinearGradient(0, 0, 0, z.h); g.addColorStop(0, '#1E3344'); g.addColorStop(1, '#3E6079'); c.fillStyle = g; c.fillRect(0, 0, z.w, z.h); },
     dessus(c, z) {
       const r = rng(23);
@@ -124,7 +124,7 @@ export const CADRES = {
     legende: { police: 'dancing', couleur: '#F3F5EC', taille: 80 },
   },
   'thiep-cu': {
-    nom: 'Thiệp Noel cũ', noel: true, bord: (z) => bordDentele(z.w, z.h, { pas: 40, creux: 8 }),
+    nom: ['Thiệp Noel cũ', 'Carte ancienne', 'Vintage card'], noel: true, bord: (z) => bordDentele(z.w, z.h, { pas: 40, creux: 8 }),
     papier: (c, z) => papier(c, z.w, z.h, { teinte: '#EFE3C4', seed: 31, age: 0.5 }),
     dessus(c, z) {
       c.strokeStyle = PALETTE.dahlia; c.lineWidth = 7; c.strokeRect(34, 34, z.w - 68, z.h - 68); c.strokeStyle = '#3F5F3A'; c.lineWidth = 3; c.strokeRect(47, 47, z.w - 94, z.h - 94); lisere(c, z, '#6B4A32', 3);

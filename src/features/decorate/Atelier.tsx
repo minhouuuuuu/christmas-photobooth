@@ -23,6 +23,9 @@ type Onglet = (typeof ONGLETS)[number][0];
 /** L'onglet qui modifie un élément le garde sélectionné ; les autres le relâchent. */
 const EDITE: Partial<Record<Onglet, 'sticker' | 'text'>> = { tabSticker: 'sticker', tabText: 'text' };
 
+/** La dernière légende écrite toute seule. */
+let legendeAuto = '';
+
 export function Atelier() {
   const t = useTranslations(), { h, selection, verso } = useDeco(), { w: W, h: H, bas } = useEcran(), [onglet, setOnglet] = useState<Onglet>('tabFrame'), contenu = useRef<HTMLDivElement>(null);
   const { photos, format, film } = useStudio(), { legende } = useLegende(), mot = useCadeau((x) => x.cadeau?.message ?? '');
@@ -36,6 +39,8 @@ export function Atelier() {
     }
     ouvrirScene(creerScene(l, format, film, legende, mot));
   }, [photos, format, film, legende, mot]);
+  // la langue ou la date du cadeau a changé : une légende que personne n'a réécrite suit
+  useEffect(() => { const avant = legendeAuto; legendeAuto = legende; if (avant && avant !== legende && lireScene()?.strips.some((b) => b.caption === avant)) modifier((x) => ({ ...x, strips: x.strips.map((b) => (b.caption === avant ? { ...b, caption: legende } : b)) }), 'legende-auto'); }, [legende]);
   useEffect(() => {
     const touche = (e: KeyboardEvent) => { if (e.key === 'Escape') useDeco.setState({ selection: null }); if (!(e.metaKey || e.ctrlKey) || e.key.toLowerCase() !== 'z' || (e.target as HTMLElement).matches('input:not([type=range]):not([type=checkbox]), textarea')) return; e.preventDefault(); if (e.shiftKey) refaire(); else defaire(); };
     addEventListener('keydown', touche); return () => removeEventListener('keydown', touche);
