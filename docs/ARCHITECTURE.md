@@ -4,7 +4,7 @@
 
 ## En bref
 
-Next.js 16 (App Router), React 19, TypeScript strict, Tailwind 4, Zustand, zod, next-intl. Toutes les pages sont statiques. Le seul code exécuté côté serveur est `/api/avis`, qui transmet un avis par courriel. Il n'y a ni compte, ni base de données, ni brouillon : les photos vivent dans la mémoire de l'onglet, et un rechargement repart de l'accueil. Seuls la langue et le son sont gardés sur l'appareil.
+Next.js 16 (App Router), React 19, TypeScript strict, Tailwind 4, Zustand, zod, next-intl. Toutes les pages sont statiques. Deux routes s'exécutent côté serveur : `/api/avis`, qui transmet un avis par courriel, et `/api/duo`, qui garde sept jours les photos chiffrées du mode à distance. Il n'y a ni compte, ni base de données, ni brouillon : les photos vivent dans la mémoire de l'onglet, et un rechargement repart de l'accueil. La langue, le son et le lien d'une photo à distance en attente sont gardés sur l'appareil.
 
 ## Où modifier quoi
 
@@ -25,6 +25,9 @@ Next.js 16 (App Router), React 19, TypeScript strict, Tailwind 4, Zustand, zod, 
 | les poses proposées | `src/features/capture/poses.ts` |
 | un tableau | `src/lib/paintings/index.ts`, `scripts/tableaux.mjs`, `CREDITS.md` |
 | la durée du préchargement | les constantes en haut de `src/components/Prelude.tsx` |
+| les réseaux proposés au partage, le format de chacun | `USAGES` dans `src/features/finish/Partager.tsx` |
+| la durée de vie d'un lien à distance | `JOURS` dans `src/lib/distance/lien.ts` |
+| la vidéo montrée au survol du crédit | `public/credit/portfolio.mp4` et `portfolio.webp` |
 
 ## Les étapes
 
@@ -33,8 +36,20 @@ Next.js 16 (App Router), React 19, TypeScript strict, Tailwind 4, Zustand, zod, 
 - `aller(vers)` avance. Les passages permis sont dans `SUITES`.
 - Le mouvement entre deux étapes utilise les View Transitions du navigateur, vers l'élément marqué `data-foyer`. Entre l'accueil et la cabine, c'est la cabine elle-même qui fait le zoom.
 - `quandParti(f)` repousse un dessin lourd jusqu'à ce que le mouvement soit lancé. À utiliser pour tout ce qui dessine à l'arrivée sur un écran.
+- Le mieux reste de ne rien dessiner à l'arrivée : voir « Préparer l'écran suivant ».
 
 `src/features/Experience.tsx` est le composant racine. Il monte l'écran de l'étape en cours, tient la caméra, lit le lien cadeau et renvoie à l'accueil s'il manque des photos.
+
+## Préparer l'écran suivant
+
+La première fois qu'on ouvrait un écran ou qu'on changeait de format, tout se dessinait pendant le mouvement. La deuxième fois, tout était déjà prêt. Le site fait donc le travail de la première fois à l'avance, pendant que rien ne bouge.
+
+- `lib/avance.ts` : `enAvance` déroule une liste de petits travaux, un par un, et s'arrête dès qu'un doigt se pose, qu'un passage commence ou que la machine imprime. Un travail lourd s'écrit comme un générateur (`function*`) dont chaque `yield` rend la main.
+- `features/decorate/prevoir.ts` : `usePrevoirAtelier`, sur la planche et la machine, compose la décoration entière et ses vignettes. `usePrevoirExport`, dans l'atelier, prépare les onglets pas encore ouverts, puis les photos à la taille du fichier.
+- `features/finish/images.ts` : le magasin des images finies, une par format. L'écran final et la feuille de partage y prennent les leurs, et fabriquent les autres formats en avance.
+- `lib/encoder.ts` : l'encodage JPEG se fait dans un *worker*, donc sans arrêter la page.
+
+Ajouter un élément à une composition ne demande rien de plus : il passe par `drawScene`, que ces travaux appellent. Ajouter un écran lourd demande de prévoir son contenu depuis l'écran précédent.
 
 ## Où vit l'état
 
@@ -46,6 +61,7 @@ Next.js 16 (App Router), React 19, TypeScript strict, Tailwind 4, Zustand, zod, 
 | `lib/fonds.ts` | les images de fond importées, six au plus | non |
 | `lib/cadeau.ts` | le cadeau lu dans l'adresse | non |
 | `lib/preferences.ts` | langue, son, tableau de l'accueil | langue et son seulement |
+| `lib/distance/duo.ts` | la photo à distance : le côté, le rôle, le lien | oui, sans les photos |
 
 ## Le préchargement
 
@@ -57,7 +73,7 @@ Il s'efface quand le tableau et la cabine sont peints **et** que la scène a jou
 
 ## La cabine et la caméra
 
-`features/booth/` dessine la cabine en canvas (`dessin.ts`), calcule sa place (`geometrie.ts`) et fait l'avancée jusqu'au viseur. `features/capture/camera.ts` ouvre la caméra et range chaque erreur dans une des cinq catégories connues. Chacune a son message et une issue, l'import en dernier recours.
+`features/booth/` dessine la cabine en canvas (`dessin.ts`), calcule sa place (`geometrie.ts`) et fait l'avancée jusqu'au viseur. `features/capture/camera.ts` ouvre la caméra et range chaque erreur dans une des cinq catégories connues. Chacune a son message et une issue, l'import en dernier recours. `cameraSuivante` passe de l'avant à l'arrière sur un téléphone, ou à la webcam suivante sur un ordinateur.
 
 Une photo est un canvas brut, **sans pellicule**. Elle est développée au moment d'être montrée, ce qui permet de changer de film plus tard.
 
@@ -97,6 +113,10 @@ Dessiner toute la composition prend plusieurs centaines de millisecondes dans le
 
 Le papier des cadres est gardé par paliers de taille, les photos par largeur, et les vignettes des panneaux une fois pour toutes. Ce qui n'est pas prêt est montré dans une version voisine, puis affiné image par image.
 
+### La taille de l'écran
+
+`lib/ecran.ts` mesure une boîte cachée haute de `100svh`, jamais `innerHeight`. Sur iPhone, `innerHeight` perd la hauteur du clavier et Safari ne prévient pas quand le clavier se referme : la composition restait minuscule.
+
 ### Les panneaux
 
 `Panneaux.tsx` et `Vignettes.tsx`. Sur téléphone, un seul rayon est ouvert et ses dessins tiennent sur une rangée. Sur ordinateur, le panneau est à côté de la toile.
@@ -105,11 +125,30 @@ Le papier des cadres est gardé par paliers de taille, les photos par largeur, e
 
 `features/print/Machine.tsx` fait sortir les bandes. Son et image suivent les mêmes repères, donnés par `impression` dans les bruitages.
 
-`features/finish/Fin.tsx` prépare les fichiers **avant** l'appui : Safari refuse d'ouvrir le partage si le geste a expiré. Sur iPhone, l'enregistrement passe par le menu du système, pour que l'image arrive dans Photos. Sur ordinateur, l'image est copiée, puis on choisit un réseau.
+`features/finish/Fin.tsx` prépare les fichiers **avant** l'appui : Safari refuse d'ouvrir le partage si le geste a expiré. `Vue.tsx` superpose les formats et passe de l'un à l'autre en fondu, sans que rien d'autre ne bouge. Sur iPhone, l'enregistrement passe par le menu du système, pour que l'image arrive dans Photos.
+
+`Partager.tsx` propose trois usages, chacun avec son format : story (9:16), message (le format choisi), publication (4:5). Sur téléphone, l'appui ouvre le menu du système avec le bon fichier. Un site ne peut pas ouvrir lui-même la story d'Instagram avec l'image dedans, seules les applications y ont droit. Sur ordinateur, l'image est copiée, puis on choisit où la coller.
 
 ## Le lien cadeau
 
 `lib/cadeau.ts`. Tout est dans la partie de l'adresse qui suit `#t=`, que les navigateurs n'envoient pas au serveur. À la lecture, le contenu est considéré comme hostile : au moindre écart, la cabine normale s'ouvre.
+
+## La photo à distance
+
+Deux personnes éloignées font la même séance, chacune une moitié de l'image.
+
+1. La première choisit son côté et prend ses photos : `Cabine` et `Studio` ne gardent que sa moitié.
+2. `lib/distance/paquet.ts` réunit les moitiés et les réglages dans un paquet, chiffré dans le navigateur (AES-GCM). Le serveur le range, et le lien est créé : `#d=<identifiant>.<clé>`. La clé est après le `#`, elle n'arrive donc jamais au serveur.
+3. La seconde ouvre le lien, voit l'autre moitié dans son viseur (`MoitieEnFace.tsx`) et complète. `moities.ts` recolle les deux.
+4. À l'impression, les photos réunies repartent chiffrées. La page de la première les reçoit (`Retour.tsx`), tout de suite si elle est ouverte, sinon à sa prochaine visite.
+
+`/api/duo/[id]/[part]` n'accepte que les envois venus du site : 4,2 Mo au plus, vingt par heure et par adresse IP. Une moitié envoyée ne se remplace pas. `depot.ts` écrit dans un magasin privé Vercel Blob qui efface après sept jours, ou dans un dossier temporaire quand le site tourne sur un ordinateur. En ligne et sans magasin, la route répond 503 et la personne lit que le lien n'a pas pu être créé.
+
+## Les fenêtres et les pastilles
+
+`components/Feuille.tsx` est la fenêtre commune. `components/Pilules.tsx` fait glisser deux pastilles dans une rangée ou une liste : l'une suit le curseur ou le clavier, l'autre se pose sur ce qui est choisi. Un élément y entre avec `data-pilule`, qui vaut `"oui"` s'il est choisi. Elle sert aux onglets de l'aide et de la décoration, aux questions et aux formats.
+
+`components/Credit.tsx` montre une courte vidéo du portfolio quand le curseur passe sur le nom. Elle ne se charge que là où il y a un curseur, une fois la page tranquille.
 
 ## Les langues
 
@@ -121,8 +160,8 @@ Deux tests veillent : `messages.test.ts` refuse un caractère vietnamien dans le
 
 | Suite | Contenu |
 | --- | --- |
-| `tests/unit/` | 15 fichiers Vitest : calculs, schémas, textes |
-| `tests/e2e/` | 11 fichiers Playwright, sur ordinateur (1440 × 900) et téléphone (390 × 844) |
+| `tests/unit/` | 16 fichiers Vitest : calculs, schémas, textes |
+| `tests/e2e/` | 12 fichiers Playwright, sur ordinateur (1440 × 900) et téléphone (390 × 844) |
 | `panneau.spec.ts` | joué aussi avec le moteur de Safari |
 | `seance.spec.ts`, test `@rythme` | mesure le retard de chaque photo. Toujours seul |
 | `son.spec.ts` | sauté si la musique n'est pas sur l'ordinateur |

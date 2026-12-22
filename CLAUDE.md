@@ -13,7 +13,7 @@ Photobooth gratuit dans le navigateur, posé dans des tableaux : on entre dans l
 | la version installée de Next.js, différente de celle que tu connais | [AGENTS.md](AGENTS.md) |
 | le cahier des charges de départ, en partie dépassé (voir les décisions du suivi) | [MEGA_PROMPT.md](MEGA_PROMPT.md) |
 
-Avant de toucher à un écran, lis le skill `ui-propre`. Les autres skills de `.claude/skills/` couvrent la cabine (`skins-retro`), les pellicules (`pellicule-argentique`), la séance (`seance-musique`), la décoration (`deco-stickers`) et le mouvement (`apple-design`).
+Avant de toucher à un écran, lis le skill `ui-propre`. Les autres skills de `.claude/skills/` couvrent la cabine (`skins-retro`), les pellicules (`pellicule-argentique`), la séance (`seance-musique`), la décoration (`deco-stickers`), le mouvement (`apple-design`) et les textes (`humanizer`).
 
 ## Git
 
@@ -45,11 +45,12 @@ Playwright démarre le site sur le port 3217, ou reprend celui qui tourne déjà
 - Noms de fonctions, variables, fichiers et commentaires en français. Un commentaire dit pourquoi, pas quoi.
 - Aucun texte en dur : tout passe par `src/messages/{vi,fr,en}.json`, avec les mêmes clés dans les trois. Les données (cadres, pellicules, motifs, matières, stickers, poses) portent leur `nom` dans les trois langues, dans l'ordre `[vi, fr, en]`.
 - Peu de mots à l'écran : pas de phrase qui explique un bouton, pas de slogan.
+- Le vietnamien s'écrit comme on parle. Pas de « trang » comme sujet, pas de « người ấy », pas de tournure traduite. Relire à voix haute.
 - Icônes `lucide-react`, aucun emoji ni symbole Unicode en guise d'icône. Zone tactile de 44 px au moins.
 - Couleurs, tailles et rayons dans `src/app/tokens.css`.
 - Une police doit avoir le jeu de caractères vietnamien.
 - Un geste ne redessine jamais la toile : il déplace des calques en CSS. Une animation n'utilise que `transform` et `opacity`. Pas de `ctx.filter`, absent de Safari.
-- Une photo, un prénom ou un message ne part jamais sur le réseau. Seul un avis est envoyé, quand la personne appuie sur envoyer.
+- Une photo, un prénom ou un message ne part jamais sur le réseau. Deux exceptions, toujours sur un appui : un avis, et les photos du mode à distance, chiffrées dans le navigateur avec une clé que le serveur ne reçoit pas.
 - Rien n'est copié des sites de référence. Les œuvres sont en CC0 et créditées dans `CREDITS.md`.
 
 ## Pièges déjà rencontrés
@@ -59,6 +60,8 @@ Playwright démarre le site sur le port 3217, ou reprend celui qui tourne déjà
 - Le test `@rythme` doit tourner seul, avec `--workers=1`.
 - Un push ne publie rien. Le site ne change que par la commande Vercel, lancée depuis un ordinateur où se trouvent l'extrait et les paroles.
 - `src/contenu/questions.json` cite des noms de boutons entre guillemets. Si on renomme un bouton, un test échoue tant que la réponse n'est pas à jour.
+- La première ouverture d'un écran se mesure à part : la deuxième est toujours fluide, car tout est gardé. Recharger la page avant chaque mesure.
+- Sur iPhone, ne jamais calculer une taille avec `innerHeight` : le clavier la fausse (voir `src/lib/ecran.ts`).
 - React interdit de lire une `ref` pendant le rendu, et ESLint le vérifie.
 
 ## Avant de dire « c'est fini »

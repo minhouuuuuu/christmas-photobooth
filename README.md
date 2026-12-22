@@ -2,7 +2,7 @@
 
 Un photobooth gratuit dans le navigateur, installé dans douze tableaux, de Monet à Hokusai. On tire le rideau, on prend huit poses en musique, deux bandes tombent de la machine, puis on les décore. Pensé d'abord pour le téléphone, en vietnamien, français et anglais.
 
-Il n'y a ni compte ni base de données : **aucune photo ne quitte l'appareil**. La seule chose que le serveur peut recevoir est un avis, quand quelqu'un en écrit un et appuie sur envoyer.
+Il n'y a ni compte ni base de données : **les photos restent sur l'appareil**. Une seule exception, choisie par la personne : la photo à deux, à distance. Ses photos passent alors par un lien, chiffrées, et s'effacent au bout de sept jours. Le serveur ne peut pas les lire. Il ne reçoit rien d'autre, sauf un avis quand quelqu'un en écrit un et appuie sur envoyer.
 
 ![Accueil : la cabine devant un tableau de Monet](docs/accueil.webp)
 
@@ -15,7 +15,11 @@ Il n'y a ni compte ni base de données : **aucune photo ne quitte l'appareil**. 
 3. **Planche** : les photos sont déjà dans leurs bandes. On les glisse pour changer l'ordre, on touche une photo pour la refaire ou la recadrer.
 4. **Impression** : les deux bandes sortent de la machine, une pour soi, une pour l'autre.
 5. **Décoration** : cadres de Noël, 65 stickers en silhouette dont on choisit la couleur, textes, message au dos. Les photos se rangent en hauteur, en largeur ou en carré, et la bande elle-même se déplace et se tourne. Côté fonds : 22 motifs, 9 matières, 12 tableaux, des couleurs unies, ou sa propre image, qu'on recadre, zoome et tourne.
-6. **Fin** : enregistrer l'image ou la partager. Sur iPhone, « Lưu ảnh » passe par le menu du système, pour que l'image arrive dans Photos. Sur téléphone, le menu de partage l'envoie directement à Instagram, Zalo, Messenger ou TikTok. Sur ordinateur, elle est copiée, et il reste à la coller sur le réseau choisi.
+6. **Fin** : enregistrer l'image ou la partager. Sur iPhone, « Lưu ảnh » passe par le menu du système, pour que l'image arrive dans Photos. « Chia sẻ » propose story, message ou publication, et donne à l'image le format qui convient. Sur téléphone, le menu de partage l'envoie à Instagram, Zalo, Messenger ou TikTok. Sur ordinateur, elle est copiée, et il reste à la coller sur le réseau choisi.
+
+### À deux, à distance
+
+« Chụp chung từ xa », sur l'accueil, est fait pour deux personnes qui ne sont pas au même endroit. La première choisit son côté, prend ses photos sur une moitié de l'image et envoie un lien. La seconde voit cette moitié dans son viseur et complète. Les photos réunies arrivent des deux côtés, avec le même lien, pendant sept jours.
 
 ### Offrir une cabine
 
@@ -75,6 +79,16 @@ Sans réglage, le formulaire copie le message et ouvre la conversation Instagram
 
 La route `/api/avis` n'accepte que les envois venus du site, cinq par heure et par adresse IP, et ne garde rien.
 
+### Les photos à distance
+
+En local, rien à régler : les photos chiffrées dorment dans un dossier temporaire. En ligne, il faut un magasin privé Vercel Blob, créé une fois depuis le dossier du projet :
+
+```bash
+pnpm dlx vercel blob create-store photobooth-duo --access private
+```
+
+La commande ajoute elle-même les variables au projet. Il faut ensuite remettre le site en ligne. Le forfait gratuit a des limites mensuelles, décrites sur la [page des tarifs](https://vercel.com/docs/vercel-blob/usage-and-pricing). Au-delà, le magasin se bloque sans rien facturer, et seule la photo à distance s'arrête.
+
 ## Commandes
 
 | Commande | Rôle |
@@ -106,7 +120,7 @@ Un push sur GitHub ne publie rien : `vercel.json` coupe les déploiements automa
 
 ```
 src/
-  app/            page unique, présentation, crédits, envoi des avis, polices, styles. /dev : pages de contrôle, absentes en production
+  app/            page unique, présentation, crédits, envoi des avis, dépôt des photos à distance, polices, styles. /dev : pages de contrôle, absentes en production
   components/     boutons, feuilles, tuiles, tableau, choix du fond, préchargement
   features/
     booth/        la cabine : dessin, géométrie, zoom d'entrée
@@ -116,6 +130,7 @@ src/
     decorate/     la toile, les gestes, les panneaux
     finish/       export et partage
     dedication/   le formulaire du lien cadeau
+    distance/     la photo à deux, chacun chez soi
     about/        questions, auteur, avis
   contenu/        textes des questions et de la présentation
   lib/
@@ -124,6 +139,8 @@ src/
     paintings/    tableaux et cadrages
     scene/        schéma, dessin, silhouettes, motifs, matières, cadres, gestes, historique
     skins/        bois, velours, laiton, papier, dessinés en canvas
+    distance/     chiffrement, lien, moitiés, dépôt
+    avance.ts     prépare l'écran suivant pendant que rien ne bouge
     cadeau.ts     encodage et validation du lien
     avis.ts       validation et mise en forme d'un avis
   messages/       vi, fr, en

@@ -2,6 +2,33 @@
 
 Du plus récent au plus ancien. Sauf date indiquée, tout date du 22 décembre 2026, version « avant Noël » du projet. L'état actuel, les mesures et les points ouverts sont dans [docs/SUIVI.md](docs/SUIVI.md).
 
+## Photo à distance, partage par usage, premier passage fluide (23 décembre 2026)
+
+**Ajouté**
+- « Chụp chung từ xa » : deux personnes éloignées font la même photo, chacune une moitié. La première envoie un lien, la seconde voit l'autre moitié dans son viseur et complète. Les photos réunies arrivent des deux côtés. Elles sont chiffrées dans le navigateur et s'effacent au bout de sept jours.
+- Partage en story, en message ou en publication : l'image prend le bon format à chaque fois. Sur téléphone, le menu du système s'ouvre avec le fichier. Sur ordinateur, on choisit ensuite où la coller.
+- Bouton pour passer de la caméra avant à la caméra arrière, à la place de la lumière.
+- Au survol de « Nguyen Minh », une petite fenêtre montre le portfolio en vidéo.
+- Une pastille suit le curseur dans l'aide, les questions, les onglets de décoration et les formats.
+
+**Changé**
+- Fenêtre « Hỏi đáp » plus grande, onglets plus grands. Les volets glissent, et une réponse se découvre au lieu d'apparaître d'un coup.
+- Textes vietnamiens réécrits comme on parle, questions et présentation comprises. « Người làm » devient « Về Minh ».
+- Sur l'écran final, un format chasse l'autre en fondu, et le panneau ne bouge plus.
+
+**Corrigé**
+- Le premier passage vers la décoration ou vers l'écran final, et le premier changement de format, se figeaient. Leur contenu se prépare maintenant à l'avance.
+- Sur iPhone, ajouter un texte laissait la composition minuscule et le panneau au milieu de la page.
+
+| Temps perdu en images figées, premier passage | Safari avant | Safari après | Chrome avant | Chrome après |
+| --- | --- | --- | --- | --- |
+| Machine vers décoration | 1204 ms | 131 ms | 800 ms | 231 ms |
+| Décoration vers écran final | 606 ms | 223 ms | 678 ms | 71 ms |
+| Premier passage en 9:16 | 643 ms | 45 ms | 799 ms | 0 ms |
+| Premier passage en carré | 368 ms | 50 ms | 432 ms | 0 ms |
+
+Mesuré à 1440 × 900 sur un Mac, avec le moteur de Safari et avec Chrome. Dans les deux premières lignes, l'essentiel de ce qui reste tombe après le mouvement, quand l'écran est immobile.
+
 ## Rotation sans attente, langues, rythme et préchargement (23 décembre 2026)
 
 **Ajouté**
