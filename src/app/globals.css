@@ -371,6 +371,7 @@ textarea.champ { padding-block: 11px; }
 .feuille { margin: auto; width: min(29rem, calc(100vw - 24px)); max-width: none; max-height: min(46rem, calc(100dvh - 24px)); padding: 0; border: 0; border-radius: var(--rayon-panneau); overflow: hidden; background: var(--papier); color: var(--encre); box-shadow: 0 2px 6px rgb(38 40 29 / .3), 0 30px 80px -20px rgb(38 40 29 / .75); opacity: 0; scale: .96; transition: opacity 220ms var(--courbe), scale 220ms var(--courbe), translate 320ms var(--courbe), display 240ms allow-discrete, overlay 240ms allow-discrete; }
 .feuille[open] { display: flex; flex-direction: column; opacity: 1; scale: 1; }
 .feuille::backdrop { background: rgb(38 40 29 / .5); opacity: 0; transition: opacity 240ms, display 240ms allow-discrete, overlay 240ms allow-discrete; }
+.feuille:focus { outline: none; }
 .feuille[open]::backdrop { opacity: 1; }
 .feuille-claire::backdrop { background: rgb(38 40 29 / .12); }
 @starting-style { .feuille[open] { opacity: 0; scale: .96; } .feuille[open]::backdrop { opacity: 0; } }
@@ -378,7 +379,16 @@ textarea.champ { padding-block: 11px; }
 .feuille-tete > h2 { font-size: var(--t-28); }
 .feuille-corps { flex: 1; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; padding: 6px 22px max(22px, env(safe-area-inset-bottom)); }
 .feuille-simple { padding: 24px; }
-@media (min-width: 640px) { .feuille-haute { height: min(42rem, calc(100dvh - 24px)); } .feuille-claire { margin: auto auto 24px 24px; width: 25rem; } }
+/* la grande feuille : des volets qui glissent, chacun défile pour lui-même */
+.feuille-haute { max-height: none; }
+.feuille-haute > .feuille-corps { display: flex; flex-direction: column; overflow: hidden; padding: 6px 0 0; }
+.feuille-haute .segments { width: auto; margin: 0 22px 4px; }
+.volets { position: relative; flex: 1; min-height: 0; }
+.volet { position: absolute; inset: 0; overflow: hidden auto; overscroll-behavior: contain; padding: 14px 22px max(28px, env(safe-area-inset-bottom)); transition: transform 380ms cubic-bezier(.32, .72, 0, 1), opacity 220ms var(--courbe), visibility 0s; }
+.volet[data-cote] { opacity: 0; visibility: hidden; transform: translateX(44px); transition-delay: 0s, 0s, 220ms; }
+.volet[data-cote="gauche"] { transform: translateX(-44px); }
+@media (prefers-reduced-motion: reduce) { .volet, .volet[data-cote] { transform: none; } }
+@media (min-width: 640px) { .feuille-haute { width: min(46rem, calc(100vw - 48px)); height: min(52rem, calc(100dvh - 48px)); } .feuille-haute > .feuille-tete { padding: 22px 20px 10px 34px; } .feuille-haute .segments { margin: 0 34px 6px; } .feuille-haute .segments > button { min-height: 52px; font-size: 17px; } .volet { padding: 18px 34px 34px; } .feuille-claire { margin: auto auto 24px 24px; width: 25rem; } }
 @media (max-width: 639px) {
   .feuille { position: fixed; inset: auto 0 0; margin: 0; width: 100%; max-height: 92dvh; border-radius: var(--rayon-panneau) var(--rayon-panneau) 0 0; opacity: 1; scale: 1; translate: 0 100%; }
   .feuille[open] { translate: 0 0; scale: 1; }
@@ -401,9 +411,15 @@ textarea.champ { padding-block: 11px; }
 .bascule > input:checked { background: var(--accent); }
 .bascule > input:checked::before { translate: 18px 0; }
 
-.segments { position: sticky; top: -6px; z-index: 1; display: flex; gap: 2px; margin: 0 0 16px; padding: 4px; border-radius: 999px; background: var(--tuile); }
-.segments > button { flex: 1; min-height: 44px; border-radius: 999px; font-size: 15px; font-weight: 500; white-space: nowrap; transition: background-color var(--rapide) var(--courbe), box-shadow var(--rapide); }
-.segments > button[aria-selected="true"] { background: #fff; font-weight: 600; box-shadow: 0 1px 3px rgb(38 40 29 / .25); }
+/* deux pastilles sous les libellés : celle du choix, et celle qui suit le curseur */
+.pilules { position: relative; }
+.pilule { position: absolute; left: 0; top: 0; z-index: 0; border-radius: inherit; opacity: 0; transform-origin: 0 0; pointer-events: none; transition: opacity 160ms var(--courbe); }
+.pilule-survol { background: rgb(38 40 29 / .07); }
+.segments { display: flex; flex: none; gap: 2px; width: 100%; padding: 4px; border-radius: 999px; background: var(--tuile); }
+.segments > button { position: relative; z-index: 1; flex: 1 1 0; min-width: 0; min-height: 44px; padding: 0 4px; border-radius: 999px; font-size: 15px; font-weight: 500; white-space: nowrap; color: color-mix(in srgb, var(--encre), transparent 18%); cursor: pointer; -webkit-tap-highlight-color: transparent; transition: color var(--rapide), scale 320ms var(--courbe); }
+.segments > button:active { scale: .96; transition-duration: var(--rapide), 90ms; }
+.segments > button[data-pilule="oui"] { color: var(--encre); font-weight: 600; }
+.segments > .pilule-choix { background: #fff; box-shadow: 0 1px 3px rgb(38 40 29 / .25); }
 
 /* ---------- cadeau ---------- */
 .petite-enseigne { display: grid; place-items: center; height: 58px; padding: 0 14px; overflow: hidden; border-radius: 6px; background: radial-gradient(#FFFBEF, #FFF1CF 60%, #EBCB8C); border: 6px solid var(--feuillage); font: 400 var(--t-28)/1.4 var(--f-enseigne); white-space: nowrap; }
@@ -420,13 +436,19 @@ textarea.champ { padding-block: 11px; }
 .choix-tableau > input:focus-visible + img { outline: 3px solid var(--encre); outline-offset: 2px; }
 
 /* ---------- questions, auteur, avis ---------- */
-.questions > details { border-bottom: 1px solid var(--nuage); }
-.questions > details:last-child { border: 0; }
-.questions summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; padding: 10px 0; font-weight: 600; line-height: 1.4; cursor: pointer; list-style: none; }
-.questions summary::-webkit-details-marker { display: none; }
-.questions summary > svg { flex: none; transition: rotate var(--rapide) var(--courbe); }
-.questions details[open] summary > svg { rotate: 180deg; }
-.questions p { padding: 0 0 16px; max-width: 62ch; }
+/* chaque question est opaque et passe devant la réponse du dessus : en glissant, elle la découvre */
+.questions { border-radius: var(--rayon); margin: 0 -14px; }
+.question { position: relative; background: var(--papier); }
+.question + .question { border-top: 1px solid var(--nuage); }
+.question h3 { font: inherit; }
+.question button { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; min-height: 60px; padding: 12px 14px; border-radius: var(--rayon); font-size: 17px; font-weight: 600; line-height: 1.45; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.question button > svg { flex: none; transition: rotate 320ms cubic-bezier(.32, .72, 0, 1); }
+.question button[aria-expanded="true"] > svg { rotate: 180deg; }
+.question button:active { background: rgb(38 40 29 / .05); }
+.question p { padding: 2px 48px 20px 14px; max-width: 66ch; font-size: 17px; line-height: 1.65; }
+.question p[data-reponse="sortante"] { position: absolute; top: 100%; left: 0; right: 0; }
+/* posée au-dessus, à peine teintée : le texte reste net */
+.questions > .pilule-survol { z-index: 2; }
 .auteur { display: flex; flex-direction: column; gap: 14px; }
 .auteur > p { max-width: 62ch; }
 .auteur-cartel { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 18px 20px 16px; border-radius: 4px; background: #fff; box-shadow: 0 1px 2px rgb(38 40 29 / .25), 0 10px 24px -14px rgb(38 40 29 / .6); }

@@ -9,7 +9,7 @@ const SORTIE = 240;
 /** Un bouton `data-fermer` ferme avec l'animation. Boîte de dialogue : feuille qui monte du bas sur téléphone, carte centrée sur ordinateur. L'en-tête se tire vers le bas pour fermer. */
 export function Feuille({ titre, surFermer, children, claire = false, prudente = false, className = '' }: Props) {
   const t = useTranslations(), boite = useRef<HTMLDialogElement>(null), id = useId(), g = useRef<{ y: number; dy: number; v: number; t: number } | null>(null);
-  useEffect(() => { const b = boite.current; if (b && !b.open) b.showModal(); }, []);
+  useEffect(() => { const b = boite.current; if (b && !b.open) { b.showModal(); if (!b.querySelector('[autofocus]')) b.focus(); } }, []);      // le focus va sur la feuille, pas sur sa croix
   const fermer = () => boite.current?.close();
 
   function saisir(e: React.PointerEvent<HTMLElement>) {
@@ -25,7 +25,7 @@ export function Feuille({ titre, surFermer, children, claire = false, prudente =
     if (s.dy + s.v * 180 > b.offsetHeight * 0.4) { b.style.translate = '0 100%'; b.close(); } else b.style.translate = '';      // l'élan compte autant que la distance
   }
   return (
-    <dialog ref={boite} aria-labelledby={id} className={`feuille ${claire ? 'feuille-claire' : ''} ${className}`} onClose={(e) => { if (e.target === e.currentTarget) setTimeout(surFermer, SORTIE); }} onClick={(e) => { const x = e.target as HTMLElement; if (x === e.currentTarget ? !prudente : x.closest('[data-fermer]') && x.closest('dialog') === e.currentTarget) fermer(); }}>
+    <dialog ref={boite} tabIndex={-1} aria-labelledby={id} className={`feuille ${claire ? 'feuille-claire' : ''} ${className}`} onClose={(e) => { if (e.target === e.currentTarget) setTimeout(surFermer, SORTIE); }} onClick={(e) => { const x = e.target as HTMLElement; if (x === e.currentTarget ? !prudente : x.closest('[data-fermer]') && x.closest('dialog') === e.currentTarget) fermer(); }}>
       <header className="feuille-tete" onPointerDown={saisir} onPointerMove={tirer} onPointerUp={lacher} onPointerCancel={lacher}>
         <h2 id={id}>{titre}</h2>
         <button type="button" aria-label={t('close')} onClick={fermer} className="outil"><X aria-hidden size={20} strokeWidth={1.75} /></button>
