@@ -25,17 +25,23 @@ export const viderCache = () => { cache.clear(); couches.clear(); };
 const canvas = (w: number, h: number): [HTMLCanvasElement, Ctx] => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); const x = c.getContext('2d')!; x.imageSmoothingQuality = 'high'; return [c, x]; };
 
 const cleBande = (b: Bande, format: FormeId, film: ReglageFilm, r: Ressources, e: number) => `b|${e.toFixed(4)}|${format}|${JSON.stringify([b.frame, b.caption, film])}|${b.photoIds.map((id) => { const p = r.photos.get(id); return p ? `${p.id}${JSON.stringify(p.cadrage)}` : '-'; }).join()}`;
-/** Le papier et les ornements d'un cadre, sans photo : ils ne changent ni avec le film, ni avec la légende. */
-function couche(quoi: 'papier' | 'dessus', b: Bande, format: FormeId, e: number) {
-  const f = FORMES[format], C = cadre(b.frame), z = zoneDe(format);
-  return garder(`${quoi}|${b.frame}|${format}|${e.toFixed(4)}`, () => { const [cv, c] = canvas(f.w * e, f.h * e); c.scale(e, e); if (quoi === 'papier') C.papier(c, z); else C.dessus?.(c, z); return cv; }, 12, couches);
+/**
+ * Le papier et les ornements d'un cadre, sans photo : ils ne changent ni avec le film, ni avec la légende. Dessinés par paliers, trois par doublement de taille :
+ * une bande tournée, agrandie ou réduite reprend ceux qui existent. S'il n'y en a que de plus petits, on les montre, et `manque` reçoit le dessin à faire.
+ */
+function couche(quoi: 'papier' | 'dessus', b: Bande, format: FormeId, echelle: number, manque?: (() => void)[]): { cv: HTMLCanvasElement; juste: boolean } {
+  const f = FORMES[format], C = cadre(b.frame), z = zoneDe(format), n = Math.ceil(Math.log2(echelle) * 3 - 1e-6), cle = (k: number) => `${quoi}|${b.frame}|${format}|${k}`;
+  const faire = () => garder(cle(n), () => { const e = 2 ** (n / 3), [cv, c] = canvas(f.w * e, f.h * e); c.scale(e, e); if (quoi === 'papier') C.papier(c, z); else C.dessus?.(c, z); return cv; }, 12, couches);
+  for (let k = n; k <= n + 4; k++) { const cv = couches.get(cle(k)); if (cv) return { cv: garder(cle(k), () => cv, 12, couches), juste: true }; }
+  if (manque) for (let k = n - 1; k >= n - 6; k--) { const cv = couches.get(cle(k)); if (cv) { manque.push(faire); return { cv, juste: false }; } }
+  return { cv: faire(), juste: true };
 }
 /** Une bande finie. `e` : échelle, 1 pour l'impression. */
 export function dessinerBande(b: Bande, format: FormeId, film: ReglageFilm, r: Ressources, e: number, garde = true): HTMLCanvasElement {
   const f = FORMES[format], C = cadre(b.frame), z = zoneDe(format), cle = cleBande(b, format, film, r, e), deja = garde ? cache.get(cle) : undefined; if (deja) return garder(cle, () => deja);
   const [cv, c] = canvas(f.w * e, f.h * e), parCouches = garde && e < 0.6; let complet = true;      // à la taille d'impression, une couche pèse autant que la bande : on dessine directement
   c.save(); c.scale(e, e); const bord = C.bord?.(z); if (bord) c.clip(bord);
-  const poser = (quoi: 'papier' | 'dessus') => { if (parCouches) c.drawImage(couche(quoi, b, format, e), 0, 0, f.w, f.h); else { c.save(); if (quoi === 'papier') C.papier(c, z); else C.dessus?.(c, z); c.restore(); } };
+  const poser = (quoi: 'papier' | 'dessus') => { if (parCouches) { const l = couche(quoi, b, format, e, r.manque); complet &&= l.juste; c.drawImage(l.cv, 0, 0, f.w, f.h); } else { c.save(); if (quoi === 'papier') C.papier(c, z); else C.dessus?.(c, z); c.restore(); } };
   poser('papier');
   emplacements(format).forEach((p, i) => {
     const ph = r.photos.get(b.photoIds[i]); if (!ph) return; const w = Math.max(2, Math.round(p.w * e)), h = Math.max(2, Math.round(p.h * e)), v = r.manque ? tirageVoisin(ph, film, w, h) : null;
@@ -56,7 +62,7 @@ export function etapesBandes(s: Scene, r: Ressources, echelle: number): (() => v
   return s.strips.flatMap((b, i) => {
     const e = (l[i].w * echelle) / f.w; if (cache.has(cleBande(b, s.format, s.film, r, e))) return [];
     const photos = emplacements(s.format).flatMap((p, k) => { const ph = r.photos.get(b.photoIds[k]); return ph ? [() => void tirage(ph, s.film, Math.max(2, Math.round(p.w * e)), Math.max(2, Math.round(p.h * e)))] : []; });
-    return [...photos, () => void couche('papier', b, s.format, e), () => void dessinerBande(b, s.format, s.film, sans, e)];
+    return [...photos, () => void couche('papier', b, s.format, e), () => void couche('dessus', b, s.format, e), () => void dessinerBande(b, s.format, s.film, sans, e)];
   });
 }
 
@@ -93,6 +99,10 @@ export function couper(c: Pick<Ctx, 'measureText'>, texte: string, large: number
 }
 
 // ---------- éléments ----------
+/** Flou, décalages et force, en part de la largeur. Lumière en haut à gauche ; deux couches sous une bande. */
+type Ombre = [flou: number, x: number, y: number, force: number];
+const OMBRES: Record<'item' | 'bande', Ombre[]> = { item: [[0.008, 0.002, 0.005, 0.42]], bande: [[0.004, 0.0009, 0.0015, 0.45], [0.022, 0.0066, 0.011, 0.38]] };
+function ombrer(c: Ctx, [f, x, y, a]: Ombre, W: number) { c.shadowColor = alpha(PALETTE.encre, a); c.shadowBlur = W * f; c.shadowOffsetX = W * x; c.shadowOffsetY = W * y; }
 let mesure: Ctx | null = null;
 function boiteTexte(i: Extract<Item, { kind: 'text' }>) {
   mesure ??= document.createElement('canvas').getContext('2d')!; mesure.font = fonte(i.police, 100);
@@ -103,9 +113,10 @@ export type Element = Item | { id: string; kind: 'bande'; x: number; y: number; 
 function bandes(s: Scene): Element[] { if (s.canvas === 'alone') return []; const [W, H] = toile(s), l = places(s); return empilement(s).map((i) => { const p = l[i]; return { id: `bande-${i}`, kind: 'bande', x: p.x / W, y: p.y / H, scale: p.w / W, rotation: p.a, ratio: p.h / p.w }; }); }
 export function ratioItem(i: Element) { if (i.kind === 'bande') return i.ratio; if (i.kind === 'sticker') return ratioSticker(i.ref); const b = boiteTexte(i); return b.h / b.w; }
 
-function dessinerItem(c: Ctx, i: Item, r: Ressources, W: number, H: number, auto: string) {
-  const w = i.scale * W, aplat = i.kind === 'sticker' && estSilhouette(i.ref); c.save();
-  if (!aplat) { c.shadowColor = alpha(PALETTE.encre, 0.42); c.shadowBlur = W * 0.008; c.shadowOffsetX = W * 0.002; c.shadowOffsetY = W * 0.005; }      // une silhouette est un aplat imprimé : pas d'ombre
+/** `large` : la largeur de l'élément quand on le dessine à part, sans son ombre. */
+function dessinerItem(c: Ctx, i: Item, r: Ressources, W: number, H: number, auto: string, large?: number) {
+  const w = large ?? i.scale * W, aplat = i.kind === 'sticker' && estSilhouette(i.ref); c.save();
+  if (!aplat && !large) ombrer(c, OMBRES.item[0], W);      // une silhouette est un aplat imprimé : pas d'ombre
   c.translate(i.x * W, i.y * H); c.rotate(i.rotation); if (i.flip) c.scale(-1, 1);
   if (i.kind === 'sticker') { const im = r.images.get(aplat ? cleSilhouette(i.ref, i.couleur ?? auto) : `s:${i.ref}`); if (im) { const h = w * ratioSticker(i.ref); c.drawImage(im, -w / 2, -h / 2, w, h); } }
   else {
@@ -136,7 +147,7 @@ function dessinerBandes(c: Ctx, s: Scene, r: Ressources, e: number, suivre: (id:
   for (const i of empilement(s)) suivre(`bande-${i}`, () => {
     const p = l[i], w = p.w * e, h = p.h * e, cv = dessinerBande(s.strips[i], s.format, s.film, r, w / FORMES[s.format].w);
     c.save(); c.translate(p.x * e, p.y * e); c.rotate(p.a);
-    if (s.canvas !== 'alone') for (const [f, d, a] of [[0.004, 0.0015, 0.45], [0.022, 0.011, 0.38]]) { const W = toile(s)[0] * e; c.shadowColor = alpha(PALETTE.encre, a); c.shadowBlur = W * f; c.shadowOffsetX = W * d * 0.6; c.shadowOffsetY = W * d; c.drawImage(cv, -w / 2, -h / 2, w, h); }      // lumière en haut à gauche, deux couches
+    if (s.canvas !== 'alone') for (const o of OMBRES.bande) { ombrer(c, o, toile(s)[0] * e); c.drawImage(cv, -w / 2, -h / 2, w, h); }
     else c.drawImage(cv, -w / 2, -h / 2, w, h);
     c.restore();
   });
@@ -167,6 +178,18 @@ export function drawScene(c: Ctx, s: Scene, r: Ressources, echelle: number, couc
   if (actif()) dessinerFond(c, s, r, W, H);
   items(s.items.filter((i) => i.behindStrip)); dessinerBandes(c, s, r, echelle, suivre);
   items(s.items.filter((i) => !i.behindStrip)); if (actif()) dessinerSignature(c, s, W, H, auto);
+}
+/** Un élément à part, droit, et son ombre : le temps d'un geste, on les déplace sans rien redessiner. Mesures en pixels de toile. `decal` : où tombe l'ombre, `marge` : ce qu'elle dépasse. */
+export type Piece = { image: HTMLCanvasElement; ombre: HTMLCanvasElement | null; decal: [number, number]; marge: number };
+export function detacher(s: Scene, i: Element, r: Ressources, echelle: number): Piece {
+  const W = toile(s)[0] * echelle, w = i.scale * W, h = w * ratioItem(i), [image, c] = canvas(w, h), k = image.width / w;
+  if (i.kind === 'bande') c.drawImage(dessinerBande(s.strips[Number(i.id.slice(6))], s.format, s.film, r, w / FORMES[s.format].w), 0, 0, image.width, image.height);
+  else { c.scale(k, k); dessinerItem(c, { ...i, x: 0.5, y: 0.5, rotation: 0 }, r, w, h, couleurAuto(s.background), w); }
+  const sans = i.kind === 'sticker' ? estSilhouette(i.ref) : i.kind === 'text' ? !i.contour : s.canvas === 'alone'; if (sans) return { image, ombre: null, decal: [0, 0], marge: 0 };
+  const l = OMBRES[i.kind === 'bande' ? 'bande' : 'item'], [, x0, y0] = l[l.length - 1], marge = Math.ceil(W * l[l.length - 1][0] * 1.6), [ombre, o] = canvas(w + 2 * marge, h + 2 * marge), loin = ombre.width + image.width, a = -i.rotation;
+  // l'image est posée hors champ, seule son ombre tombe dans la toile
+  for (const [f, x, y, force] of l) { const dx = (x - x0) * W, dy = (y - y0) * W; ombrer(o, [f, 0, 0, force], W); o.shadowOffsetX = loin + dx * Math.cos(a) - dy * Math.sin(a); o.shadowOffsetY = dx * Math.sin(a) + dy * Math.cos(a); o.drawImage(image, marge - loin, marge); }
+  return { image, ombre, decal: [x0 * W, y0 * W], marge };
 }
 /** Ordre d'affichage réel, du fond vers l'avant. */
 export const ordre = (s: Scene): Element[] => [...s.items.filter((i) => i.behindStrip), ...bandes(s), ...s.items.filter((i) => !i.behindStrip)];
