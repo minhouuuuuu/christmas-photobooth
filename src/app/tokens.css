@@ -1,0 +1,23 @@
+:root {
+  --encre: #26281D;      /* texte, remplace le noir */
+  --papier: #F3F5EC;     /* surfaces */
+  --nuage: #D9DCC8;      /* surfaces secondaires, séparateurs */
+  --feuillage: #3F4A34;  /* bois laqué */
+  --dahlia: #9A2F22;     /* action principale, rideau */
+  --seine: #326384;      /* liens, sélection, focus */
+  --canot: #C4552F;      /* rare, jamais en petit texte */
+  --ampoule: #FFE2A6;    /* lumière chaude */
+
+  --f-titre: var(--police-titre), serif;
+  --f-ui: var(--police-ui), system-ui, sans-serif;
+  --f-enseigne: var(--police-enseigne), cursive;
+  --f-tampon: var(--police-tampon), monospace;
+
+  --t-13: .8125rem; --t-16: 1rem; --t-20: 1.25rem; --t-28: 1.75rem; --t-40: 2.5rem; --t-56: 3.5rem;
+  --e-4: 4px; --e-8: 8px; --e-12: 12px; --e-16: 16px; --e-24: 24px; --e-40: 40px; --e-64: 64px;
+  --rayon: 8px; --bouton: 48px;
+
+  --courbe: cubic-bezier(.2, .7, .2, 1);
+  --rapide: 200ms; --fort: 900ms;
+}
+@media (prefers-reduced-motion: reduce) { :root { --rapide: 150ms; --fort: 150ms; } }
