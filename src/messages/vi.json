@@ -118,5 +118,14 @@
   "preparing": "Đang chuẩn bị ảnh…",
   "holdToSave": "Nhấn giữ vào ảnh để lưu",
   "saved": "Đã lưu ảnh",
-  "exportFailed": "Chưa xuất được ảnh. Thử lại nhé."
+  "exportFailed": "Chưa xuất được ảnh. Thử lại nhé.",
+  "giftSign": "Photobooth của {nom}",
+  "giftName": "Tên người nhận",
+  "giftMessage": "Lời nhắn ở mặt sau dải ảnh",
+  "giftPainting": "Tranh",
+  "giftDate": "Ngày (không bắt buộc)",
+  "giftNotice": "Lời nhắn nằm ngay trong đường dẫn, trang này không nhận được gì. Ai có đường dẫn đều đọc được.",
+  "giftPreview": "Xem thử",
+  "giftWaiting": "Có lời nhắn ở mặt sau",
+  "seeBack": "Xem mặt sau"
 }

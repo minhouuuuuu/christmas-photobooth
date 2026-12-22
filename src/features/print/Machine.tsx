@@ -9,10 +9,12 @@ import { useEcran } from '@/lib/ecran';
 import { aller } from '@/lib/etapes';
 import { graineDe, reglage } from '@/lib/film/presets';
 import { famille } from '@/lib/police';
-import { dessinerBande } from '@/lib/scene/dessiner';
-import { ressources } from '@/lib/scene/ressources';
+import { useCadeau } from '@/lib/cadeau';
+import { dessinerBande, dessinerVerso } from '@/lib/scene/dessiner';
+import { police, ressources } from '@/lib/scene/ressources';
 import { FORMATS } from '@/lib/scene/formats';
-import { dateCourte, joursAvantNoel } from '@/lib/scene/legende';
+import { dateCourte } from '@/lib/scene/legende';
+import { useLegende } from '@/lib/scene/useLegende';
 import { fente, laque, moulure, PALETTE, rng, vis } from '@/lib/skins/skins';
 import { useStudio, vider } from '@/lib/studio';
 import type { Photo } from '@/lib/film/film';
@@ -38,12 +40,15 @@ export function Machine() {
   const fins = useMemo(() => { const r = rng(graine % 9973 + 1); return Array.from({ length: n }, (_, k) => ({ x: n === 2 ? (k ? 0.5 : -0.52) + (r() - 0.5) * 0.14 : (r() - 0.5) * 0.1, a: n === 2 ? (k ? 5.5 : -3.5) + (r() - 0.5) * 3 : -2.5 + r() * 2 })); }, [graine, n]);
 
   // ---------- bandes ----------
-  const jours = joursAvantNoel(new Date()), legende = jours ? t('daysLeft', { n: jours }) : dateCourte(new Date());
+  const { legende, tampon } = useLegende(), mot = useCadeau((s) => s.cadeau?.message ?? '');
   const rendreBande = (k: number, echelle: number) =>
     dessinerBande({ photoIds: (photos as Photo[]).slice(k * f.parBande, (k + 1) * f.parBande).map((p) => p.id), frame: 'trang', caption: legende, back: { message: '' } }, format, reglage(film), ressources(photos), echelle, false);
+  const rendreDos = (echelle: number) => dessinerVerso({ photoIds: [], frame: 'trang', caption: '', back: { message: mot } }, format, tampon, echelle);
+  const [dos, setDos] = useState(false);
+  useEffect(() => { if (mot) void Promise.all([police('pinyon'), police('patrick'), police('xanh')]); }, [mot]);
   useEffect(() => {
     let vivant = true;
-    void document.fonts.load(`40px "${famille('--police-tampon')}"`, 'Còn ngày nữa là Giáng sinh').catch(() => {}).then(() => {
+    void document.fonts.load(`40px "${famille('--police-tampon')}"`, legende).catch(() => {}).then(() => {
       if (!vivant) return;
       bandes.current.forEach((b, k) => { if (!b) return; const c = rendreBande(k, 0.4); c.className = 'absolute inset-0 h-full w-full'; b.querySelector('canvas')?.remove(); b.prepend(c); });
     });
@@ -105,13 +110,14 @@ export function Machine() {
   }, []);
 
   // ---------- garder l'image ----------
-  function telecharger(k: number | null) {
-    const l = k === null ? fins.map((_, j) => rendreBande(j, 1)) : [rendreBande(k, 1)], c = document.createElement('canvas');
+  function telecharger(k: number | null, verso = false) {
+    const l = verso ? [rendreDos(1)] : k === null ? fins.map((_, j) => rendreBande(j, 1)) : [rendreBande(k, 1)], c = document.createElement('canvas');
     c.width = l.reduce((s, x) => s + x.width, 0); c.height = l[0].height; const x = c.getContext('2d')!; l.reduce((s, b) => { x.drawImage(b, s, 0); return s + b.width; }, 0);
-    c.toBlob((b) => { if (!b) return; const u = URL.createObjectURL(b), a = document.createElement('a'); a.href = u; a.download = `christmas-photobooth-${dateCourte(new Date())}${k === null ? '' : `-${k + 1}`}.png`; a.click(); setTimeout(() => URL.revokeObjectURL(u), 10_000); }, 'image/png');
+    c.toBlob((b) => { if (!b) return; const u = URL.createObjectURL(b), a = document.createElement('a'); a.href = u; a.download = `christmas-photobooth-${dateCourte(new Date())}${k === null ? '' : `-${k + 1}`}${verso ? '-dos' : ''}.png`; a.click(); setTimeout(() => URL.revokeObjectURL(u), 10_000); }, 'image/png');
   }
   // eslint-disable-next-line react-hooks/exhaustive-deps -- la bande ne change pas tant qu'on la tient
-  const ouvrirBande = useCallback(() => rendreBande(enMain ?? 0, 0.5), [enMain]);
+  const ouvrirBande = useCallback(() => (dos ? rendreDos(0.5) : rendreBande(enMain ?? 0, 0.5)), [enMain, dos]);
+  function froisser() { const a = audio(); if (a) sonPapier(a.ctx, a.bruitages, a.ctx.currentTime + 0.01); }
   const nomBande = (k: number) => (n === 2 ? t(k ? 'forThem' : 'forYou') : t('photoN', { n: 1 }));
 
   return (
@@ -121,11 +127,12 @@ export function Machine() {
         <span ref={voyant} aria-hidden data-on="non" className="voyant" style={{ left: X + L / 2 + w / 2 + 40 > X + L - 26 ? X + L - 34 : X + L / 2 + w / 2 + 46, top: yFente - 26 }} />
         {fins.map((_, k) => (
           <div key={k} ref={(b) => { bandes.current[k] = b; }} className="absolute invisible bg-[#FBFBF6] shadow-[0_1px_2px_rgb(38_40_29/.4),-6px_10px_18px_rgb(38_40_29/.35)]" style={{ left: W / 2 - w / 2, top: yFente, width: w, height: h }}>
-            {fini && <button type="button" aria-label={nomBande(k)} onClick={() => { const a = audio(); if (a) sonPapier(a.ctx, a.bruitages, a.ctx.currentTime + 0.01); setEnMain(k); }} className="absolute inset-0 z-10" />}
+            {fini && <button type="button" aria-label={nomBande(k)} onClick={() => { froisser(); setDos(false); setEnMain(k); }} className="absolute inset-0 z-10" />}
             <span aria-hidden className="pointer-events-none absolute inset-0 bg-[#F6F1E2]" />
           </div>
         ))}
         <canvas ref={bac} aria-hidden className="pointer-events-none absolute shadow-[0_-3px_8px_rgb(20_14_8/.45)]" style={{ left: X + 28, top: Y + T - bacH - 14 }} />
+        {fini && mot && <button type="button" onClick={() => { froisser(); setDos(true); setEnMain(0); }} className="mot-cadeau" style={{ left: W / 2, top: Y + T - 14 - bacH / 2 }}>{t('giftWaiting')}</button>}
       </div>
       <p role="status" className="sr-only">{fini ? t('oneEach') : t('printing')}</p>
       <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-center gap-3 px-3 pb-[max(16px,env(safe-area-inset-bottom))]" style={{ height: bas }}>
@@ -133,19 +140,19 @@ export function Machine() {
           ? <div className="pointer-events-auto flex gap-2 max-[420px]:[&>button]:px-3"><Bouton onClick={() => aller('decorate', { remplacer: true })}>{t('decorate')}</Bouton><Bouton variante="secondaire" onClick={() => { vider(); aller('booth'); }}>{t('takeMore')}</Bouton><Bouton variante="secondaire" onClick={() => telecharger(null)}>{t('save')}</Bouton></div>
           : <p className="etiquette">{t('printing')} {t('speedUp')}</p>}
       </div>
-      {enMain !== null && <EnMain titre={nomBande(enMain)} canvas={ouvrirBande} surGarder={() => telecharger(enMain)} surFermer={() => setEnMain(null)} />}
+      {enMain !== null && <EnMain titre={nomBande(enMain)} canvas={ouvrirBande} surGarder={() => telecharger(enMain, dos)} surTourner={mot && enMain === 0 ? () => { froisser(); setDos(!dos); } : undefined} dos={dos} surFermer={() => setEnMain(null)} />}
     </Decor>
   );
 }
 
-function EnMain({ titre, canvas, surGarder, surFermer }: { titre: string; canvas: () => HTMLCanvasElement; surGarder: () => void; surFermer: () => void }) {
+function EnMain({ titre, canvas, dos, surGarder, surTourner, surFermer }: { titre: string; canvas: () => HTMLCanvasElement; dos: boolean; surGarder: () => void; surTourner?: () => void; surFermer: () => void }) {
   const t = useTranslations(), boite = useRef<HTMLDialogElement>(null), place = useRef<HTMLDivElement>(null);
   useEffect(() => { const b = boite.current!, c = canvas(); c.className = 'block h-full w-auto'; place.current!.replaceChildren(c); if (!b.open) b.showModal(); }, [canvas]);
   return (
     <dialog ref={boite} onClose={surFermer} onClick={(e) => { if (e.target === e.currentTarget) e.currentTarget.close(); }} className="en-main">
       <h2 className="text-[length:var(--t-20)]">{titre}</h2>
       <div ref={place} className="h-[min(72svh,900px)] -rotate-1 shadow-[0_2px_4px_rgb(38_40_29/.4),0_20px_50px_rgb(38_40_29/.6)]" />
-      <div className="flex gap-3"><Bouton onClick={surGarder}>{t('save')}</Bouton><Bouton variante="secondaire" onClick={() => boite.current?.close()}>{t('close')}</Bouton></div>
+      <div className="flex gap-2 max-[420px]:[&>button]:px-3"><Bouton onClick={surGarder}>{t('save')}</Bouton>{surTourner && <Bouton variante="secondaire" onClick={surTourner}>{t(dos ? 'front' : 'seeBack')}</Bouton>}<Bouton variante="secondaire" onClick={() => boite.current?.close()}>{t('close')}</Bouton></div>
     </dialog>
   );
 }

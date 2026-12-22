@@ -118,5 +118,14 @@
   "preparing": "Preparing your photo…",
   "holdToSave": "Press and hold the photo to save it",
   "saved": "Photo saved",
-  "exportFailed": "The photo couldn't be created. Try again."
+  "exportFailed": "The photo couldn't be created. Try again.",
+  "giftSign": "{nom}’s Photobooth",
+  "giftName": "Their name",
+  "giftMessage": "Your note, on the back of the strip",
+  "giftPainting": "Painting",
+  "giftDate": "Date (optional)",
+  "giftNotice": "Your note is inside the link, this site never receives it. Anyone with the link can read it.",
+  "giftPreview": "Preview",
+  "giftWaiting": "There’s a note on the back",
+  "seeBack": "See the back"
 }

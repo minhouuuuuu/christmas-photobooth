@@ -22,6 +22,7 @@ type Props = {
   flux: MediaStream | null;
   miroir: boolean;
   film: FilmId;
+  enseigne: string;
   actif: boolean;                      // le viseur ne tourne que quand on le voit
   surGeometrie: (g: Geometrie) => void;
 };
@@ -40,12 +41,14 @@ function charger(id: TableauId) {
  * La cabine et son viseur. Quatre calques : fond, viseur, rideau, devant, puis l'intérieur.
  * Rien ne passe par l'état React pendant l'animation, tout s'écrit dans les styles.
  */
-export function Cabine({ ref, flux, miroir, film, actif, surGeometrie }: Props) {
+export function Cabine({ ref, flux, miroir, film, enseigne, actif, surGeometrie }: Props) {
   const t = useTranslations();
   const boite = useRef<HTMLDivElement>(null), fond = useRef<HTMLCanvasElement>(null), voile = useRef<HTMLCanvasElement>(null);
   const devant = useRef<HTMLCanvasElement>(null), dedans = useRef<HTMLCanvasElement>(null), cadre = useRef<HTMLCanvasElement>(null);
   const viseur = useRef<HTMLDivElement>(null), video = useRef<HTMLVideoElement>(null), vif = useRef<HTMLCanvasElement>(null), nuit = useRef<HTMLDivElement>(null);
   const etat = useRef<{ g: Geometrie | null; o: number; z: number; vues: Vues; anim: number }>({ g: null, o: 0, z: 0, vues: {}, anim: 0 });
+
+  const texte = useRef(enseigne), redessiner = useRef<(() => void) | null>(null);
 
   // ---------- pose du rideau (o) et du zoom (z) ----------
   function tirer(o: number, res: number) {
@@ -120,7 +123,7 @@ export function Cabine({ ref, flux, miroir, film, actif, surGeometrie }: Props) 
       const g = (e.g = geometrie(b.clientWidth, b.clientHeight)), { W, H, cible: c } = g;
       const polices = { enseigne: famille('--police-enseigne') };
       dessinerFond(preparer(fond.current!, W, H), g);
-      dessinerDevant(preparer(devant.current!, W, H), g, e.vues, {}, polices);
+      dessinerDevant(preparer(devant.current!, W, H), g, e.vues, { enseigne: texte.current }, polices);
       dessinerInterieur(preparer(dedans.current!, W, H), g);
       preparer(voile.current!, g.porte.w, g.porte.h + 14);
       Object.assign(viseur.current!.style, { left: `${c.x}px`, top: `${c.y}px`, width: `${c.w}px`, height: `${c.h}px` });
@@ -131,15 +134,21 @@ export function Cabine({ ref, flux, miroir, film, actif, surGeometrie }: Props) 
     };
     const pret = document.fonts.load(`40px "${famille('--police-enseigne')}"`, 'Photobooth ả');
     void Promise.allSettled([pret]).then(() => {
-      dessiner();
+      redessiner.current = dessiner; dessiner();
       if (!vivant || innerWidth < 600) return;              // la vitrine n'existe pas sur téléphone
       void Promise.all((['bg-1', 'bg-2', 'bg-3', 'bg-4'] as const).map(charger)).then((l) => { e.vues = Object.fromEntries(l.filter((x) => x !== null)); dessiner(); });
     });
     let attente = 0; const o = new ResizeObserver(() => { cancelAnimationFrame(attente); attente = requestAnimationFrame(() => { if (e.g && (e.g.W !== boite.current?.clientWidth || e.g.H !== boite.current?.clientHeight)) dessiner(); }); });
     o.observe(boite.current!);
-    return () => { vivant = false; o.disconnect(); };
+    return () => { vivant = false; redessiner.current = null; o.disconnect(); };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- le dessin lit des refs, il ne dépend d'aucun rendu
   }, []);
+
+  // un prénom arrive par le lien, ou la langue change : l'enseigne est repeinte
+  useEffect(() => {
+    if (texte.current === enseigne) return; texte.current = enseigne;
+    void document.fonts.load(`40px "${famille('--police-enseigne')}"`, enseigne).catch(() => {}).then(() => redessiner.current?.());
+  }, [enseigne]);
 
   useEffect(() => { const v = video.current; if (v && v.srcObject !== flux) { v.srcObject = flux; if (flux) void v.play().catch(() => {}); } }, [flux]);
 

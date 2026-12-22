@@ -19,11 +19,11 @@ export function garnir(s: Scene, seed: number): Scene {
   const bandes = places(s), derriere = (x: number, scale: number) => scale > 0.15 && bandes.some((p) => Math.abs(x * W - p.x) < p.w / 2 + scale * W * 0.4);
   return { ...s, seed, items: [...s.items.filter((i) => i.kind === 'text'), ...fixes, ...semes.map((p) => ({ ...sticker(p.id, p.x, p.y, p.scale, p.rotation, derriere(p.x, p.scale)), flip: p.flip }))] };
 }
-export function creerScene(photos: Photo[], format: FormatId, film: FilmId, legende: string): Scene {
+export function creerScene(photos: Photo[], format: FormatId, film: FilmId, legende: string, message = ''): Scene {
   const f = FORMATS[format], seed = graineDe(photos[0]?.id ?? 'x') % 100000;
   return garnir({
     v: 1, format, canvas: '4:5', layout: f.bandes === 2 ? 'sideBySide' : 'tilted', film: reglage(film), background: { kind: 'texture', id: 'velours' },
-    strips: Array.from({ length: f.bandes }, (_, i) => ({ photoIds: photos.slice(i * f.parBande, (i + 1) * f.parBande).map((p) => p.id), frame: 'vong-la-thong' as const, caption: legende, back: { message: '' } })),
+    strips: Array.from({ length: f.bandes }, (_, i) => ({ photoIds: photos.slice(i * f.parBande, (i + 1) * f.parBande).map((p) => p.id), frame: 'vong-la-thong' as const, caption: legende, back: { message: i ? '' : message } })),
     items: [], signature: true, seed,
   }, seed);
 }

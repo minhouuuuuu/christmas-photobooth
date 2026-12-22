@@ -6,7 +6,7 @@ import { toile } from '@/lib/scene/disposition';
 import { dessinerVerso, drawScene, ordre, ratioItem } from '@/lib/scene/dessiner';
 import { FORMATS } from '@/lib/scene/formats';
 import { aimanter, geste, poignee, toucher, type Point } from '@/lib/scene/gestes';
-import { dateCourte } from '@/lib/scene/legende';
+import { useLegende } from '@/lib/scene/useLegende';
 import { preparer, ressources } from '@/lib/scene/ressources';
 import type { Item, Scene } from '@/lib/scene/schema';
 import { useStudio } from '@/lib/studio';
@@ -17,6 +17,7 @@ const dpr = () => Math.min(2, devicePixelRatio || 1);
 export function Toile({ scene: s, w, h }: { scene: Scene; w: number; h: number }) {
   const t = useTranslations(), photos = useStudio((x) => x.photos), { selection, verso } = useDeco();
   const cv = useRef<HTMLCanvasElement>(null), cadre = useRef<HTMLDivElement>(null), r = useMemo(() => ressources(photos), [photos]);
+  const { tampon } = useLegende();
   const [tw, th] = toile(s), k = Math.min(w / tw, h / th), W = Math.round(tw * k), H = Math.round(th * k);
   // pendant un geste : la scène avant, l'élément, la scène après. Seul l'élément est redessiné.
   const saisie = useRef<{ item: Item; courant: Item; doigts: Map<number, Point>; depart: { item: Item; pointeurs: Point[] }; avant: HTMLCanvasElement; apres: HTMLCanvasElement; poignee: Point | null; bouge: boolean } | null>(null), image = useRef(0);
@@ -26,10 +27,10 @@ export function Toile({ scene: s, w, h }: { scene: Scene; w: number; h: number }
     if (c.width !== W * d || c.height !== H * d) { c.width = W * d; c.height = H * d; }
     g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height);
     if (verso !== null && x.strips[verso]) {
-      const f = FORMATS[x.format], e = Math.min((c.height * 0.96) / f.h, (c.width * 0.96) / f.w), v = dessinerVerso(x.strips[verso], x.format, dateCourte(new Date()), e);
+      const f = FORMATS[x.format], e = Math.min((c.height * 0.96) / f.h, (c.width * 0.96) / f.w), v = dessinerVerso(x.strips[verso], x.format, tampon, e);
       g.save(); g.shadowColor = 'rgba(38,40,29,.45)'; g.shadowBlur = 18; g.shadowOffsetY = 8; g.drawImage(v, (c.width - v.width) / 2, (c.height - v.height) / 2); g.restore();
     } else drawScene(g, x, r, c.width / tw);
-  }, [s, r, W, H, tw, verso]);
+  }, [s, r, W, H, tw, verso, tampon]);
 
   useEffect(() => { let vivant = true; const id = requestAnimationFrame(() => dessiner()); void preparer(s).then(() => { if (vivant && !saisie.current) dessiner(); }); return () => { vivant = false; cancelAnimationFrame(id); }; }, [dessiner, s]);
 

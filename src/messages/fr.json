@@ -118,5 +118,14 @@
   "preparing": "Préparation de l'image…",
   "holdToSave": "Appuie longuement sur l'image pour l'enregistrer",
   "saved": "Image enregistrée",
-  "exportFailed": "L'image n'a pas pu être créée. Réessaie."
+  "exportFailed": "L'image n'a pas pu être créée. Réessaie.",
+  "giftSign": "Photobooth pour {nom}",
+  "giftName": "Son prénom",
+  "giftMessage": "Ton mot, au dos de la bande",
+  "giftPainting": "Tableau",
+  "giftDate": "Date (facultative)",
+  "giftNotice": "Ton mot est dans le lien, ce site ne le reçoit pas. Quiconque a le lien peut le lire.",
+  "giftPreview": "Aperçu",
+  "giftWaiting": "Un mot au dos",
+  "seeBack": "Voir le dos"
 }

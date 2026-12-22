@@ -8,12 +8,14 @@ import { modifier, useDeco } from '@/lib/deco';
 import { aller } from '@/lib/etapes';
 import { dessinerVerso, enBlob, exporter } from '@/lib/scene/dessiner';
 import { dateCourte } from '@/lib/scene/legende';
+import { useLegende } from '@/lib/scene/useLegende';
 import { preparer, ressources } from '@/lib/scene/ressources';
 import { useStudio, vider } from '@/lib/studio';
 
 type Pret = { cle: unknown; url: string; fichiers: File[]; partageable: boolean };
 
 export function Fin() {
+  const { tampon } = useLegende();
   const t = useTranslations(), s = useDeco((d) => d.h?.present), photos = useStudio((x) => x.photos), [dos, setDos] = useState(() => !!s?.strips.some((b) => b.back.message));
   const [pret, setPret] = useState<Pret | null>(null), [etat, setEtat] = useState<'garde' | 'appui' | 'echec' | null>(null), [essai, setEssai] = useState(0);
 
@@ -23,12 +25,12 @@ export function Fin() {
     (async () => {
       await preparer(s); await new Promise((ok) => setTimeout(ok, 30)); if (!vivant) return; const nom = `christmas-photobooth-${dateCourte(new Date())}`, transparent = s.canvas === 'alone';
       const image = await enBlob(exporter(s, ressources(photos)), transparent ? 'image/png' : 'image/jpeg', 0.93), fichiers = [new File([image], `${nom}.${transparent ? 'png' : 'jpg'}`, { type: image.type })];
-      if (dos) for (const [i, b] of s.strips.entries()) { const v = await enBlob(dessinerVerso(b, s.format, dateCourte(new Date()), 1), 'image/jpeg', 0.9); fichiers.push(new File([v], `${nom}-${t('flip').toLowerCase().replaceAll(' ', '-')}-${i + 1}.jpg`, { type: v.type })); }
+      if (dos) for (const [i, b] of s.strips.entries()) { const v = await enBlob(dessinerVerso(b, s.format, tampon, 1), 'image/jpeg', 0.9); fichiers.push(new File([v], `${nom}-${t('flip').toLowerCase().replaceAll(' ', '-')}-${i + 1}.jpg`, { type: v.type })); }
       if (!vivant) return; url = URL.createObjectURL(image); let partageable = false; try { partageable = !!navigator.canShare?.({ files: fichiers }); } catch { /* API partielle */ }
       setPret({ cle: s, url, fichiers, partageable });
     })().catch(() => { if (vivant) setEtat('echec'); });
     return () => { vivant = false; if (url) setTimeout(() => URL.revokeObjectURL(url), 1000); };
-  }, [s, photos, dos, t, essai]);
+  }, [s, photos, dos, t, essai, tampon]);
   if (!s) return null;
   const attente = !pret || pret.cle !== s;
 

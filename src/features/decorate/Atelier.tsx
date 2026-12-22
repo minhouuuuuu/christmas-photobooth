@@ -11,7 +11,8 @@ import { useEcran } from '@/lib/ecran';
 import { aller } from '@/lib/etapes';
 import type { Photo } from '@/lib/film/film';
 import { creerScene, garnir } from '@/lib/scene/creer';
-import { dateCourte, joursAvantNoel } from '@/lib/scene/legende';
+import { useCadeau } from '@/lib/cadeau';
+import { useLegende } from '@/lib/scene/useLegende';
 import { useStudio } from '@/lib/studio';
 import { PanneauCadres, PanneauFilm, PanneauFond, PanneauStickers, PanneauTexte } from './Panneaux';
 import { Toile } from './Toile';
@@ -21,14 +22,14 @@ type Onglet = (typeof ONGLETS)[number][0];
 
 export function Atelier() {
   const t = useTranslations(), { h, selection, verso } = useDeco(), { w: W, h: H } = useEcran(), [onglet, setOnglet] = useState<Onglet>('tabFrame'), contenu = useRef<HTMLDivElement>(null);
-  const { photos, format, film } = useStudio();
+  const { photos, format, film } = useStudio(), { legende } = useLegende(), mot = useCadeau((x) => x.cadeau?.message ?? '');
 
   // on arrive avec une composition déjà jolie ; si les photos n'ont pas changé, on retrouve la sienne
   useEffect(() => {
     if (photos.some((p) => !p)) return; const l = photos as Photo[], s = lireScene();
     if (s && s.format === format && s.strips.flatMap((b) => b.photoIds).join() === l.map((p) => p.id).join()) return;
-    const j = joursAvantNoel(new Date()); ouvrirScene(creerScene(l, format, film, j ? t('daysLeft', { n: j }) : dateCourte(new Date())));
-  }, [photos, format, film, t]);
+    ouvrirScene(creerScene(l, format, film, legende, mot));
+  }, [photos, format, film, legende, mot]);
   useEffect(() => {
     const touche = (e: KeyboardEvent) => { if (e.key === 'Escape') useDeco.setState({ selection: null }); if (!(e.metaKey || e.ctrlKey) || e.key.toLowerCase() !== 'z' || (e.target as HTMLElement).matches('input:not([type=range]):not([type=checkbox]), textarea')) return; e.preventDefault(); if (e.shiftKey) refaire(); else defaire(); };
     addEventListener('keydown', touche); return () => removeEventListener('keydown', touche);
@@ -76,7 +77,7 @@ function PanneauVerso({ k }: { k: number }) {
   return (
     <div className="flex flex-1 flex-col gap-3 p-4">
       {s.strips.length === 2 && <div className="flex gap-2" role="group">{[0, 1].map((i) => <button key={i} type="button" aria-pressed={i === k} onClick={() => useDeco.setState({ verso: i })} className="ecriture">{t(i ? 'forThem' : 'forYou')}</button>)}</div>}
-      <textarea aria-label={t('backMessage')} placeholder={t('backMessage')} maxLength={280} value={message} onChange={(e) => { const v = e.target.value; modifier((x) => ({ ...x, strips: x.strips.map((b, i) => (i === k ? { ...b, back: { message: v } } : b)) }), `dos-${k}`); }} className="champ min-h-0 flex-1 resize-none py-2 md:max-h-60" />
+      <textarea aria-label={t('backMessage')} placeholder={t('backMessage')} maxLength={280} value={message} onChange={(e) => { const v = e.target.value; modifier((x) => ({ ...x, strips: x.strips.map((b, i) => (i === k ? { ...b, back: { message: v } } : b)) }), `dos-${k}`); }} className="champ min-h-0 flex-1 resize-none md:max-h-60" />
     </div>
   );
 }
