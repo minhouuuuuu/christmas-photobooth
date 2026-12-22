@@ -1,27 +1,31 @@
 # Christmas Photobooth
 
-Un photobooth gratuit dans le navigateur, installé dans des tableaux de Monet et de Renoir. On tire le rideau, on prend huit poses en musique, deux bandes tombent de la machine, puis on les décore. Pensé d'abord pour le téléphone, en vietnamien, français et anglais.
+Un photobooth gratuit dans le navigateur, installé dans douze tableaux, de Monet à Hokusai. On tire le rideau, on prend huit poses en musique, deux bandes tombent de la machine, puis on les décore. Pensé d'abord pour le téléphone, en vietnamien, français et anglais.
 
-Il n'y a ni compte, ni serveur, ni base de données : **aucune photo ne quitte l'appareil**.
+Il n'y a ni compte ni base de données : **aucune photo ne quitte l'appareil**. La seule chose que le serveur peut recevoir est un avis, quand quelqu'un en écrit un et appuie sur envoyer.
 
 ![Accueil : la cabine devant un tableau de Monet](docs/accueil.webp)
 
-![Décoration : deux bandes sur velours rouge, avec guirlande et dahlias](docs/deco.webp)
+![Décoration : deux bandes sur velours rouge, avec guirlande, nœuds et étoiles](docs/deco.webp)
 
 ## Le parcours
 
 1. **Cabine** : le rideau s'ouvre et on entre jusqu'au viseur. Sans caméra, on peut importer ses photos, HEIC compris.
-2. **Séance** : huit poses calées sur la musique, ou à son rythme (trois formats, minuteur réglable). Dix pellicules au choix, visibles en direct.
-3. **Planche** : les photos sont déjà dans leurs bandes. On peut refaire, échanger ou recadrer chacune.
+2. **Séance** : huit poses calées sur la musique, ou sans musique (trois formats, minuteur réglable). Dix pellicules au choix, visibles en direct. Si on arrête en cours de route, ou si on revient à l'accueil, les photos prises restent. On peut importer une photo modèle par pose : elle apparaît en transparence dans le viseur, jamais sur la photo.
+3. **Planche** : les photos sont déjà dans leurs bandes. On les glisse pour changer l'ordre, on touche une photo pour la refaire ou la recadrer.
 4. **Impression** : les deux bandes sortent de la machine, une pour soi, une pour l'autre.
-5. **Décoration** : cadres de Noël, stickers découpés dans les tableaux, textes, fonds, message au dos.
-6. **Fin** : enregistrer l'image ou la partager. Sur téléphone, le menu de partage du système l'envoie directement à Instagram, Zalo, Messenger ou TikTok. Sur ordinateur, elle est copiée, et il reste à la coller sur le réseau choisi.
+5. **Décoration** : cadres de Noël, 65 stickers en silhouette dont on choisit la couleur, textes, message au dos. Les photos se rangent en hauteur, en largeur ou en carré, et la bande elle-même se déplace et se tourne. Côté fonds : 22 motifs, 9 matières, 12 tableaux, des couleurs unies, ou sa propre image, qu'on recadre, zoome et tourne.
+6. **Fin** : enregistrer l'image ou la partager. Sur iPhone, « Lưu ảnh » passe par le menu du système, pour que l'image arrive dans Photos. Sur téléphone, le menu de partage l'envoie directement à Instagram, Zalo, Messenger ou TikTok. Sur ordinateur, elle est copiée, et il reste à la coller sur le réseau choisi.
 
 ### Offrir une cabine
 
 « Tặng bạn bè », en haut à gauche de l'accueil, fabrique un lien. La personne qui l'ouvre trouve son prénom sur l'enseigne, le tableau choisi et un mot écrit au dos de sa première bande.
 
 Tout est contenu dans la partie de l'adresse qui suit `#t=`, que les navigateurs n'envoient jamais au serveur. En contrepartie, **quiconque a le lien peut lire le message**. Un lien abîmé ouvre simplement la cabine normale.
+
+### Questions, auteur, avis
+
+« Hỏi đáp », sur l'accueil, ouvre une feuille à trois onglets : les questions fréquentes, une présentation de l'auteur, et un formulaire d'avis. Les deux premiers existent aussi en page seule, à l'adresse `/gioi-thieu`. Les textes sont dans `src/contenu/`.
 
 ## Démarrer
 
@@ -44,6 +48,33 @@ Le morceau n'est pas dans le dépôt. Sans lui, la séance fonctionne avec un ba
 
 L'extrait est lui aussi ignoré par Git.
 
+### Les paroles
+
+Elles s'affichent au rythme de la chanson pendant la séance, si le fichier `public/audio/paroles.lrc` existe au moment de la construction. Sans lui, la séance annonce la pose suivante. C'est un fichier texte au format LRC, avec un instant par ligne, compté depuis le début du morceau complet :
+
+```
+[01:12.74]premier vers chanté dans l'extrait
+[01:16.20]vers suivant
+[01:20.00]
+```
+
+Une ligne vide efface le texte. Mieux vaut un quart de seconde d'avance sur la voix, le temps de lire. `[offset:+500]` avance toutes les paroles d'une demi-seconde. Ce fichier est ignoré par Git comme la musique : les paroles ont leurs propres droits, distincts de ceux de l'enregistrement.
+
+### Les avis par courriel
+
+Sans réglage, le formulaire copie le message et ouvre la conversation Instagram de l'auteur. Pour recevoir aussi les avis par courriel :
+
+1. Créer un compte sur [Resend](https://resend.com) avec l'adresse qui doit recevoir les avis, puis une clé d'API. Sans domaine vérifié, Resend n'accepte d'écrire qu'à l'adresse du compte, ce qui suffit ici.
+2. Définir ces variables dans Vercel (ou dans `.env.local`, ignoré par Git), puis reconstruire le site : la présence du bouton « envoyer » se décide à la construction.
+
+| Variable | Rôle |
+| --- | --- |
+| `RESEND_API_KEY` | clé d'API Resend |
+| `AVIS_EMAIL` | adresse qui reçoit les avis. Elle ne figure nulle part dans le code ni dans les pages |
+| `AVIS_EXPEDITEUR` | facultatif, expéditeur sur un domaine vérifié |
+
+La route `/api/avis` n'accepte que les envois venus du site, cinq par heure et par adresse IP, et ne garde rien.
+
 ## Commandes
 
 | Commande | Rôle |
@@ -51,8 +82,7 @@ L'extrait est lui aussi ignoré par Git.
 | `pnpm dev`, `pnpm build`, `pnpm start` | développer, construire, servir |
 | `pnpm lint`, `pnpm types`, `pnpm test` | style, types, tests unitaires (Vitest) |
 | `pnpm e2e` | tests Playwright avec caméra simulée. Lancer `pnpm build` avant |
-| `pnpm tableaux` | régénère les tableaux optimisés |
-| `pnpm stickers` | redécoupe les stickers dans les tableaux |
+| `pnpm tableaux` | télécharge les tableaux du Met et régénère les images optimisées |
 | `pnpm extrait` | coupe et encode l'extrait musical (macOS) |
 
 Les tests marqués `@rythme` mesurent le retard des déclenchements. Ils tournent seuls, car une machine chargée fausse la mesure.
@@ -73,8 +103,8 @@ pnpm dlx vercel deploy --prod
 
 ```
 src/
-  app/            page unique, crédits, polices, styles. /dev : pages de contrôle, absentes en production
-  components/     boutons, tableau, grain, réglages
+  app/            page unique, présentation, crédits, envoi des avis, polices, styles. /dev : pages de contrôle, absentes en production
+  components/     boutons, feuilles, tuiles, tableau, choix du fond
   features/
     booth/        la cabine : dessin, géométrie, zoom d'entrée
     capture/      caméra, séance, guide de poses, déclencheur
@@ -83,13 +113,16 @@ src/
     decorate/     la toile, les gestes, les panneaux
     finish/       export et partage
     dedication/   le formulaire du lien cadeau
+    about/        questions, auteur, avis
+  contenu/        textes des questions et de la présentation
   lib/
     audio/        horloge, tempo, bruitages
     film/         pellicules en WebGL2, avec repli sans carte graphique
-    paintings/    tableaux, cadrages, découpes
-    scene/        schéma, dessin, cadres, gestes, historique
+    paintings/    tableaux et cadrages
+    scene/        schéma, dessin, silhouettes, motifs, matières, cadres, gestes, historique
     skins/        bois, velours, laiton, papier, dessinés en canvas
     cadeau.ts     encodage et validation du lien
+    avis.ts       validation et mise en forme d'un avis
   messages/       vi, fr, en
 tests/            unitaires et de bout en bout
 scripts/          préparation des images et du son, captures d'écran
@@ -101,6 +134,13 @@ Quatre choix expliquent le reste :
 - **L'horloge audio commande tout.** Décompte, déclenchements et chute des bandes suivent les mêmes repères.
 - **Une seule fonction dessine une composition**, `drawScene`, à l'écran comme à l'export. Les positions vont de 0 à 1, jamais en pixels.
 - **Le hasard a une graine.** La même photo garde le même grain, et la même composition redonne la même image.
+
+## Deux relecteurs
+
+`.claude/agents/` contient deux agents pour Claude Code :
+
+- `regard-genz` regarde les captures comme une étudiante vietnamienne de 21 ans sur son téléphone, et dit ce qui bloque, ce qui vieillit et ce qui sonne faux.
+- `faq-portfolio` tient à jour les questions et la présentation. Il n'affirme que ce qui se lit dans le code ou sur le portfolio.
 
 ## Pour aller plus loin
 

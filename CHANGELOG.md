@@ -2,6 +2,64 @@
 
 Du plus récent au plus ancien. Tout ce qui suit date du 22 décembre 2026, version « avant Noël » du projet.
 
+## Ordre des photos, cadrage, photos modèles et paroles
+
+**Ajouté**
+- Glisser une photo pour changer l'ordre, au doigt, à la souris ou avec les flèches. Dans une bande, les autres se poussent ; d'une bande à l'autre, les deux s'échangent.
+- Sens de la bande dans la décoration : en hauteur, en largeur ou en carré. La bande se saisit aussi comme un sticker, pour la déplacer, la tourner ou l'agrandir.
+- Cadrage des images de fond importées : glisser, pincer, zoomer, tourner, centrer. Il s'ouvre dès l'import, puis d'un appui sur la case choisie. Les photos utilisent le même outil.
+- « Ảnh mẫu » dans la cabine : une photo modèle par pose, en transparence dans le viseur, avec opacité réglable. Pendant le 3-2-1 elle s'efface presque, et reste nette dans une petite carte. Elle n'entre pas dans la photo et ne quitte pas l'appareil.
+- Paroles au rythme de la chanson, si `public/audio/paroles.lrc` est présent. Le fichier reste hors du dépôt.
+- À la première visite, une photo se soulève et glisse un peu pour montrer qu'on peut la déplacer.
+
+**Changé**
+- Écran des photos : deux boutons, plus de phrase. Avant l'impression automatique, le bouton « In ảnh » se remplit pendant 8 s ; toucher l'écran l'arrête.
+- Écran final : les options sont au-dessus des boutons, sans crédit ni phrase sur la vie privée. Sur ordinateur, l'image et les réglages sont côte à côte.
+- Moins d'explications partout : séance, avis, lien cadeau, nouvelle séance.
+- Au téléphone, le décompte est au-dessus du viseur, près de l'objectif, et ne couvre plus un visage.
+- « Chụp lại từ đầu » demande confirmation dans le bouton lui-même tant que rien n'est enregistré. Un double appui n'efface rien.
+- Au téléphone, la légende prend toute la ligne pendant qu'on l'écrit.
+- Sur iPhone, « Lưu ảnh » ouvre le menu du système : l'image va dans Photos et non dans Fichiers.
+- Seuls les dos où un mot est écrit sont enregistrés.
+- Stickers de Noël en premier, et plus deux fois le même côte à côte.
+- Sur un motif ou une image, la mention « Christmas Photobooth » est posée sur une étiquette de papier.
+- Refaire ou déplacer une photo ne fait plus perdre la décoration.
+
+**Corrigé**
+- Une bande déplacée ou tournée passait sous l'autre, sans moyen de la ramener. La dernière touchée reste devant.
+- La poignée d'une bande agrandie pouvait sortir de l'image. Elle change de coin pour rester accessible.
+- Changer d'onglet gardait la barre d'outils de la bande.
+- Bande tenue en main : « Đóng » et « Xem mặt trước » étaient illisibles, et se superposaient aux boutons du dessous.
+- Revenir à l'accueil effaçait les photos non enregistrées.
+- Sur ordinateur, les formats de l'onglet « Nền » défilaient de côté et sortaient du panneau.
+- « Lưu rồi chụp tiếp » effaçait les photos même si l'image n'était pas encore prête.
+- Cadre « Len đan » au format six cases : la légende se perdait dans les mailles claires.
+
+## Stickers, fonds, boutons et avis
+
+**Ajouté**
+- 65 stickers en silhouette, dessinés pour ce site : fleurs, cœurs, nœuds, dentelle, animaux, pinces, Noël, Vietnam. Une seule couleur par sticker, choisie dans une palette ou accordée toute seule au fond. « Đổi kiểu » passe par quatre assortiments. Ils remplacent les découpes de tableaux.
+- 22 motifs (vichy, nœuds, pois, damiers, carreaux de ciment…), 9 matières, 13 couleurs unies.
+- Huit tableaux du Met : Sisley, Pissarro, Van Gogh, Manet, Hokusai. « Đổi nền » les montre tous et change le décor dès qu'on touche une case.
+- Son propre fond, derrière la cabine comme dans la décoration. L'image reste dans l'onglet.
+- Questions fréquentes, présentation de l'auteur, formulaire d'avis par Instagram, et par courriel si une clé Resend est définie.
+- Un guide de poses « Bạn thân », pour les amis.
+- Deux agents dans `.claude/agents/` : un regard Gen Z vietnamien, et un rédacteur pour les questions et la présentation.
+
+**Changé**
+- Boutons, onglets, panneaux et feuilles redessinés. Le bouton est une plaque émaillée avec un filet gravé à l'intérieur du bord. Il répond dès que le doigt se pose, et le survol n'existe plus au doigt, où il restait collé. Cette forme arrondie remplace la règle « rayon de 8 px » du skill `ui-propre` ; les photos et le papier gardent leurs angles droits.
+- Sur téléphone, les fenêtres montent du bas et se ferment en les tirant.
+- Vocabulaire vietnamien revu après la relecture Gen Z.
+- La machine démarre toute seule après 8 s au lieu de 3.
+- « Chụp lượt mới » demande avant d'effacer des photos qui ne sont pas enregistrées.
+
+**Corrigé**
+- Une peau claire sortait jaune et sans relief : le rouge arrivait à 255. Les hautes lumières sont maintenant adoucies en gardant leur teinte. « Đà Lạt sớm » verdissait les visages, elle est un peu réchauffée.
+- Arrêter la séance effaçait les photos prises.
+- Un cadre blanc vide apparaissait un instant au début de la séance.
+- Sur ordinateur, sans musique, le déclencheur sortait de l'écran.
+- La mention « Christmas Photobooth » était illisible sur un fond clair.
+
 ## Partage et mise en ligne
 
 **Ajouté**
@@ -79,11 +137,11 @@ Du plus récent au plus ancien. Tout ce qui suit date du 22 décembre 2026, vers
 
 ## État des tests
 
-À la fin de ce journal : 95 tests unitaires et 49 parcours Playwright, sur écran d'ordinateur et de téléphone simulés.
+À la fin de ce journal : 160 tests unitaires et 84 parcours Playwright, sur écran d'ordinateur et de téléphone simulés.
 
 | Mesure | Résultat | Limite fixée |
 | --- | --- | --- |
-| Retard maximal d'un déclenchement en musique | 19,1 ms | 50 ms |
+| Retard maximal d'un déclenchement en musique | 15,9 ms | 50 ms |
 | Pixels différents entre l'écran et l'export | 0,06 % | 1 % |
 | Requêtes contenant une photo, un prénom ou un message | 0 | 0 |
 
