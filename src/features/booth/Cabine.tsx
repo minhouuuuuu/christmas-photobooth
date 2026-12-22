@@ -9,6 +9,7 @@ import { couvrir, enDirect, rendre } from '@/lib/film/film';
 import { reglage, type FilmId } from '@/lib/film/presets';
 import { cadreMusee, rideau } from '@/lib/skins/skins';
 import { dessinerDevant, dessinerFond, dessinerInterieur, preparer, type Vues } from './dessin';
+import { priorite } from '../capture/seance';
 import { geometrie, zoom, type Geometrie } from './geometrie';
 
 export type CabineRef = {
@@ -150,7 +151,7 @@ export function Cabine({ ref, flux, miroir, film, actif, surGeometrie }: Props) 
     const image = () => {
       if (!vivant) return;
       id = requestAnimationFrame(image);
-      if (v.readyState < 2 || v.currentTime === vu) return;
+      if (priorite.photo || v.readyState < 2 || v.currentTime === vu) return;
       vu = v.currentTime; const t0 = performance.now(), w = paliers[palier];
       rendre(c, v, reglage(film), { largeur: w, hauteur: (w * 3) / 4, graine: Math.floor(t0 / 83), miroir });
       c.style.visibility = 'visible';

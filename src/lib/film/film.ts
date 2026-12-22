@@ -99,10 +99,11 @@ export function fenetre(iw: number, ih: number, ratio: number, { x, y, zoom }: C
   return { x: Math.min(iw - w, Math.max(0, x * iw - w / 2)), y: Math.min(ih - h, Math.max(0, y * ih - h / 2)), w, h };
 }
 
+let brouillon: HTMLCanvasElement | null = null;        // réutilisé : pas d'allocation en pleine séance
 /** Une photo, recadrée puis développée. Même identifiant, même grain, à toutes les tailles. */
 export function tirer(photo: Photo, r: ReglageFilm, largeur: number, hauteur: number, cible = document.createElement('canvas')) {
   const f = fenetre(photo.image.width, photo.image.height, largeur / hauteur, photo.cadrage);
-  const t = document.createElement('canvas'); t.width = largeur; t.height = hauteur;
+  const t = (brouillon ??= document.createElement('canvas')); if (t.width !== largeur || t.height !== hauteur) { t.width = largeur; t.height = hauteur; }
   const x = t.getContext('2d')!; x.imageSmoothingQuality = 'high'; x.drawImage(photo.image, f.x, f.y, f.w, f.h, 0, 0, largeur, hauteur);
   return rendre(cible, t, r, { largeur, hauteur, graine: graineDe(photo.id) });
 }

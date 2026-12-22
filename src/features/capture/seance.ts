@@ -24,6 +24,10 @@ export function lire(plan: Plan, t: number): Instant {
   return { i, avance: k < 0 ? 1 : Math.min(1, Math.max(0, (t - plan.debuts[i]) / duree)), restant: Math.max(0, Math.ceil(avantPhoto / plan.unite - 1e-6)), avantPhoto };
 }
 
+/** Vrai juste avant une photo : le viseur se fige pour laisser le fil principal au déclenchement. */
+export const priorite = { photo: false };
+const MARGE = 0.09;
+
 type Options = {
   plan: Plan; piste: Piste | null;
   surImage: (x: Instant, t: number) => void;
@@ -63,7 +67,7 @@ export function jouer({ plan, piste, surImage, surPhoto, surFin }: Options) {
   document.addEventListener('visibilitychange', visibilite); addEventListener('pointerdown', reveiller);
 
   const arreter = () => {
-    if (fini) return; fini = true;
+    if (fini) return; fini = true; priorite.photo = false;
     cancelAnimationFrame(image); document.removeEventListener('visibilitychange', visibilite); removeEventListener('pointerdown', reveiller);
     if (bus && son) { bus.gain.setTargetAtTime(0, son.ctx.currentTime, 0.02); const b = bus; setTimeout(() => b.disconnect(), 200); }
   };
@@ -71,7 +75,8 @@ export function jouer({ plan, piste, surImage, surPhoto, surFin }: Options) {
     if (fini) return;
     const t = maintenant() - latence() - depart;
     while (prise < plan.photos.length && t >= plan.photos[prise]) { const i = prise++; surPhoto(i, (t - plan.photos[i]) * 1000); if (fini) return; }
-    surImage(lire(plan, t), t);
+    const x = lire(plan, t); priorite.photo = x.avantPhoto > 0 && x.avantPhoto < MARGE;
+    surImage(x, t);
     if (t >= plan.fin) { arreter(); surFin(); return; }
     image = requestAnimationFrame(boucle);
   };

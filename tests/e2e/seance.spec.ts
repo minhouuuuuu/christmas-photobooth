@@ -6,7 +6,7 @@ async function entrer(page: Page) {
   await expect(page.getByRole('button', { name: 'Bắt đầu chụp' })).toBeEnabled();
 }
 
-test('en musique : huit poses à l’heure, puis la machine part seule', async ({ page }) => {
+test('en musique @rythme : huit poses à l’heure, puis la machine part seule', async ({ page }) => {
   test.setTimeout(60_000);
   const sorties: string[] = [];
   page.on('request', (r) => { if (r.method() !== 'GET' || !r.url().startsWith('http://localhost:3217') && !r.url().startsWith('blob:') && !r.url().startsWith('data:')) sorties.push(`${r.method()} ${r.url()}`); });
