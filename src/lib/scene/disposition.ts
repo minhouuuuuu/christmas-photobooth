@@ -21,12 +21,17 @@ export function places(s: Pick<Scene, 'canvas' | 'format' | 'strips' | 'layout'>
   return [{ x: W / 2 - w * 0.56, y: H / 2 - H * 0.008, w, h, a: -0.026 }, { x: W / 2 + w * 0.56, y: H / 2 + H * 0.008, w, h, a: 0.022 }];
 }
 
-/** Zones où aucun sticker automatique ne se pose : le cœur de chaque photo, là où sont les visages. Coordonnées de 0 à 1. */
-export function visages(s: Pick<Scene, 'canvas' | 'format' | 'strips' | 'layout'>): Rect[] {
+type Vues = Pick<Scene, 'canvas' | 'format' | 'strips' | 'layout'>;
+/** Rectangles d'une bande, en pixels de bande, ramenés sur la toile inclinaison comprise. Coordonnées de 0 à 1. */
+function surToile(s: Vues, zones: Rect[]): Rect[] {
   const [W, H] = toile(s), f = FORMATS[s.format];
-  return places(s).flatMap((p) => emplacements(s.format).map((e) => {
-    const k = p.w / f.w, pts = [[0.08, 0], [0.92, 0], [0.92, 0.88], [0.08, 0.88]].map(([u, v]) => { const x = (e.x + e.w * u - f.w / 2) * k, y = (e.y + e.h * v - f.h / 2) * k; return [p.x + x * Math.cos(p.a) - y * Math.sin(p.a), p.y + x * Math.sin(p.a) + y * Math.cos(p.a)]; });
+  return places(s).flatMap((p) => zones.map((z) => {
+    const k = p.w / f.w, pts = [[0, 0], [1, 0], [1, 1], [0, 1]].map(([u, v]) => { const x = (z.x + z.w * u - f.w / 2) * k, y = (z.y + z.h * v - f.h / 2) * k; return [p.x + x * Math.cos(p.a) - y * Math.sin(p.a), p.y + x * Math.sin(p.a) + y * Math.cos(p.a)]; });
     const xs = pts.map((q) => q[0]), ys = pts.map((q) => q[1]), x = Math.min(...xs), y = Math.min(...ys);
     return { x: x / W, y: y / H, w: (Math.max(...xs) - x) / W, h: (Math.max(...ys) - y) / H };
   }));
 }
+/** Zones où aucun sticker automatique ne se pose : le cœur de chaque photo, là où sont les visages. */
+export const visages = (s: Vues) => surToile(s, emplacements(s.format).map((e) => ({ x: e.x + e.w * 0.08, y: e.y, w: e.w * 0.84, h: e.h * 0.88 })));
+/** Même protection pour la légende : c'est souvent un prénom ou une date. */
+export const legendes = (s: Vues) => { const f = FORMATS[s.format]; return surToile(s, [{ x: f.w * 0.1, y: f.h - f.bas * 0.85, w: f.w * 0.8, h: f.bas * 0.7 }]); };

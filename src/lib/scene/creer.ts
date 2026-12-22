@@ -1,6 +1,6 @@
 import type { Photo } from '@/lib/film/film';
 import { graineDe, reglage, type FilmId } from '@/lib/film/presets';
-import { places, toile, visages } from './disposition';
+import { places, toile, visages, legendes } from './disposition';
 import { FORMATS, type FormatId } from './formats';
 import { semer } from './gestes';
 import type { Item, Scene } from './schema';
@@ -14,7 +14,7 @@ const FLEURS = ['dahlia-rouge', 'dahlia-grenat', 'dahlia-orange', 'dahlia-jaune'
 export function garnir(s: Scene, seed: number): Scene {
   const [W, H] = toile(s), aspect = W / H, sticker = (ref: string, x: number, y: number, scale: number, rotation = 0, behindStrip = false): Item => ({ id: nouvelId(), kind: 'sticker', ref, x, y, scale, rotation, flip: false, behindStrip });
   const fixes = s.canvas === 'alone' ? [] : [sticker('day-den', 0.5, 0.036 + 0.026 * aspect, 1.04)];
-  const zones = [...visages(s), { x: 0.36, y: 0.955, w: 0.28, h: 0.045 }], semes = semer(FLEURS, Object.fromEntries(STICKER_IDS.map((id) => [id, ratioSticker(id)])), { graine: seed, nombre: 8, tailles: [0.18, 0.13, 0.09], debord: 0.16, protegees: zones, aspect, occupes: [{ x: 0.5, y: 0, scale: 0.1, rotation: 0 }] });
+  const zones = [...visages(s), ...legendes(s), { x: 0.36, y: 0.955, w: 0.28, h: 0.045 }], semes = semer(FLEURS, Object.fromEntries(STICKER_IDS.map((id) => [id, ratioSticker(id)])), { graine: seed, nombre: 8, tailles: [0.18, 0.13, 0.09], debord: 0.16, protegees: zones, aspect, occupes: [{ x: 0.5, y: 0, scale: 0.1, rotation: 0 }] });
   // les plus grands passent derrière la bande : c'est ce qui donne la profondeur
   const bandes = places(s), derriere = (x: number, scale: number) => scale > 0.15 && bandes.some((p) => Math.abs(x * W - p.x) < p.w / 2 + scale * W * 0.4);
   return { ...s, seed, items: [...s.items.filter((i) => i.kind === 'text'), ...fixes, ...semes.map((p) => ({ ...sticker(p.id, p.x, p.y, p.scale, p.rotation, derriere(p.x, p.scale)), flip: p.flip }))] };

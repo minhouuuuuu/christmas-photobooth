@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { toile, places, visages } from '@/lib/scene/disposition';
+import { legendes, places, toile, visages } from '@/lib/scene/disposition';
 import { FORMATS, nombre, type FormatId } from '@/lib/scene/formats';
 import { geste, poignee, semer, toucher } from '@/lib/scene/gestes';
 import { annuler, debuter, pousser, retablir } from '@/lib/scene/historique';
 import { Scene } from '@/lib/scene/schema';
+import { garnir } from '@/lib/scene/creer';
+import { ratioSticker } from '@/lib/scene/stickers';
 import { reglage } from '@/lib/film/presets';
 
 const scene = (format: FormatId, p: Partial<Scene> = {}): Scene => ({
@@ -21,6 +23,12 @@ describe('scène', () => {
       for (const p of places(s)) { const c = Math.abs(Math.cos(p.a)), n = Math.abs(Math.sin(p.a)), l = (p.w * c + p.h * n) / 2, h = (p.w * n + p.h * c) / 2; expect(p.x - l).toBeGreaterThanOrEqual(0); expect(p.x + l).toBeLessThanOrEqual(W); expect(p.y - h).toBeGreaterThanOrEqual(0); expect(p.y + h).toBeLessThanOrEqual(H); }
     }
   });
+});
+it('la composition par défaut ne cache ni la légende ni la signature', () => {
+  for (const f of formats) for (let graine = 1; graine < 60; graine++) {
+    const s = garnir(scene(f), graine), [W, H] = toile(s), z = [...legendes(s), { x: 0.36, y: 0.955, w: 0.28, h: 0.045 }];
+    for (const p of s.items) if (p.kind === 'sticker' && p.ref !== 'day-den') { const h = p.scale * ratioSticker(p.ref) * (W / H); expect(z.some((q) => p.x + p.scale / 2 > q.x && p.x - p.scale / 2 < q.x + q.w && p.y + h / 2 > q.y && p.y - h / 2 < q.y + q.h)).toBe(false); }
+  }
 });
 describe('gestes', () => {
   const it0 = { x: 0.5, y: 0.5, scale: 0.4, rotation: Math.PI / 2 };

@@ -18,6 +18,7 @@ Du plus récent au plus ancien. Tout ce qui suit date du 22 décembre 2026, vers
 
 **Corrigé**
 - Sur téléphone, les boutons de la bande tenue en main débordaient de l'écran.
+- Un sticker posé automatiquement pouvait cacher la légende, donc le prénom d'un cadeau. Cette zone est maintenant protégée, comme les visages.
 
 ## Décoration (`987c800`)
 
@@ -69,12 +70,12 @@ Du plus récent au plus ancien. Tout ce qui suit date du 22 décembre 2026, vers
 
 ## État des tests
 
-À la fin de ce journal : 94 tests unitaires et 42 parcours Playwright, sur écran d'ordinateur et de téléphone simulés.
+À la fin de ce journal : 95 tests unitaires et 42 parcours Playwright, sur écran d'ordinateur et de téléphone simulés.
 
 | Mesure | Résultat | Limite fixée |
 | --- | --- | --- |
 | Retard maximal d'un déclenchement en musique | 19,1 ms | 50 ms |
-| Pixels différents entre l'écran et l'export | 0,05 % | 1 % |
+| Pixels différents entre l'écran et l'export | 0,06 % | 1 % |
 | Requêtes contenant une photo, un prénom ou un message | 0 | 0 |
 
 ## Pas encore vérifié
