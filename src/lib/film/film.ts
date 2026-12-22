@@ -1,7 +1,7 @@
 // Rendu de pellicule en WebGL2 : un seul contexte pour le viseur, les vignettes et l'export.
 // Porté du skill pellicule-argentique, plus un repli Canvas 2D quand WebGL2 manque.
 import { FRAG } from './shader';
-import { FILMS, graineDe, type Preset, type ReglageFilm } from './presets';
+import { FILMS, graineDe, type FilmId, type Preset, type ReglageFilm } from './presets';
 import { developperPixels } from './repli';
 
 const VERT = `#version 300 es
@@ -106,4 +106,30 @@ export function tirer(photo: Photo, r: ReglageFilm, largeur: number, hauteur: nu
   const t = (brouillon ??= document.createElement('canvas')); if (t.width !== largeur || t.height !== hauteur) { t.width = largeur; t.height = hauteur; }
   const x = t.getContext('2d')!; x.imageSmoothingQuality = 'high'; x.drawImage(photo.image, f.x, f.y, f.w, f.h, 0, 0, largeur, hauteur);
   return rendre(cible, t, r, { largeur, hauteur, graine: graineDe(photo.id) });
+}
+
+// ---------- tirages gardés ----------
+// Développer coûte cher, surtout sous Safari : chaque photo est développée à quelques largeurs seulement, puis réduite d'un tiers au plus.
+const PALIERS = [96, 136, 192, 272, 384, 544, 768], BUDGET = 9e6;                       // en pixels : environ 36 Mo
+const tirages = new Map<string, HTMLCanvasElement>(), derniers = new Map<string, { film: FilmId; c: HTMLCanvasElement }>(); let pixels = 0;
+const palier = (w: number) => PALIERS.find((x) => x >= w);
+const cleVue = (p: Photo, ratio: number) => `${p.id}|${p.cadrage.x},${p.cadrage.y},${p.cadrage.zoom}|${ratio.toFixed(2)}|`;
+const cleFilm = (r: ReglageFilm) => `${r.id},${r.strength},${r.grain},${r.exposure},${r.leak},${r.dust}|`;
+/** Une photo développée, d'au moins `largeur` pixels. Partagée : ne pas dessiner dessus. Au-delà du dernier palier, elle est faite sur mesure et n'est pas gardée. */
+export function tirage(photo: Photo, r: ReglageFilm, largeur: number, hauteur: number): HTMLCanvasElement {
+  const w = palier(largeur); if (!w) return tirer(photo, r, largeur, hauteur);
+  const vue = cleVue(photo, largeur / hauteur), cle = vue + cleFilm(r) + w; let c = tirages.get(cle);
+  if (c) tirages.delete(cle); else { c = tirer(photo, r, w, Math.round((w * hauteur) / largeur)); pixels += c.width * c.height; }
+  tirages.set(cle, c); derniers.delete(vue); derniers.set(vue, { film: r.id, c }); if (derniers.size > 24) derniers.delete(derniers.keys().next().value!);
+  for (const [k, v] of tirages) { if (pixels <= BUDGET || v === c) break; tirages.delete(k); pixels -= v.width * v.height; }
+  return c;
+}
+/**
+ * De quoi montrer quelque chose tout de suite quand le bon tirage n'est pas prêt : le même à une autre largeur, sinon la photo sur le film qu'on quitte.
+ * Rien si le bon est prêt, ou si seul un réglage a bougé : un curseur se suit en direct.
+ */
+export function tirageVoisin(photo: Photo, r: ReglageFilm, largeur: number, hauteur: number) {
+  const vue = cleVue(photo, largeur / hauteur), base = vue + cleFilm(r), w = palier(largeur); if (!w || tirages.has(base + w)) return null;
+  const l = PALIERS.filter((x) => tirages.has(base + x)).sort((a, b) => Math.abs(Math.log(a / w)) - Math.abs(Math.log(b / w))); if (l.length) return tirages.get(base + l[0])!;
+  const d = derniers.get(vue); return d && d.film !== r.id ? d.c : null;
 }

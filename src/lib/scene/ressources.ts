@@ -9,12 +9,13 @@ import type { PoliceTexte, Scene } from './schema';
 import { estSilhouette, silhouette, SILHOUETTES } from './silhouettes';
 import { couleurAuto } from './stickers';
 
-export type Ressources = { photos: Map<string, Photo>; images: Map<string, Image_> };
+/** `manque`, s'il est donné : une photo pas encore développée à la bonne taille est montrée à une autre, et ce qu'il reste à faire s'ajoute ici. Pour l'écran seulement. */
+export type Ressources = { photos: Map<string, Photo>; images: Map<string, Image_>; manque?: (() => void)[] };
 const enCours = new Map<string, Promise<void>>();
 export const ressources = (photos: (Photo | null)[]): Ressources => ({ photos: new Map(photos.flatMap((p) => (p ? [[p.id, p]] : []))), images });
 
-function image(cle: string, urls: string[]): Promise<void> {
-  if (images.has(cle)) return Promise.resolve();
+function image(cle: string, urls: string[]): Promise<void> | null {
+  if (images.has(cle)) return null;
   const p = enCours.get(cle) ?? (async () => {
     for (const u of urls) { const i = new Image(); i.src = u; try { await i.decode(); images.set(cle, i); return; } catch { /* format suivant */ } }
   })().finally(() => enCours.delete(cle));
@@ -30,14 +31,17 @@ export function sticker(ref: string, couleur: string) {
   }
   const o = ORNEMENTS[ref]; if (o && !images.has(`s:${ref}`)) { const [c, x] = creerToile(o.w, o.h); o.dessiner(x); images.set(`s:${ref}`, c); }
 }
-export const police = (p: PoliceTexte) => document.fonts.load(fonte(p, 40), 'Thược dược ở Đà Lạt, ẳẵ 0123').then(() => {}, () => {});
+const lues = new Set<PoliceTexte>();
+export const police = (p: PoliceTexte): Promise<void> | null => (lues.has(p) ? null : document.fonts.load(fonte(p, 40), 'Thược dược ở Đà Lạt, ẳẵ 0123').then(() => { lues.add(p); }, () => {}));
 
-/** Charge tout ce dont une scène a besoin. Ce qui manque encore est simplement sauté par drawScene. */
-export async function preparer(s: Scene) {
-  const l: Promise<void>[] = s.items.flatMap((i) => (i.kind === 'text' ? [police(i.police)] : [])), auto = couleurAuto(s.background);
+/** Dessine tout de suite ce qui se dessine sur place, et rend ce qu'il faut encore attendre. Vide : la scène est complète. */
+export function manquants(s: Scene): Promise<void>[] {
+  const auto = couleurAuto(s.background), l = s.items.map((i) => (i.kind === 'text' ? police(i.police) : null));
   for (const i of s.items) if (i.kind === 'sticker') sticker(i.ref, i.couleur ?? auto);
   if (s.background.kind === 'pattern') for (const m of MOTIFS[s.background.id].semis ?? []) sticker(m.ref, m.couleur);
   if (s.background.kind === 'painting') { const id = s.background.id as TableauId; l.push(image(`t:${id}`, [source(id, 2560, 'avif'), source(id, 2560, 'webp')])); }
   for (const b of s.strips) l.push(police(cadre(b.frame).legende.police));
-  l.push(police('pinyon'), police('patrick'), police('xanh')); await Promise.all(l);
+  l.push(police('pinyon'), police('patrick'), police('xanh')); return l.filter((p) => p !== null);
 }
+/** Charge tout ce dont une scène a besoin. Ce qui manque encore est simplement sauté par drawScene. */
+export const preparer = async (s: Scene) => { await Promise.all(manquants(s)); };

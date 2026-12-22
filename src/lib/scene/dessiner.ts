@@ -1,4 +1,4 @@
-import { tirer } from '@/lib/film/film';
+import { tirage, tirageVoisin } from '@/lib/film/film';
 import type { ReglageFilm } from '@/lib/film/presets';
 import { TABLEAUX } from '@/lib/paintings';
 import { fonte } from '@/lib/police';
@@ -16,30 +16,48 @@ import { clarte, couleurAuto, ratioSticker } from './stickers';
 import { estSilhouette } from './silhouettes';
 
 // ---------- cache : ce qui coûte cher et ne change pas d'une image à l'autre ----------
-const cache = new Map<string, HTMLCanvasElement>();
-function garder(cle: string, faire: () => HTMLCanvasElement, max = 26) {
-  let c = cache.get(cle); if (c) { cache.delete(cle); cache.set(cle, c); return c; }
-  c = faire(); cache.set(cle, c); while (cache.size > max) cache.delete(cache.keys().next().value!); return c;
+const cache = new Map<string, HTMLCanvasElement>(), couches = new Map<string, HTMLCanvasElement>();
+function garder(cle: string, faire: () => HTMLCanvasElement, max = 26, ou = cache) {
+  let c = ou.get(cle); if (c) { ou.delete(cle); ou.set(cle, c); return c; }
+  c = faire(); ou.set(cle, c); while (ou.size > max) ou.delete(ou.keys().next().value!); return c;
 }
-export const viderCache = () => cache.clear();
+export const viderCache = () => { cache.clear(); couches.clear(); };
 const canvas = (w: number, h: number): [HTMLCanvasElement, Ctx] => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); const x = c.getContext('2d')!; x.imageSmoothingQuality = 'high'; return [c, x]; };
 
+const cleBande = (b: Bande, format: FormeId, film: ReglageFilm, r: Ressources, e: number) => `b|${e.toFixed(4)}|${format}|${JSON.stringify([b.frame, b.caption, film])}|${b.photoIds.map((id) => { const p = r.photos.get(id); return p ? `${p.id}${JSON.stringify(p.cadrage)}` : '-'; }).join()}`;
+/** Le papier et les ornements d'un cadre, sans photo : ils ne changent ni avec le film, ni avec la légende. */
+function couche(quoi: 'papier' | 'dessus', b: Bande, format: FormeId, e: number) {
+  const f = FORMES[format], C = cadre(b.frame), z = zoneDe(format);
+  return garder(`${quoi}|${b.frame}|${format}|${e.toFixed(4)}`, () => { const [cv, c] = canvas(f.w * e, f.h * e); c.scale(e, e); if (quoi === 'papier') C.papier(c, z); else C.dessus?.(c, z); return cv; }, 12, couches);
+}
 /** Une bande finie. `e` : échelle, 1 pour l'impression. */
 export function dessinerBande(b: Bande, format: FormeId, film: ReglageFilm, r: Ressources, e: number, garde = true): HTMLCanvasElement {
-  const photos = b.photoIds.map((id) => r.photos.get(id)), f = FORMES[format], C = cadre(b.frame), z = zoneDe(format);
-  const faire = () => {
-    const [cv, c] = canvas(f.w * e, f.h * e); c.save(); c.scale(e, e); const bord = C.bord?.(z); if (bord) c.clip(bord);
-    c.save(); C.papier(c, z); c.restore();
-    emplacements(format).forEach((p, i) => { const ph = photos[i]; if (ph) c.drawImage(tirer(ph, film, Math.max(2, Math.round(p.w * e)), Math.max(2, Math.round(p.h * e))), p.x, p.y, p.w, p.h); });
-    c.save(); C.dessus?.(c, z); c.restore();
-    if (b.caption) {
-      const L = C.legende, large = f.w - 2 * f.marge - (b.frame === 'banh-gung' || b.frame === 'thiep-cu' || b.frame === 'vong-la-thong' ? 330 : 40); let t = L.taille; c.fillStyle = L.couleur; c.textAlign = 'center'; c.textBaseline = 'middle';
-      do { c.font = fonte(L.police, t); t -= 2; } while (c.measureText(b.caption).width > large && t > 20);
-      c.fillText(b.caption, f.w * (L.x ?? 0.5), f.h - f.bas * (1 - (L.y ?? 0.5)));
-    }
-    c.restore(); return cv;
-  };
-  return garde ? garder(`b|${e.toFixed(4)}|${format}|${JSON.stringify([b.frame, b.caption, film])}|${photos.map((p) => (p ? `${p.id}${JSON.stringify(p.cadrage)}` : '-')).join()}`, faire) : faire();
+  const f = FORMES[format], C = cadre(b.frame), z = zoneDe(format), cle = cleBande(b, format, film, r, e), deja = garde ? cache.get(cle) : undefined; if (deja) return garder(cle, () => deja);
+  const [cv, c] = canvas(f.w * e, f.h * e), parCouches = garde && e < 0.6; let complet = true;      // à la taille d'impression, une couche pèse autant que la bande : on dessine directement
+  c.save(); c.scale(e, e); const bord = C.bord?.(z); if (bord) c.clip(bord);
+  const poser = (quoi: 'papier' | 'dessus') => { if (parCouches) c.drawImage(couche(quoi, b, format, e), 0, 0, f.w, f.h); else { c.save(); if (quoi === 'papier') C.papier(c, z); else C.dessus?.(c, z); c.restore(); } };
+  poser('papier');
+  emplacements(format).forEach((p, i) => {
+    const ph = r.photos.get(b.photoIds[i]); if (!ph) return; const w = Math.max(2, Math.round(p.w * e)), h = Math.max(2, Math.round(p.h * e)), v = r.manque ? tirageVoisin(ph, film, w, h) : null;
+    if (v) { complet = false; r.manque!.push(() => tirage(ph, film, w, h)); }
+    c.drawImage(v ?? tirage(ph, film, w, h), p.x, p.y, p.w, p.h);
+  });
+  if (C.dessus) poser('dessus');
+  if (b.caption) {
+    const L = C.legende, large = f.w - 2 * f.marge - (b.frame === 'banh-gung' || b.frame === 'thiep-cu' || b.frame === 'vong-la-thong' ? 330 : 40); let t = L.taille; c.fillStyle = L.couleur; c.textAlign = 'center'; c.textBaseline = 'middle';
+    do { c.font = fonte(L.police, t); t -= 2; } while (c.measureText(b.caption).width > large && t > 20);
+    c.fillText(b.caption, f.w * (L.x ?? 0.5), f.h - f.bas * (1 - (L.y ?? 0.5)));
+  }
+  c.restore(); return garde && complet ? garder(cle, () => cv) : cv;
+}
+/** Ce qu'il reste à préparer pour montrer cette scène d'un coup, en petits morceaux : une photo, un papier, puis une bande. */
+export function etapesBandes(s: Scene, r: Ressources, echelle: number): (() => void)[] {
+  const l = places(s), f = FORMES[s.format], sans = { ...r, manque: undefined };
+  return s.strips.flatMap((b, i) => {
+    const e = (l[i].w * echelle) / f.w; if (cache.has(cleBande(b, s.format, s.film, r, e))) return [];
+    const photos = emplacements(s.format).flatMap((p, k) => { const ph = r.photos.get(b.photoIds[k]); return ph ? [() => void tirage(ph, s.film, Math.max(2, Math.round(p.w * e)), Math.max(2, Math.round(p.h * e)))] : []; });
+    return [...photos, () => void couche('papier', b, s.format, e), () => void dessinerBande(b, s.format, s.film, sans, e)];
+  });
 }
 
 /** Le dos : papier jauni, filigrane au dahlia, tampon, message. */

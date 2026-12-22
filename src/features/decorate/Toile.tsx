@@ -4,34 +4,45 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import { changerPose, derniereVue, supprimer, useDeco } from '@/lib/deco';
 import { quandParti } from '@/lib/etapes';
 import { toile } from '@/lib/scene/disposition';
-import { dessinerVerso, drawScene, ordre, ratioItem, type Element } from '@/lib/scene/dessiner';
-import { FORMES } from '@/lib/scene/formats';
+import { dessinerVerso, drawScene, etapesBandes, ordre, ratioItem, type Element } from '@/lib/scene/dessiner';
+import { FORMES, sensDe, sensPossibles, tourner } from '@/lib/scene/formats';
 import { aimanter, geste, placerPoignee, poignee, toucher, type Point } from '@/lib/scene/gestes';
 import { useLegende } from '@/lib/scene/useLegende';
-import { preparer, ressources } from '@/lib/scene/ressources';
+import { manquants, ressources } from '@/lib/scene/ressources';
 import type { Scene } from '@/lib/scene/schema';
 import { useStudio } from '@/lib/studio';
 
 const dpr = () => Math.min(2, devicePixelRatio || 1);
+/** La taille affichée d'une scène dans la place `w` × `h`. */
+function ajuster(s: Scene, w: number, h: number) { const [tw, th] = toile(s), k = Math.min(w / tw, h / th); return { tw, W: Math.round(tw * k), H: Math.round(th * k) }; }
+/** Ce qui change toute l'image d'un coup : on passe de l'ancienne à la nouvelle en fondu. Un curseur ou une frappe, eux, se suivent en direct. */
+const allure = (s: Scene, verso: number | null) => [s.format, s.layout, s.canvas, s.background.kind, s.background.id, s.seed, verso, ...s.strips.map((b) => b.frame)].join();
+function fondre(c: HTMLCanvasElement, v: HTMLCanvasElement) {
+  const o = v.getAnimations().length ? Number(getComputedStyle(v).opacity) : 0; if (o > 0.02) { const g = c.getContext('2d')!; g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = o; g.drawImage(v, 0, 0); g.globalAlpha = 1; }      // un fondu en cours : on repart de ce qui est à l'écran
+  v.width = c.width; v.height = c.height; v.getContext('2d')!.drawImage(c, 0, 0); for (const a of v.getAnimations()) a.cancel(); v.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, easing: 'cubic-bezier(.3, 0, .3, 1)' });
+}
 
 /** La composition, dessinée par drawScene. Le seul élément DOM posé dessus est la poignée de sélection. */
-export function Toile({ scene: s, w, h }: { scene: Scene; w: number; h: number }) {
+export function Toile({ scene: s, w, h, prevoir }: { scene: Scene; w: number; h: number; prevoir: boolean }) {
   const t = useTranslations(), photos = useStudio((x) => x.photos), { selection, verso } = useDeco();
-  const cv = useRef<HTMLCanvasElement>(null), cadre = useRef<HTMLDivElement>(null), bouton = useRef<HTMLButtonElement>(null), coin = useRef(0), r = useMemo(() => ressources(photos), [photos]);
+  const cv = useRef<HTMLCanvasElement>(null), voile = useRef<HTMLCanvasElement>(null), montree = useRef(''), filmVu = useRef(''), cadre = useRef<HTMLDivElement>(null), bouton = useRef<HTMLButtonElement>(null), coin = useRef(0), r = useMemo(() => ressources(photos), [photos]);
   const { tampon } = useLegende();
-  const [tw, th] = toile(s), k = Math.min(w / tw, h / th), W = Math.round(tw * k), H = Math.round(th * k);
+  const { tw, W, H } = ajuster(s, w, h);
   // pendant un geste : la scène avant, l'élément, la scène après. Seul l'élément est redessiné. Une bande saisie passe devant l'autre dès le départ.
   const saisie = useRef<{ base: Scene; item: Element; courant: Element; doigts: Map<number, Point>; depart: { item: Element; pointeurs: Point[] }; avant: HTMLCanvasElement; apres: HTMLCanvasElement; poignee: Point | null; bouge: boolean } | null>(null), image = useRef(0);
 
+  /** Rend ce qui reste à affiner : les photos montrées à une taille voisine, ou sur le film qu'on quitte, en attendant la bonne. */
   const dessiner = useCallback((x: Scene = s) => {
-    const c = cv.current; if (!c) return; const d = dpr(), g = c.getContext('2d')!;
+    const c = cv.current, manque: (() => void)[] = []; if (!c) return manque; const d = dpr(), g = c.getContext('2d')!, a = allure(x, verso);
+    if (montree.current && (montree.current !== a || filmVu.current !== x.film.id) && c.width === W * d && c.height === H * d && !matchMedia('(prefers-reduced-motion: reduce)').matches) fondre(c, voile.current!);
+    montree.current = a;
     if (c.width !== W * d || c.height !== H * d) { c.width = W * d; c.height = H * d; }
     g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height);
     if (verso !== null && x.strips[verso]) {
       const f = FORMES[x.format], e = Math.min((c.height * 0.96) / f.h, (c.width * 0.96) / f.w), v = dessinerVerso(x.strips[verso], x.format, tampon, e);
       g.save(); g.shadowColor = 'rgba(38,40,29,.45)'; g.shadowBlur = 18; g.shadowOffsetY = 8; g.drawImage(v, (c.width - v.width) / 2, (c.height - v.height) / 2); g.restore();
-    } else { drawScene(g, x, r, c.width / tw); derniereVue.scene = x; derniereVue.toile = c; }
-    c.style.opacity = '1';
+    } else { drawScene(g, x, { ...r, manque }, c.width / tw); derniereVue.scene = x; derniereVue.toile = c; }
+    if (!manque.length) filmVu.current = x.film.id; c.style.opacity = '1'; return manque;
   }, [s, r, W, H, tw, verso, tampon]);
   // retour de l'écran final : la composition est déjà là pendant le passage
   useLayoutEffect(() => {
@@ -40,7 +51,23 @@ export function Toile({ scene: s, w, h }: { scene: Scene; w: number; h: number }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- une fois, à l'arrivée
   }, []);
 
-  useEffect(() => { let vivant = true; const annuler = quandParti(() => dessiner()); void preparer(s).then(() => quandParti(() => { if (vivant && !saisie.current) dessiner(); })); return () => { vivant = false; annuler(); }; }, [dessiner, s]);
+  useEffect(() => {
+    let vivant = true, annuler = () => {}, minuteur = 0;
+    const plusTard = (f: () => void) => { annuler = quandParti(() => { if (!vivant) return; if (saisie.current) minuteur = window.setTimeout(() => plusTard(f), 200); else f(); }); };
+    // d'abord toute l'image, puis une photo par image du navigateur, puis l'image nette
+    const montrer = () => { const l = dessiner(), suite = () => { l.shift()?.(); if (l.length) plusTard(suite); else dessiner(); }; if (l.length) plusTard(suite); };
+    plusTard(() => { const attente = manquants(s); montrer(); if (attente.length) void Promise.all(attente).then(() => { if (vivant) plusTard(montrer); }); });
+    return () => { vivant = false; annuler(); clearTimeout(minuteur); };
+  }, [dessiner, s]);
+  // rien ne bouge : les autres sens se préparent par petits morceaux, le bouton répondra tout de suite
+  useEffect(() => {
+    if (!prevoir || verso !== null) return; let minuteur = 0, l: (() => void)[] | null = null;
+    const suite = () => {
+      l ??= sensPossibles(s.format).filter((x) => x !== sensDe(s.format)).flatMap((x) => { const y: Scene = { ...s, format: tourner(s.format, x), devant: undefined, strips: s.strips.map((b) => ({ ...b, pose: undefined })) }, a = ajuster(y, w, h); return etapesBandes(y, r, (a.W * dpr()) / a.tw); });
+      if (!saisie.current) l.shift()?.(); if (l.length) minuteur = window.setTimeout(suite, 40);
+    };
+    minuteur = window.setTimeout(suite, 700); return () => clearTimeout(minuteur);
+  }, [prevoir, verso, s, r, w, h]);
 
   const choisi = verso === null ? ordre(s).find((i) => i.id === selection) : undefined;
   const poserCadre = useCallback((i: Element, enCours = false) => {
@@ -98,6 +125,7 @@ export function Toile({ scene: s, w, h }: { scene: Scene; w: number; h: number }
   return (
     <div className="pointer-events-auto relative" style={{ width: W, height: H }} onKeyDown={clavier}>
       <canvas ref={cv} tabIndex={0} role="img" aria-label={t('composition')} data-composition data-foyer className={`block touch-none opacity-0 transition-opacity duration-200 ${s.canvas === 'alone' || verso !== null ? '' : 'shadow-[0_2px_4px_rgb(38_40_29/.35),-8px_18px_38px_rgb(38_40_29/.4)]'}`} style={{ width: W, height: H }} onPointerDown={(e) => bas(e)} onPointerMove={bouger} onPointerUp={haut} onPointerCancel={haut} />
+      <canvas ref={voile} aria-hidden className="pointer-events-none absolute inset-0 opacity-0" style={{ width: W, height: H }} />
       {choisi && (
         <div ref={cadre} className="pointer-events-none absolute left-0 top-0 border border-papier outline outline-1 outline-seine">
           <button ref={bouton} type="button" aria-label={t('handle')} className="pointer-events-auto absolute left-1/2 top-1/2 grid size-11 touch-none place-items-center" onPointerDown={(e) => bas(e, true)} onPointerMove={bouger} onPointerUp={haut} onPointerCancel={haut}><i className="block size-4 rounded-full border-2 border-papier bg-seine shadow" /></button>
