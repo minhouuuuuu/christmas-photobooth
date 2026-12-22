@@ -4,6 +4,9 @@ Du plus récent au plus ancien. Tout ce qui suit date du 22 décembre 2026, vers
 
 ## Passages entre les étapes et préchargement
 
+**Mise en ligne**
+- Un push sur GitHub ne publie plus le site : la version construite là-bas n'avait ni musique ni paroles.
+
 **Ajouté**
 - Chaque étape prolonge le zoom de l'entrée dans la cabine : on avance dans l'écran quitté, qui grossit vers son sujet puis s'efface, et le suivant attend derrière. Le bouton retour fait le mouvement inverse. Les navigateurs sans passage animé gardent un fondu, et le mouvement est retiré si la personne a réduit les animations.
 - Préchargement : une petite bande photo se révèle, case par case, tant que le tableau, la cabine et la vitrine ne sont pas peints. Une seconde au moins, sept au plus.

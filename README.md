@@ -95,7 +95,9 @@ Le site est déployé sur Vercel depuis un ordinateur où l'extrait musical est 
 pnpm dlx vercel deploy --prod
 ```
 
-`.vercelignore` laisse partir l'extrait et retient le morceau entier. **Attention** : le projet Vercel est aussi relié à GitHub, donc chaque push sur `main` publie une version sans musique. Il faut relancer la commande ci-dessus après un push.
+`.vercelignore` laisse partir l'extrait et retient le morceau entier. Les paroles partent avec lui si leur fichier est présent.
+
+Un push sur GitHub ne publie rien : `vercel.json` coupe les déploiements automatiques, qui mettraient en ligne une version sans musique. Le site ne change donc que par la commande ci-dessus.
 
 `node scripts/partage.mjs` régénère l'image montrée quand on colle l'adresse du site dans une messagerie.
 
