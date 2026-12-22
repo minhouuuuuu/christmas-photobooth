@@ -16,7 +16,7 @@ test('entre, voit la caméra, ressort avec le bouton retour', async ({ page }) =
   expect(await page.locator('video').evaluate((v: HTMLVideoElement) => v.srcObject)).toBeNull();
 });
 
-for (const [nom, texte] of [['NotAllowedError', 'Camera đang bị chặn'], ['NotFoundError', 'Không tìm thấy camera'], ['NotReadableError', 'ứng dụng khác']] as const) {
+for (const [nom, texte] of [['NotAllowedError', 'Camera đang bị chặn'], ['NotFoundError', 'Máy này không có camera'], ['NotReadableError', 'App khác đang dùng camera']] as const) {
   test(`caméra en erreur : ${nom}`, async ({ page }) => {
     await page.addInitScript((n) => { navigator.mediaDevices.getUserMedia = () => Promise.reject(new DOMException('', n)); }, nom);
     await page.goto('/');

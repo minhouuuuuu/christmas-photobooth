@@ -21,7 +21,7 @@ await Promise.all([[360, 640], [390, 844], [768, 1024], [1024, 700], [1440, 900]
   await p.locator('main[data-etape="review"]').waitFor(); await p.waitForTimeout(900); await cap('planche');
   await p.locator('main[data-etape="print"]').waitFor(); await p.waitForTimeout(2600); await cap('impression');
   await p.locator('[data-fini="true"]').waitFor(); await p.waitForTimeout(200); await cap('bac');
-  await p.getByRole('button', { name: 'Một cho bạn' }).click(); await p.waitForTimeout(600); await cap('en-main');
+  await p.getByRole('button', { name: 'Dải để giữ' }).click(); await p.waitForTimeout(600); await cap('en-main');
 }));
 const p = await n.newPage({ viewport: { width: 1400, height: 900 } }); await p.goto('http://localhost:3217/dev/film'); await p.waitForTimeout(1500); await p.screenshot({ path: 'captures/dev-film.png', fullPage: true });
 await n.close();

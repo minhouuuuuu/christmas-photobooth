@@ -22,7 +22,7 @@ test('en musique @rythme : huit poses à l’heure, puis la machine part seule',
   await expect(page.getByRole('button', { name: 'In ảnh', exact: true }).locator('.jauge')).toBeAttached(); await expect(page.getByText('Máy tự in sau 8 giây')).toBeAttached();
   await expect(page.locator(etape('print'))).toBeVisible({ timeout: 11_000 });
   await expect(page.locator('[data-fini="true"]')).toBeVisible({ timeout: 15_000 });
-  await expect(page.getByRole('button', { name: 'Một cho bạn' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Dải để giữ' })).toBeVisible();
   const [fichier] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Lưu ảnh' }).click()]);
   expect(fichier.suggestedFilename()).toMatch(/^christmas-photobooth-.*\.jpg$/);
   expect(sorties).toEqual([]);
@@ -62,7 +62,7 @@ test('import : le format s’adapte, un fichier illisible est signalé, la machi
   await expect(page.locator(etape('print'))).toBeVisible();
   await page.waitForTimeout(1200); await page.mouse.click(150, 300); await page.mouse.click(150, 300);
   await expect(page.locator('[data-fini="true"]')).toBeVisible({ timeout: 1500 });
-  await page.getByRole('button', { name: 'Một cho bạn' }).or(page.getByRole('button', { name: 'Tấm 1' })).first().click(); await expect(page.getByRole('dialog').getByRole('button', { name: 'Đóng' })).toBeVisible(); await expect(page.getByRole('button', { name: 'Trang trí' })).toHaveCount(0); await page.getByRole('dialog').getByRole('button', { name: 'Đóng' }).click();
+  await page.getByRole('button', { name: 'Dải để giữ' }).or(page.getByRole('button', { name: 'Tấm 1' })).first().click(); await expect(page.getByRole('dialog').getByRole('button', { name: 'Đóng' })).toBeVisible(); await expect(page.getByRole('button', { name: 'Trang trí' })).toHaveCount(0); await page.getByRole('dialog').getByRole('button', { name: 'Đóng' }).click();
   await page.getByRole('button', { name: 'Chụp lượt mới' }).click(); await page.getByRole('button', { name: 'Chụp luôn, không lưu' }).click();
   await expect(page.locator(etape('booth'))).toBeVisible();
 });

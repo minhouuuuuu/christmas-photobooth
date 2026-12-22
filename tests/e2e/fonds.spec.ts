@@ -44,9 +44,9 @@ test('arrêter la séance garde les photos déjà prises', async ({ page }) => {
 test('questions, auteur, avis : le mot est copié avant d’ouvrir Instagram', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']); await context.route(/ig\.me|instagram\.com/, (r) => r.fulfill({ body: 'ok' }));
   await page.goto('/'); await page.locator('footer').waitFor(); await nomme(page, 'Hỏi đáp').click(); const d = page.getByRole('dialog');
-  await d.getByText('Ảnh của mình có bị gửi đi đâu không?').click(); await expect(d.getByText('ảnh không bao giờ được gửi')).toBeVisible();
-  await d.getByRole('tab', { name: 'Người làm' }).click(); await expect(d.getByRole('link', { name: 'Xem portfolio' })).toHaveAttribute('href', /^https:\/\/nguyen-minh\.dev/);
-  await d.getByRole('tab', { name: 'Góp ý' }).click(); await d.getByText('Thích lắm').click(); await d.getByLabel('Viết cho Minh').fill('Thêm khung hình tròn nhé');
+  await d.getByText('Ảnh của mình có bị gửi đi đâu không?').click(); await expect(d.getByText('ảnh chỉ nằm trên máy bạn, Minh')).toBeVisible();
+  await d.getByRole('tab', { name: 'Về Minh' }).click(); await expect(d.getByRole('link', { name: 'Xem portfolio' })).toHaveAttribute('href', /^https:\/\/nguyen-minh\.dev/);
+  await d.getByRole('tab', { name: 'Góp ý' }).click(); await d.getByText('Thích lắm').click(); await d.getByLabel('Nhắn cho Minh').fill('Thêm khung hình tròn nhé');
   const [onglet] = await Promise.all([context.waitForEvent('page'), d.getByRole('link', { name: 'Nhắn qua Instagram' }).click()]); expect(onglet.url()).toContain('nguyen__minh'); expect(onglet.url()).not.toContain('khung');
   await page.bringToFront(); await expect(d.getByRole('status')).toContainText('Đã sao chép lời nhắn'); expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('Thích lắm. Thêm khung hình tròn nhé');
 });

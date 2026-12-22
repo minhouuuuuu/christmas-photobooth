@@ -3,13 +3,13 @@
     "nom": "Nguyễn Minh",
     "metier": "Creative developer",
     "lieu": "Hà Nội",
-    "intro": "Mình làm những gì chuyển động trên màn hình, và cả phần chạy phía sau: import dữ liệu, viết test, theo dõi khi web đã lên production. 4 năm làm sản phẩm thật, khoảng 60 dự án cho khách, 9 website làm từ đầu đến cuối.",
-    "ici": "Ở photobooth này, màu phim được dựng bằng WebGL2 và hiện ngay trong khung ngắm, máy bấm theo đồng hồ âm thanh cho đúng nhịp nhạc, còn cabin thì vẽ bằng code.",
-    "disponible": "Mình đang nhận dự án freelance, làm từ xa: dựng website, làm animation hoặc front-end React.",
+    "intro": "Mình làm hiệu ứng và animation cho web, lo luôn cả phần chạy phía sau: nhập dữ liệu, viết test, theo dõi khi web đã lên mạng. 4 năm đi làm, khoảng 60 dự án cho khách, 9 website làm trọn từ đầu tới cuối.",
+    "ici": "Với photobooth này, mình dựng màu phim bằng WebGL2 để bạn thấy ngay trong khung ngắm, canh cho máy bấm đúng nhịp nhạc, và vẽ cả cái cabin bằng code.",
+    "disponible": "Mình đang nhận việc freelance từ xa: làm website, animation hoặc front-end React.",
     "projets": [
-      { "nom": "Wattwiller", "fait": "Một lớp animation dùng hơn 90 lần trên 32 template, làm ở agency Izhak Interact." },
-      { "nom": "Askar", "fait": "Đặt chỗ qua WhatsApp, để một công ty gia đình không phải trả hoa hồng nữa." },
-      { "nom": "Brasserie Licorne", "fait": "Biến hơn 50.000 dòng dữ liệu thành bản đồ 2.250 điểm bán, làm ở agency Izhak Interact." }
+      { "nom": "Wattwiller", "fait": "Bộ animation dùng hơn 90 lần trên 32 template, làm ở agency Izhak Interact." },
+      { "nom": "Askar", "fait": "Đặt chỗ qua WhatsApp, giúp một công ty gia đình khỏi phải trả hoa hồng." },
+      { "nom": "Brasserie Licorne", "fait": "Gom hơn 50.000 dòng dữ liệu thành bản đồ 2.250 điểm bán, làm ở agency Izhak Interact." }
     ],
     "liens": { "portfolio": "Xem portfolio", "linkedin": "Nhắn qua LinkedIn", "github": "Xem GitHub", "instagram": "Theo dõi Instagram" }
   },

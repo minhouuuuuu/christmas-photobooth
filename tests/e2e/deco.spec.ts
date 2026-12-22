@@ -86,9 +86,9 @@ test('sens de la bande, bande déplacée et tournée, tout s’annule', async ({
   const haut = await vue(); await nomme(page, 'Ngang').click(); await expect.poll(vue).not.toBe(haut); const large = await vue(); await nomme(page, 'Lưới').click(); await expect.poll(vue).not.toBe(large); await expect(nomme(page, 'Lưới')).toHaveAttribute('aria-pressed', 'true');
   await nomme(page, 'Hoàn tác').click(); await expect(nomme(page, 'Ngang')).toHaveAttribute('aria-pressed', 'true'); await nomme(page, 'Hoàn tác').click(); await expect.poll(vue).toBe(haut);
   // la bande de gauche se saisit comme un sticker
-  const b = (await c.boundingBox())!, x = b.x + b.width * 0.28, y = b.y + b.height * 0.5; await page.mouse.click(x, y); await expect(nomme(page, 'Đặt lại chỗ cũ')).toBeDisabled();
-  await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x + 50, y + 24, { steps: 5 }); await page.mouse.up(); await expect(nomme(page, 'Đặt lại chỗ cũ')).toBeEnabled(); await expect.poll(vue).not.toBe(haut); const bougee = await vue();
-  await nomme(page, 'Xoay phải').click(); await expect.poll(vue).not.toBe(bougee); await nomme(page, 'Hoàn tác').click(); await expect.poll(vue).toBe(bougee); await nomme(page, 'Đặt lại chỗ cũ').click(); await expect.poll(vue).toBe(haut);
+  const b = (await c.boundingBox())!, x = b.x + b.width * 0.28, y = b.y + b.height * 0.5; await page.mouse.click(x, y); await expect(nomme(page, 'Về chỗ cũ')).toBeDisabled();
+  await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x + 50, y + 24, { steps: 5 }); await page.mouse.up(); await expect(nomme(page, 'Về chỗ cũ')).toBeEnabled(); await expect.poll(vue).not.toBe(haut); const bougee = await vue();
+  await nomme(page, 'Xoay phải').click(); await expect.poll(vue).not.toBe(bougee); await nomme(page, 'Hoàn tác').click(); await expect.poll(vue).toBe(bougee); await nomme(page, 'Về chỗ cũ').click(); await expect.poll(vue).toBe(haut);
 });
 
 test('une bande déplacée passe devant l’autre et y reste, sa poignée ne quitte pas l’image', async ({ page, isMobile }) => {
@@ -100,10 +100,10 @@ test('une bande déplacée passe devant l’autre et y reste, sa poignée ne qui
   const ecran = async (x: number, y: number) => page.evaluate(async (u) => { const i = new Image(); i.src = u; await i.decode(); const m = document.createElement('canvas'); m.width = m.height = 1; const g = m.getContext('2d')!; g.imageSmoothingQuality = 'high'; g.drawImage(i, 0, 0, 1, 1); return [...g.getImageData(0, 0, 1, 1).data].slice(0, 3); }, `data:image/png;base64,${(await page.screenshot({ clip: { x: x - 14, y: y - 10, width: 28, height: 20 } })).toString('base64')}`);
   await page.mouse.move(X, Y); await page.mouse.down(); await page.mouse.move(X + dx, Y, { steps: 6 }); await page.waitForTimeout(80); expect(proche(await ecran(X + dx, Y), gauche)).toBeLessThan(12);          // devant pendant le geste
   await page.mouse.up(); await page.waitForTimeout(200); expect(proche(await moyenne(X + dx, Y), gauche)).toBeLessThan(8);                                                                                    // et après
-  await page.keyboard.press('Escape'); await page.mouse.click(X + dx, Y); await expect(nomme(page, 'Đặt lại chỗ cũ')).toBeEnabled();      // c'est bien elle qu'on reprend
+  await page.keyboard.press('Escape'); await page.mouse.click(X + dx, Y); await expect(nomme(page, 'Về chỗ cũ')).toBeEnabled();      // c'est bien elle qu'on reprend
   for (const pas of [1, 2, 3]) { await nomme(page, 'Xoay phải').click(); await page.waitForTimeout(500); const p = (await nomme(page, 'Xoay và phóng to').boundingBox())!; expect(p.x, `quart ${pas}`).toBeGreaterThanOrEqual(b.x - 1); expect(p.x + p.width).toBeLessThanOrEqual(b.x + b.width + 1); expect(p.y).toBeGreaterThanOrEqual(b.y - 1); expect(p.y + p.height).toBeLessThanOrEqual(b.y + b.height + 1); }
   // changer d'onglet rend la barre d'outils normale
-  await page.getByRole('tab', { name: 'Nền' }).click(); await expect(nomme(page, 'Đặt lại chỗ cũ')).toHaveCount(0); await expect(nomme(page, 'Viết mặt sau')).toBeVisible();
+  await page.getByRole('tab', { name: 'Nền' }).click(); await expect(nomme(page, 'Về chỗ cũ')).toHaveCount(0); await expect(nomme(page, 'Viết mặt sau')).toBeVisible();
   await page.getByRole('tab', { name: 'Khung' }).click(); const champ = page.getByRole('textbox', { name: 'Dòng chữ dưới dải ảnh' }), sens = page.locator('.sens'), large = async () => (await sens.boundingBox())!.width; await champ.focus();
   if (isMobile) { await expect.poll(large).toBeLessThan(1); await champ.press('Enter'); } await expect.poll(large).toBeGreaterThan(130);      // sur téléphone, la légende prend la ligne le temps d'écrire
 });
@@ -115,7 +115,7 @@ test('tourner, agrandir ou glisser une bande ne redessine rien avant de lâcher'
   await page.evaluate(() => { const w = window as never as { dessins: number }; w.dessins = 0; for (const m of ['drawImage', 'fillRect', 'clearRect'] as const) { const f = CanvasRenderingContext2D.prototype[m] as (...a: unknown[]) => void; (CanvasRenderingContext2D.prototype as never as Record<string, unknown>)[m] = function (this: unknown, ...a: unknown[]) { w.dessins++; return f.apply(this, a); }; } });
   const dessins = () => page.evaluate(() => (window as never as { dessins: number }).dessins), angle = () => page.locator('.outline-seine').evaluate((e) => (e as HTMLElement).style.transform), avant = await angle();
   await page.mouse.move(x - 60, y - 70, { steps: 12 }); await page.waitForTimeout(60); expect(await angle()).not.toBe(avant); expect(await dessins()).toBe(0);
-  await page.mouse.up(); await expect.poll(dessins).toBeGreaterThan(0); await expect(nomme(page, 'Đặt lại chỗ cũ')).toBeEnabled();
+  await page.mouse.up(); await expect.poll(dessins).toBeGreaterThan(0); await expect(nomme(page, 'Về chỗ cũ')).toBeEnabled();
 });
 
 test('écran final : options au-dessus, deux boutons, pas de crédit ; sur iPhone l’image va dans Photos', async ({ page }) => {

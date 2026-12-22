@@ -43,7 +43,7 @@ const M = {
   'sao-dem': { nom: ['Trời sao', 'Nuit étoilée', 'Starry night'], fond: nuit, encre: creme, semis: [{ ref: 'lap-lanh', couleur: or, taille: 0.052, pas: 0.182 }] },
   tuyet: { nom: ['Bông tuyết', 'Flocons', 'Snowflakes'], fond: '#7E9CC0', encre: nuit, semis: [{ ref: 'bong-tuyet', couleur: '#FFFFFF', taille: 0.085, pas: 0.182, angle: 0.2 }] },
   'cay-thong': { nom: ['Rừng thông', 'Sapins', 'Fir trees'], fond: '#E7ECDF', encre: rouge, semis: [{ ref: 'cay-thong', couleur: sapin, taille: 0.08, pas: 0.167 }] },
-  'nhua-ruoi': { nom: ['Nhựa ruồi', 'Houx', 'Holly'], fond: sapin, encre: creme, semis: [{ ref: 'nhua-ruoi', couleur: beige, taille: 0.09, pas: 0.2, angle: 0.15 }] },
+  'nhua-ruoi': { nom: ['Lá ô rô', 'Houx', 'Holly'], fond: sapin, encre: creme, semis: [{ ref: 'nhua-ruoi', couleur: beige, taille: 0.09, pas: 0.2, angle: 0.15 }] },
   'gau-bong': { nom: ['Gấu bông', 'Oursons', 'Teddies'], fond: beige, encre: bleu, semis: [{ ref: 'gau', couleur: '#8A5A3C', taille: 0.075, pas: 0.182 }] },
   'gach-bong': { nom: ['Gạch bông', 'Carreaux de ciment', 'Cement tiles'], fond: '#D6D2BE', encre: creme, tracer: (c, W, H) => { carreau ??= gachBong(220); const p = W / 6; for (let y = 0; y * p < H; y++) for (let x = 0; x < 6; x++) c.drawImage(carreau, x * p - 0.4, y * p - 0.4, p + 0.8, p + 0.8); } },
 } satisfies Record<string, Motif>;

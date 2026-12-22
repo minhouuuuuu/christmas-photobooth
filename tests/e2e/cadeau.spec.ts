@@ -37,7 +37,7 @@ test('recevoir : prénom, tableau, mot au dos, et rien ne sort de l’appareil',
   await bouton(page, 'Trang trí').click(); await page.locator('[data-composition]').waitFor();
   await expect(page.getByPlaceholder('Dòng chữ dưới dải ảnh')).toHaveValue(`${NOM}, 25.12.2026`);
   await bouton(page, 'Viết mặt sau').click(); await expect(page.locator('textarea')).toHaveValue(MOT);
-  await bouton(page, 'Một cho người ấy').click(); await expect(page.locator('textarea')).toHaveValue('');
+  await bouton(page, 'Dải để tặng').click(); await expect(page.locator('textarea')).toHaveValue('');
   await bouton(page, 'Xong').click(); await expect(page.locator('textarea')).toHaveCount(0); await bouton(page, 'Xong').click(); await page.locator('[data-resultat]').waitFor(); await expect(page.getByRole('checkbox', { name: 'Lưu cả mặt sau' })).toBeChecked();
   expect(page.url()).toContain('#t='); expect(await page.evaluate(() => JSON.stringify(localStorage))).not.toContain('Dương'); expect(fuites).toEqual([]); expect(erreurs).toEqual([]);
 });
