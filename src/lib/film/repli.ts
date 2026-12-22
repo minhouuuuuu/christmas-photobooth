@@ -13,7 +13,7 @@ export function developperPixels(d: Uint8ClampedArray, w: number, h: number, p: 
   const gain = [expo * (1 + p.temp * 0.12), expo * (1 - p.tint * 0.06), expo * (1 - p.temp * 0.14)];
   let a = graine | 0; const T = 256, tuile = new Float32Array(T * T);
   for (let i = 0; i < tuile.length; i++) { a = (Math.imul(a, 1664525) + 1013904223) | 0; tuile[i] = (a >>> 0) / 2147483648 - 1; }
-  const cellule = Math.max(0.6, (p.grainSize * w) / 1200), force = p.grain * r.grain * 0.8;
+  const cellule = Math.max(0.6, (p.grainSize * w) / 1200), force = p.grain * r.grain * 0.8 * (0.3 + 0.7 * Math.min(1, (p.grainSize * w) / 1200));
   const c = [0, 0, 0];
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
     const i = (y * w + x) * 4;

@@ -7,7 +7,7 @@ import { useEcran } from '@/lib/ecran';
 import { aller } from '@/lib/etapes';
 import { fenetre, tirer, type Photo } from '@/lib/film/film';
 import { reglage, type FilmId } from '@/lib/film/presets';
-import { FORMATS } from '@/lib/scene/formats';
+import { emplacements, FORMATS } from '@/lib/scene/formats';
 import { echanger, remplacer, useStudio, vider } from '@/lib/studio';
 
 function Tirage({ photo, film, w, h }: { photo: Photo; film: FilmId; w: number; h: number }) {
@@ -31,11 +31,9 @@ export function Planche({ note }: { note: string | null }) {
   }, [auto, regler]);
   useEffect(() => { if (auto && reste <= 0) { regler({ auto: false }); aller('print'); } }, [auto, reste, regler]);
 
-  const f = FORMATS[format], ratio = f.photo[0] / f.photo[1], bandes = f.bandes;
-  // une colonne par bande sur téléphone, une ligne par bande sur grand écran
-  const etroit = W < 700, cols = etroit ? 2 : format === 'pair4' || format === 'strip4' ? 4 : 3, rangs = Math.ceil(photos.length / cols);
-  const e = 8, largeur = Math.min((Math.min(W - 24, 980) - 32 - e * (cols - 1)) / cols, ((H - 76 - 176 - 56 - e * (rangs - 1)) / rangs) * ratio), hauteur = largeur / ratio;
-  const ordre = etroit && bandes === 2 ? Array.from({ length: 8 }, (_, k) => (k % 2) * 4 + (k >> 1)) : photos.map((_, k) => k);
+  // les photos se présentent déjà dans leurs bandes, comme elles sortiront de la machine
+  const f = FORMATS[format], ratio = f.photo[0] / f.photo[1], n = f.bandes, ecart = 22;
+  const haut = Math.min(H - 76 - 176 - 34, 760, ((Math.min(W - 44, 900) - ecart * (n - 1)) / n) * (f.h / f.w)), k = haut / f.h, cases = emplacements(format);
 
   function toucher(k: number) {
     if (mode === 'echange' && choisie !== null) { if (k !== choisie) echanger(choisie, k); setMode(null); setChoisie(null); return; }
@@ -49,13 +47,17 @@ export function Planche({ note }: { note: string | null }) {
         {mode === 'cadre' && photo && choisie !== null
           ? <Cadreur photo={photo} film={film} ratio={ratio} place={{ w: Math.min(W - 56, 680), h: H - 76 - 176 - 90 }} surChange={(p) => remplacer(choisie, p)} />
           : (
-            <ul className="grid bg-papier p-4 shadow-[0_2px_4px_rgb(38_40_29/.3),0_18px_40px_rgb(38_40_29/.35)]" style={{ gridTemplateColumns: `repeat(${cols}, ${largeur}px)`, gap: e }}>
-              {ordre.map((k) => { const p = photos[k]; return p && (
-                <li key={k} className={etroit && bandes === 2 && k >= 4 ? 'pl-0' : ''}>
-                  <button type="button" aria-label={t('photoN', { n: k + 1 })} aria-pressed={choisie === k} onClick={() => toucher(k)} className="vignette"><Tirage photo={p} film={film} w={largeur} h={hauteur} /></button>
-                </li>
-              ); })}
-            </ul>
+            <div className="flex" style={{ gap: ecart }}>
+              {Array.from({ length: n }, (_, b) => (
+                <ul key={b} className="relative bg-[#FBFBF6] shadow-[0_1px_2px_rgb(38_40_29/.4),-6px_12px_24px_rgb(38_40_29/.4)]" style={{ width: f.w * k, height: haut, rotate: n === 2 ? (b ? '1.6deg' : '-1.6deg') : undefined }}>
+                  {cases.map((c, j) => { const i = b * f.parBande + j, p = photos[i]; return p && (
+                    <li key={i} className="absolute" style={{ left: c.x * k, top: c.y * k }}>
+                      <button type="button" aria-label={t('photoN', { n: i + 1 })} aria-pressed={choisie === i} onClick={() => toucher(i)} className="vignette"><Tirage photo={p} film={film} w={c.w * k} h={c.h * k} /></button>
+                    </li>
+                  ); })}
+                </ul>
+              ))}
+            </div>
           )}
       </div>
       <div className="absolute inset-x-0 bottom-0 flex h-44 flex-col items-center justify-center gap-2 bg-papier px-3 pb-[env(safe-area-inset-bottom)]">

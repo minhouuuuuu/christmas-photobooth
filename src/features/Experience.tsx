@@ -17,6 +17,8 @@ import type { Geometrie } from './booth/geometrie';
 import { classer, ouvrirCamera, type CaptureSource, type ErreurCamera } from './capture/camera';
 import { PanneauCamera } from './capture/PanneauCamera';
 import { Studio } from './capture/Studio';
+import { Atelier } from './decorate/Atelier';
+import { Fin } from './finish/Fin';
 import { Machine } from './print/Machine';
 import { importer as rangerPhotos } from './review/importer';
 import { Planche } from './review/Planche';
@@ -65,7 +67,7 @@ export function Experience() {
       void cabine.current?.sortir().then(() => { if (!dedans.current) { poserCamera(null); setEnMouvement(false); } });
     } else if (e === 'booth' && !source.current) void entrer();       // retour, ou bouton « suivant »
     else if (e === 'print') poserCamera(null);
-    if ((e === 'review' || e === 'print') && !completes(useStudio.getState().photos, useStudio.getState().format)) queueMicrotask(() => useMachine.getState().poser('home'));
+    if (e !== 'home' && e !== 'booth' && !completes(useStudio.getState().photos, useStudio.getState().format)) queueMicrotask(() => useMachine.getState().poser('home'));
     if (e === 'home') vider();
   }), [entrer, poserCamera]);
   // caméra avant ou arrière : on rouvre le flux sans quitter la cabine
@@ -107,6 +109,8 @@ export function Experience() {
 
       {etape === 'review' && <Planche note={note} />}
       {etape === 'print' && <Machine />}
+      {etape === 'decorate' && <Atelier />}
+      {etape === 'finish' && <Fin />}
 
       <div className="absolute right-[max(12px,env(safe-area-inset-right))] top-[max(12px,env(safe-area-inset-top))]"><Reglages /></div>
 

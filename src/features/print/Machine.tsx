@@ -9,7 +9,8 @@ import { useEcran } from '@/lib/ecran';
 import { aller } from '@/lib/etapes';
 import { graineDe, reglage } from '@/lib/film/presets';
 import { famille } from '@/lib/police';
-import { dessinerBande } from '@/lib/scene/bande';
+import { dessinerBande } from '@/lib/scene/dessiner';
+import { ressources } from '@/lib/scene/ressources';
 import { FORMATS } from '@/lib/scene/formats';
 import { dateCourte, joursAvantNoel } from '@/lib/scene/legende';
 import { fente, laque, moulure, PALETTE, rng, vis } from '@/lib/skins/skins';
@@ -39,7 +40,7 @@ export function Machine() {
   // ---------- bandes ----------
   const jours = joursAvantNoel(new Date()), legende = jours ? t('daysLeft', { n: jours }) : dateCourte(new Date());
   const rendreBande = (k: number, echelle: number) =>
-    dessinerBande(format, photos.slice(k * f.parBande, (k + 1) * f.parBande) as Photo[], reglage(film), legende, { papier: '#FBFBF6', encre: PALETTE.encre, police: famille('--police-tampon') }, echelle);
+    dessinerBande({ photoIds: (photos as Photo[]).slice(k * f.parBande, (k + 1) * f.parBande).map((p) => p.id), frame: 'trang', caption: legende, back: { message: '' } }, format, reglage(film), ressources(photos), echelle, false);
   useEffect(() => {
     let vivant = true;
     void document.fonts.load(`40px "${famille('--police-tampon')}"`, 'Còn ngày nữa là Giáng sinh').catch(() => {}).then(() => {
@@ -129,7 +130,7 @@ export function Machine() {
       <p role="status" className="sr-only">{fini ? t('oneEach') : t('printing')}</p>
       <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-center gap-3 px-3 pb-[max(16px,env(safe-area-inset-bottom))]" style={{ height: bas }}>
         {fini
-          ? <div className="pointer-events-auto flex gap-3"><Bouton onClick={() => telecharger(null)}>{t('save')}</Bouton><Bouton variante="secondaire" onClick={() => { vider(); aller('home'); }}>{t('takeMore')}</Bouton></div>
+          ? <div className="pointer-events-auto flex gap-2 max-[420px]:[&>button]:px-3"><Bouton onClick={() => aller('decorate', { remplacer: true })}>{t('decorate')}</Bouton><Bouton variante="secondaire" onClick={() => { vider(); aller('booth'); }}>{t('takeMore')}</Bouton><Bouton variante="secondaire" onClick={() => telecharger(null)}>{t('save')}</Bouton></div>
           : <p className="etiquette">{t('printing')} {t('speedUp')}</p>}
       </div>
       {enMain !== null && <EnMain titre={nomBande(enMain)} canvas={ouvrirBande} surGarder={() => telecharger(enMain)} surFermer={() => setEnMain(null)} />}

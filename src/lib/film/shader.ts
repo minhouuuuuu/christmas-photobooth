@@ -42,7 +42,7 @@ void main(){
   l=luma(c); float w=mix(.35,1.,smoothstep(0.,.35,l))*mix(1.,.30,smoothstep(.55,1.,l));
   float gs=uGrainSize*k; float g=grain(px,gs);
   vec3 gc=vec3(g,grain(px+311.,gs),grain(px+727.,gs));
-  c+=mix(vec3(g),gc,uGrainChroma)*uGrain*w;
+  c+=mix(vec3(g),gc,uGrainChroma)*uGrain*w*mix(.3,1.,min(1.,gs));   // grain plus fin qu'un pixel : il se moyenne, donc s'adoucit
   // poussières claires et sombres
   vec2 cell=floor(px/(40.*k)); float r=hash(cell+uSeed*7.);
   if(r>1.-uDust*.10){ vec2 q=fract(px/(40.*k))-vec2(hash(cell+1.7),hash(cell+4.2))*.8-.1;

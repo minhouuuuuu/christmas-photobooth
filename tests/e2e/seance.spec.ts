@@ -65,7 +65,7 @@ test('import : le format s’adapte, un fichier illisible est signalé, la machi
   await page.waitForTimeout(1200); await page.mouse.click(150, 300); await page.mouse.click(150, 300);
   await expect(page.locator('[data-fini="true"]')).toBeVisible({ timeout: 1500 });
   await page.getByRole('button', { name: 'Chụp tiếp' }).click();
-  await expect(page.getByRole('button', { name: 'Vào chụp' })).toBeVisible();
+  await expect(page.locator(etape('booth'))).toBeVisible();
 });
 
 test('caméra coupée en pleine séance : les poses prises restent', async ({ page }) => {

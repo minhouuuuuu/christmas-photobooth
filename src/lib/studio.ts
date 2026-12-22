@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import type { Guide } from '@/features/capture/poses';
 import type { Piste } from './audio/pistes';
+import { fermerScene } from './deco';
 import type { Photo } from './film/film';
 import { FILM_DEFAUT, type FilmId } from './film/presets';
 import { nombre, type FormatId } from './scene/formats';
@@ -28,6 +29,6 @@ export function echanger(a: number, b: number) {
 export function remplacer(i: number, photo: Photo) {
   const photos = [...useStudio.getState().photos]; photos[i] = photo; useStudio.setState({ photos });
 }
-export const vider = () => useStudio.setState({ photos: [], cibles: null, auto: false, ecarts: [] });
+export const vider = () => { fermerScene(); useStudio.setState({ photos: [], cibles: null, auto: false, ecarts: [] }); };
 let n = 0;
 export const nouvellePhoto = (image: HTMLCanvasElement): Photo => ({ id: `p${Date.now().toString(36)}${(n++).toString(36)}`, image, cadrage: { x: 0.5, y: 0.5, zoom: 1 } });
