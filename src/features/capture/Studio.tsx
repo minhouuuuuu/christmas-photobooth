@@ -69,7 +69,7 @@ export function Studio({ geo, pret, prendre }: Props) {
     const secours = { id: 'principal' as const, tampon: null, decalage: 0, carte: { bpm: 107.8, tempsParMesure: 4, premierTemps: 0, debut: 0 }, droitsConfirmes: false };
     const plan = enMusique ? planMusique(morceau ?? secours, aFaire.length) : planLibre(delai, aFaire.length);
     const liste = choisirPoses(guide, n); setPoses(liste); setCases(aFaire); setI(0); setEtat('seance');
-    const duree = 1.4, fort = useStudio.getState().flash; let finApercu = -Infinity, dernierI = 0, dernierC = 0;
+    const duree = enMusique ? 1.4 : 1, fort = useStudio.getState().flash; let finApercu = -Infinity, dernierI = 0, dernierC = 0;
 
     arret.current = jouer({
       plan, piste: enMusique ? (morceau ?? secours) : null,

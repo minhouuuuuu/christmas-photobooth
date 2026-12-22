@@ -3,15 +3,15 @@ import { obturateur, top } from '@/lib/audio/bruitages';
 import type { Piste } from '@/lib/audio/pistes';
 import { calendrier, RYTHME } from '@/lib/audio/tempo';
 
-/** `unite` : durée d'un chiffre du décompte, `temps` : un temps de la musique. Instants en secondes depuis le départ. `debuts[i]` : la pose i commence, `photos[i]` : elle est prise. */
+/** `unite` : durée d'un chiffre du décompte (un temps de la musique, une demi-seconde au moins), `temps` : un temps de la musique. Instants en secondes depuis le départ. `debuts[i]` : la pose i commence, `photos[i]` : elle est prise. */
 export type Plan = { avant: number; tops: number[]; debuts: number[]; photos: number[]; unite: number; temps: number; fin: number };
 
 export function planMusique(piste: Piste, poses: number): Plan {
   const c = calendrier(piste.carte, { poses, ...RYTHME });
-  return { avant: 3 * c.temps, tops: [-3, -2, -1].map((n) => n * c.temps), debuts: c.photos.map((_, i) => (i ? c.photos[i - 1] : 0)), photos: c.photos, unite: c.temps * Math.max(1, Math.round(1 / c.temps)), temps: c.temps, fin: c.fin };
+  return { avant: 3 * c.temps, tops: [-3, -2, -1].map((n) => n * c.temps), debuts: c.photos.map((_, i) => (i ? c.photos[i - 1] : 0)), photos: c.photos, unite: c.temps * Math.max(1, Math.ceil(0.5 / c.temps - 1e-6)), temps: c.temps, fin: c.fin };
 }
-/** À son rythme : `delai` secondes par pose, puis 1,4 s pour voir la photo. */
-export function planLibre(delai: number, poses: number, apercu = 1.4): Plan {
+/** À son rythme : `delai` secondes par pose, puis une seconde pour voir la photo. */
+export function planLibre(delai: number, poses: number, apercu = 1): Plan {
   const debuts = Array.from({ length: poses }, (_, i) => i * (delai + apercu)), photos = debuts.map((d) => d + delai);
   return { avant: 0, tops: photos.flatMap((t) => [t - 3, t - 2, t - 1]), debuts, photos, unite: 1, temps: 1, fin: photos[poses - 1] + apercu };
 }

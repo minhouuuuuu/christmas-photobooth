@@ -9,13 +9,14 @@ describe('plan de séance', () => {
     const p = planMusique(piste, 8);
     for (let i = 1; i < 8; i++) { const e = p.photos[i] - p.photos[i - 1]; expect(e).toBeGreaterThanOrEqual(3.6); expect(e).toBeLessThanOrEqual(5.5); }
     expect(p.fin + 0.7).toBeLessThan(carte.duree); expect(p.tops).toHaveLength(3);
-    expect(p.unite).toBeGreaterThan(0.75); expect(p.unite).toBeLessThan(1.3);
+    expect(p.unite).toBeCloseTo(p.temps); expect(p.unite).toBeLessThan(0.6);      // 3, 2, 1 sur les temps de la musique
   });
-  it('à son rythme : le délai est respecté, puis 1,4 s d’aperçu', () => {
-    const p = planLibre(5, 4); expect(p.photos[0]).toBe(5); expect(p.photos[1] - p.photos[0]).toBeCloseTo(6.4);
+  it('à son rythme : le délai est respecté, puis une seconde d’aperçu', () => {
+    const p = planLibre(5, 4); expect(p.photos[0]).toBe(5); expect(p.photos[1] - p.photos[0]).toBeCloseTo(6);
   });
   it('compte 3, 2, 1 avant la photo', () => {
     const p = planLibre(3, 1); expect([0.1, 1.1, 2.1].map((t) => lire(p, t).restant)).toEqual([3, 2, 1]); expect(lire(p, 3.1).avance).toBe(1);
+    const m = planMusique({ ...piste, carte: { ...carte, bpm: 150 } }, 1); expect(m.unite).toBeCloseTo(0.8);      // un morceau rapide : deux temps par chiffre, sinon illisible
   });
 });
 describe('guide de poses', () => {

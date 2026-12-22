@@ -20,7 +20,7 @@ type Studio = {
   regler: (p: Partial<Omit<Studio, 'regler'>>) => void;
 };
 export const useStudio = create<Studio>((set) => ({
-  mode: 'musique', format: 'pair4', delai: 5, guide: 'duo', film: FILM_DEFAUT, flash: false, face: 'user', piste: null,
+  mode: 'musique', format: 'pair4', delai: 3, guide: 'duo', film: FILM_DEFAUT, flash: false, face: 'user', piste: null,
   photos: [], modeles: [], voile: 0.35, cibles: null, auto: false, sauvee: false, ecarts: [], regler: (p) => set(p),
 }));
 export const completes = (photos: (Photo | null)[], format: FormatId) => photos.length === nombre(format) && photos.every(Boolean);
