@@ -25,6 +25,7 @@ type Props = {
   enseigne: string;
   actif: boolean;                      // le viseur ne tourne que quand on le voit
   surGeometrie: (g: Geometrie) => void;
+  surPret: () => void;                 // tout est peint, vitrine comprise
 };
 
 const sortieDouce = (p: number) => 1 - (1 - p) ** 3;
@@ -41,7 +42,7 @@ function charger(id: TableauId) {
  * La cabine et son viseur. Quatre calques : fond, viseur, rideau, devant, puis l'intérieur.
  * Rien ne passe par l'état React pendant l'animation, tout s'écrit dans les styles.
  */
-export function Cabine({ ref, flux, miroir, film, enseigne, actif, surGeometrie }: Props) {
+export function Cabine({ ref, flux, miroir, film, enseigne, actif, surGeometrie, surPret }: Props) {
   const t = useTranslations();
   const boite = useRef<HTMLDivElement>(null), fond = useRef<HTMLCanvasElement>(null), voile = useRef<HTMLCanvasElement>(null);
   const devant = useRef<HTMLCanvasElement>(null), dedans = useRef<HTMLCanvasElement>(null), cadre = useRef<HTMLCanvasElement>(null);
@@ -135,8 +136,9 @@ export function Cabine({ ref, flux, miroir, film, enseigne, actif, surGeometrie 
     const pret = document.fonts.load(`40px "${famille('--police-enseigne')}"`, 'Photobooth ả');
     void Promise.allSettled([pret]).then(() => {
       redessiner.current = dessiner; dessiner();
-      if (!vivant || innerWidth < 600) return;              // la vitrine n'existe pas sur téléphone
-      void Promise.all((['bg-1', 'bg-2', 'bg-3', 'bg-4'] as const).map(charger)).then((l) => { e.vues = Object.fromEntries(l.filter((x) => x !== null)); dessiner(); });
+      if (!vivant) return;
+      if (innerWidth < 600) { surPret(); return; }          // la vitrine n'existe pas sur téléphone
+      void Promise.all((['bg-1', 'bg-2', 'bg-3', 'bg-4'] as const).map(charger)).then((l) => { e.vues = Object.fromEntries(l.filter((x) => x !== null)); dessiner(); if (vivant) surPret(); });
     });
     let attente = 0; const o = new ResizeObserver(() => { cancelAnimationFrame(attente); attente = requestAnimationFrame(() => { if (e.g && (e.g.W !== boite.current?.clientWidth || e.g.H !== boite.current?.clientHeight)) dessiner(); }); });
     o.observe(boite.current!);

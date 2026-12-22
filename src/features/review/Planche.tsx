@@ -7,7 +7,7 @@ import { Decor } from '@/components/Decor';
 import { Reprendre } from '@/components/Reprendre';
 import { depuisCentre, versCentre } from '@/lib/cadrage';
 import { useEcran } from '@/lib/ecran';
-import { aller } from '@/lib/etapes';
+import { aller, quandParti } from '@/lib/etapes';
 import { tirer, type Photo } from '@/lib/film/film';
 import { reglage, type FilmId } from '@/lib/film/presets';
 import { reordonner } from '@/lib/ordre';
@@ -16,7 +16,7 @@ import { echanger, remplacer, useStudio } from '@/lib/studio';
 
 const Tirage = memo(function Tirage({ photo, film, w, h }: { photo: Photo; film: FilmId; w: number; h: number }) {
   const ref = useRef<HTMLCanvasElement>(null), d = typeof devicePixelRatio === 'number' ? Math.min(2, devicePixelRatio) : 1;
-  useEffect(() => { const id = requestAnimationFrame(() => { if (ref.current) tirer(photo, reglage(film), Math.round(w * d), Math.round(h * d), ref.current); }); return () => cancelAnimationFrame(id); }, [photo, film, w, h, d]);
+  useEffect(() => quandParti(() => { if (ref.current) tirer(photo, reglage(film), Math.round(w * d), Math.round(h * d), ref.current); }), [photo, film, w, h, d]);
   return <canvas ref={ref} aria-hidden className="block bg-nuage" style={{ width: w, height: h }} />;
 });
 const ATTENTE = 8000;            // avant l'impression automatique
@@ -53,7 +53,7 @@ export function Planche({ note }: { note: string | null }) {
     const id = setTimeout(() => {
       const li = liste.current?.firstElementChild; if (!li || saisie.current) return; montre = true;
       li.animate({ zIndex: [2, 2] }, 600); li.firstElementChild!.animate([{ translate: '0 0', scale: 1 }, { translate: `${vx}px ${vy}px`, scale: 1.05 }, { translate: '0 0', scale: 1 }], { duration: 600, easing: 'ease-in-out' });
-    }, 700);
+    }, 1000);
     return () => clearTimeout(id);
   }, [vx, vy]);
 
@@ -77,7 +77,7 @@ export function Planche({ note }: { note: string | null }) {
     <Decor id="bg-4">
       <div aria-hidden className="absolute inset-0" onPointerDown={() => setChoisie(null)} />
       <div className="pointer-events-none absolute inset-x-0 top-18 grid place-items-center" style={{ bottom: bas }}>
-        <div className="planche" style={{ width: large * n + ecart * (n - 1), height: haut }} onPointerMove={bouger} onPointerUp={() => lacher(true)} onPointerCancel={() => lacher(false)}>
+        <div data-foyer className="planche" style={{ width: large * n + ecart * (n - 1), height: haut }} onPointerMove={bouger} onPointerUp={() => lacher(true)} onPointerCancel={() => lacher(false)}>
           {Array.from({ length: n }, (_, b) => <div key={b} aria-hidden className="planche-bande" style={{ width: large, height: haut, left: b * (large + ecart), rotate: `${b ? incline : -incline}deg` }} />)}
           <ul ref={liste}>
             {ordre.map((p, j) => { const c = cases[j % f.parBande], porte = p && glisse?.id === p.id; return p && (

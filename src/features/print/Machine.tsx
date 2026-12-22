@@ -6,7 +6,7 @@ import { Decor } from '@/components/Decor';
 import { audio } from '@/lib/audio/moteur';
 import { impression, papier as sonPapier, type Repere } from '@/lib/audio/bruitages';
 import { useEcran } from '@/lib/ecran';
-import { aller } from '@/lib/etapes';
+import { aller, quandParti } from '@/lib/etapes';
 import { graineDe, reglage } from '@/lib/film/presets';
 import { famille } from '@/lib/police';
 import { useCadeau } from '@/lib/cadeau';
@@ -50,10 +50,10 @@ export function Machine() {
   useEffect(() => { if (mot) void Promise.all([police('pinyon'), police('patrick'), police('xanh')]); }, [mot]);
   useEffect(() => {
     let vivant = true;
-    void document.fonts.load(`40px "${famille('--police-tampon')}"`, legende).catch(() => {}).then(() => {
+    void document.fonts.load(`40px "${famille('--police-tampon')}"`, legende).catch(() => {}).then(() => quandParti(() => {
       if (!vivant) return;
       bandes.current.forEach((b, k) => { if (!b) return; const c = rendreBande(k, 0.4); c.className = 'absolute inset-0 h-full w-full'; b.querySelector('canvas')?.remove(); b.prepend(c); });
-    });
+    }));
     return () => { vivant = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- les photos ne changent pas pendant l'impression
   }, [photos, film, legende]);
@@ -135,7 +135,7 @@ export function Machine() {
             <span aria-hidden className="pointer-events-none absolute inset-0 bg-[#F6F1E2]" />
           </div>
         ))}
-        <canvas ref={bac} aria-hidden className="pointer-events-none absolute shadow-[0_-3px_8px_rgb(20_14_8/.45)]" style={{ left: X + 28, top: Y + T - bacH - 14 }} />
+        <canvas ref={bac} data-foyer aria-hidden className="pointer-events-none absolute shadow-[0_-3px_8px_rgb(20_14_8/.45)]" style={{ left: X + 28, top: Y + T - bacH - 14 }} />
         {fini && mot && <button type="button" onClick={() => { froisser(); setDos(true); setEnMain(0); }} className="mot-cadeau" style={{ left: W / 2, top: Y + T - 14 - bacH / 2 }}>{t('giftWaiting')}</button>}
       </div>
       <p role="status" className="sr-only">{fini ? t('oneEach') : t('printing')}</p>

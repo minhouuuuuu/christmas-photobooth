@@ -1,7 +1,9 @@
 import { expect, test, type Page } from '@playwright/test';
 
 const nomme = (page: Page, name: string) => page.getByRole('button', { name, exact: true }), F = (...l: number[]) => l.map((n) => `public/paintings/opt/bg-${n}-900.webp`);
-async function importer(page: Page, l: string[]) { await page.goto('/'); await page.locator('footer').waitFor(); await page.locator('input[type=file][multiple]').setInputFiles(l); await expect(page.getByRole('button', { name: /^Tấm \d$/ })).toHaveCount(l.length); await page.waitForTimeout(400); }
+/** La fin du passage entre deux étapes : avant, rien ne se touche. */
+async function repos(page: Page) { await expect(page.locator('main[data-etape="review"]')).toBeVisible(); await page.waitForFunction(() => !document.documentElement.dataset.sens); await page.waitForTimeout(150); }
+async function importer(page: Page, l: string[]) { await page.goto('/'); await page.locator('.prelude').waitFor({ state: 'detached' }); await page.locator('input[type=file][multiple]').setInputFiles(l); await expect(page.getByRole('button', { name: /^Tấm \d$/ })).toHaveCount(l.length); await repos(page); }
 /** La couleur moyenne de chaque photo, dans l'ordre affiché : de quoi les reconnaître. */
 const photos = (page: Page) => page.getByRole('button', { name: /^Tấm \d$/ }).evaluateAll((l) => l.map((b) => { const v = document.createElement('canvas'); v.width = v.height = 1; const g = v.getContext('2d')!; g.imageSmoothingQuality = 'high'; g.drawImage(b.querySelector('canvas')!, 0, 0, 1, 1); return [...g.getImageData(0, 0, 1, 1).data].slice(0, 3).join(); }));
 /** Un vrai glissement : au doigt sur téléphone, à la souris sinon. */
@@ -43,5 +45,5 @@ test('recadrer une photo, puis tout reprendre en deux appuis', async ({ page }) 
 test('déplacer une photo après coup garde la décoration', async ({ page, isMobile }) => {
   test.setTimeout(60_000); const decorer = async () => { await nomme(page, 'In ảnh').click(); await page.locator('[data-fini="true"]').waitFor({ timeout: 15_000 }); await nomme(page, 'Trang trí').click(); await page.locator('[data-composition]').waitFor(); };
   await importer(page, F(5, 6, 9, 11)); const [a, b, c, d] = await photos(page); await decorer(); await nomme(page, 'Ngang').click(); await page.getByRole('textbox', { name: 'Dòng chữ dưới dải ảnh' }).fill('Đà Lạt'); await nomme(page, 'Quay lại').click();
-  await page.waitForTimeout(500); await glisser(page, isMobile, 'Tấm 1', 'Tấm 3'); expect(await photos(page)).toEqual([b, c, a, d]); await decorer(); await expect(nomme(page, 'Ngang')).toHaveAttribute('aria-pressed', 'true'); await expect(page.getByRole('textbox', { name: 'Dòng chữ dưới dải ảnh' })).toHaveValue('Đà Lạt');
+  await repos(page); await glisser(page, isMobile, 'Tấm 1', 'Tấm 3'); expect(await photos(page)).toEqual([b, c, a, d]); await decorer(); await expect(nomme(page, 'Ngang')).toHaveAttribute('aria-pressed', 'true'); await expect(page.getByRole('textbox', { name: 'Dòng chữ dưới dải ảnh' })).toHaveValue('Đà Lạt');
 });

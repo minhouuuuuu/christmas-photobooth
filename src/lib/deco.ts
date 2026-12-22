@@ -10,7 +10,9 @@ export const useDeco = create<Deco>(() => ({ h: null, selection: null, verso: nu
 export const scene = () => useDeco.getState().h?.present ?? null;
 
 export const ouvrirScene = (s: Scene) => useDeco.setState({ h: debuter(s), selection: null, verso: null });
-export const fermerScene = () => useDeco.setState({ h: null, selection: null, verso: null });
+export const fermerScene = () => { derniereVue.scene = derniereVue.toile = null; useDeco.setState({ h: null, selection: null, verso: null }); };
+/** Ce que l'atelier vient d'afficher : l'écran suivant le montre tout de suite, en attendant sa propre image. */
+export const derniereVue: { scene: Scene | null; toile: HTMLCanvasElement | null } = { scene: null, toile: null };
 /** Une modification vaut une étape d'annulation. `cle` regroupe une rafale (frappe, curseur) en une seule. */
 let derniere: { cle: string; t: number } | null = null;
 export function modifier(f: (s: Scene) => Scene, cle?: string) {

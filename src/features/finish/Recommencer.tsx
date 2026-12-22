@@ -9,7 +9,7 @@ import { useStudio, vider } from '@/lib/studio';
 /** Une nouvelle séance efface les photos. On ne le demande que si rien n'a encore été enregistré. */
 export function useRecommencer(garder: () => Promise<boolean>) {
   const t = useTranslations(), [ouvert, setOuvert] = useState(false);
-  const partir = () => { vider(); aller('booth'); };
+  const partir = () => { if (!aller('booth', { avec: vider })) vider(); };
   return {
     recommencer: () => (useStudio.getState().sauvee ? partir() : setOuvert(true)),
     demande: ouvert && (

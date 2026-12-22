@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useLayoutEffect, useRef } from 'react';
+import { quandParti } from '@/lib/etapes';
 import { tirer, type Photo } from '@/lib/film/film';
 import { reglage, type FilmId } from '@/lib/film/presets';
 import type { CadreId } from '@/lib/scene/cadres';
@@ -16,7 +17,7 @@ import { toile as creerToile } from '@/lib/skins/skins';
 
 // Les vignettes se rendent une par une, entre deux images : le geste en cours reste fluide.
 const file: (() => void)[] = []; let tourne = false;
-function enFile(f: () => void) { file.push(f); if (tourne) return; tourne = true; const suivant = () => { file.shift()?.(); if (file.length) requestAnimationFrame(suivant); else tourne = false; }; requestAnimationFrame(suivant); }
+function enFile(f: () => void) { file.push(f); if (tourne) return; tourne = true; const suivant = () => { file.shift()?.(); if (file.length) requestAnimationFrame(suivant); else tourne = false; }; quandParti(suivant); }
 
 function Dessin({ w, h, faire, cle }: { w: number; h: number; cle: string; faire: (c: CanvasRenderingContext2D, w: number, h: number) => void | Promise<void> }) {
   const ref = useRef<HTMLCanvasElement>(null), f = useRef(faire);

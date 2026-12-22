@@ -1,7 +1,8 @@
 'use client';
 import { useTranslations } from 'next-intl';
-import { useCallback, useEffect, useMemo, useRef } from 'react';
-import { changerPose, supprimer, useDeco } from '@/lib/deco';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
+import { changerPose, derniereVue, supprimer, useDeco } from '@/lib/deco';
+import { quandParti } from '@/lib/etapes';
 import { toile } from '@/lib/scene/disposition';
 import { dessinerVerso, drawScene, ordre, ratioItem, type Element } from '@/lib/scene/dessiner';
 import { FORMES } from '@/lib/scene/formats';
@@ -29,10 +30,17 @@ export function Toile({ scene: s, w, h }: { scene: Scene; w: number; h: number }
     if (verso !== null && x.strips[verso]) {
       const f = FORMES[x.format], e = Math.min((c.height * 0.96) / f.h, (c.width * 0.96) / f.w), v = dessinerVerso(x.strips[verso], x.format, tampon, e);
       g.save(); g.shadowColor = 'rgba(38,40,29,.45)'; g.shadowBlur = 18; g.shadowOffsetY = 8; g.drawImage(v, (c.width - v.width) / 2, (c.height - v.height) / 2); g.restore();
-    } else drawScene(g, x, r, c.width / tw);
+    } else { drawScene(g, x, r, c.width / tw); derniereVue.scene = x; derniereVue.toile = c; }
+    c.style.opacity = '1';
   }, [s, r, W, H, tw, verso, tampon]);
+  // retour de l'écran final : la composition est déjà là pendant le passage
+  useLayoutEffect(() => {
+    const c = cv.current!, { scene: x, toile: v } = derniereVue; if (x !== s || !v || v === c) return;
+    c.width = v.width; c.height = v.height; c.getContext('2d')!.drawImage(v, 0, 0); c.style.opacity = '1';
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- une fois, à l'arrivée
+  }, []);
 
-  useEffect(() => { let vivant = true; const id = requestAnimationFrame(() => dessiner()); void preparer(s).then(() => { if (vivant && !saisie.current) dessiner(); }); return () => { vivant = false; cancelAnimationFrame(id); }; }, [dessiner, s]);
+  useEffect(() => { let vivant = true; const annuler = quandParti(() => dessiner()); void preparer(s).then(() => quandParti(() => { if (vivant && !saisie.current) dessiner(); })); return () => { vivant = false; annuler(); }; }, [dessiner, s]);
 
   const choisi = verso === null ? ordre(s).find((i) => i.id === selection) : undefined;
   const poserCadre = useCallback((i: Element, enCours = false) => {
@@ -89,7 +97,7 @@ export function Toile({ scene: s, w, h }: { scene: Scene; w: number; h: number }
   }
   return (
     <div className="pointer-events-auto relative" style={{ width: W, height: H }} onKeyDown={clavier}>
-      <canvas ref={cv} tabIndex={0} role="img" aria-label={t('composition')} data-composition className={`block touch-none ${s.canvas === 'alone' || verso !== null ? '' : 'shadow-[0_2px_4px_rgb(38_40_29/.35),-8px_18px_38px_rgb(38_40_29/.4)]'}`} style={{ width: W, height: H }} onPointerDown={(e) => bas(e)} onPointerMove={bouger} onPointerUp={haut} onPointerCancel={haut} />
+      <canvas ref={cv} tabIndex={0} role="img" aria-label={t('composition')} data-composition data-foyer className={`block touch-none opacity-0 transition-opacity duration-200 ${s.canvas === 'alone' || verso !== null ? '' : 'shadow-[0_2px_4px_rgb(38_40_29/.35),-8px_18px_38px_rgb(38_40_29/.4)]'}`} style={{ width: W, height: H }} onPointerDown={(e) => bas(e)} onPointerMove={bouger} onPointerUp={haut} onPointerCancel={haut} />
       {choisi && (
         <div ref={cadre} className="pointer-events-none absolute left-0 top-0 border border-papier outline outline-1 outline-seine">
           <button ref={bouton} type="button" aria-label={t('handle')} className="pointer-events-auto absolute left-1/2 top-1/2 grid size-11 touch-none place-items-center" onPointerDown={(e) => bas(e, true)} onPointerMove={bouger} onPointerUp={haut} onPointerCancel={haut}><i className="block size-4 rounded-full border-2 border-papier bg-seine shadow" /></button>

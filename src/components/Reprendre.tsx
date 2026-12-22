@@ -9,5 +9,5 @@ import { Bouton } from './Bouton';
 export function Reprendre({ variante, className }: { variante: 'secondaire' | 'discret'; className?: string }) {
   const t = useTranslations(), { photos, sauvee } = useStudio(), [sur, setSur] = useState(false), depuis = useRef(0);
   useEffect(() => { if (!sur) return; const id = setTimeout(() => setSur(false), 3500); return () => clearTimeout(id); }, [sur]);
-  return <Bouton variante={variante} className={className} onClick={() => { const t0 = performance.now(); if (!sur && !sauvee) { depuis.current = t0; setSur(true); return; } if (sur && t0 - depuis.current < 400) return; vider(); aller('booth'); }}><span aria-live="polite">{sur ? t('startOverSure', { n: photos.filter(Boolean).length }) : t('startOver')}</span></Bouton>;
+  return <Bouton variante={variante} className={className} onClick={() => { const t0 = performance.now(); if (!sur && !sauvee) { depuis.current = t0; setSur(true); return; } if (sur && t0 - depuis.current < 400) return; if (!aller('booth', { avec: vider })) vider(); }}><span aria-live="polite">{sur ? t('startOverSure', { n: photos.filter(Boolean).length }) : t('startOver')}</span></Bouton>;
 }

@@ -130,7 +130,7 @@ scripts/          préparation des images et du son, captures d'écran
 
 Quatre choix expliquent le reste :
 
-- **Une seule adresse.** Les étapes sont une petite machine à états reliée à l'historique : le bouton retour du téléphone recule d'une étape.
+- **Une seule adresse.** Les étapes sont une petite machine à états reliée à l'historique : le bouton retour du téléphone recule d'une étape. Le mouvement entre deux étapes utilise les View Transitions du navigateur (`src/lib/etapes.ts`).
 - **L'horloge audio commande tout.** Décompte, déclenchements et chute des bandes suivent les mêmes repères.
 - **Une seule fonction dessine une composition**, `drawScene`, à l'écran comme à l'export. Les positions vont de 0 à 1, jamais en pixels.
 - **Le hasard a une graine.** La même photo garde le même grain, et la même composition redonne la même image.

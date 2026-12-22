@@ -94,11 +94,9 @@ export function Studio({ geo, pret, prendre }: Props) {
         finApercu = plan.photos[k] + duree;
       },
       surFin() {
-        arret.current = null; setEtat('repos'); setChiffre(0);
-        const { photos: prises } = useStudio.getState();
-        if (prises.some((p) => !p)) return;                // une image n'est jamais arrivée : on peut compléter
-        s.regler({ cibles: null, auto: enMusique });
-        aller('review');
+        arret.current = null; const ranger = () => { setEtat('repos'); setChiffre(0); };
+        if (useStudio.getState().photos.some((p) => !p)) { ranger(); return; }                // une image n'est jamais arrivée : on peut compléter
+        aller('review', { avec: () => { ranger(); s.regler({ cibles: null, auto: enMusique }); } });
       },
     });
   }
@@ -120,7 +118,7 @@ export function Studio({ geo, pret, prendre }: Props) {
 
   return (
     <div data-seance={etat} data-ecart-max={s.ecarts.length ? Math.max(...s.ecarts).toFixed(1) : undefined}>
-      <div className="pointer-events-none absolute overflow-hidden" style={vitre}>
+      <div data-foyer className="pointer-events-none absolute overflow-hidden" style={vitre}>
         {carre && <><i className="absolute inset-y-0 left-0 w-[12.5%] bg-encre/70" /><i className="absolute inset-y-0 right-0 w-[12.5%] bg-encre/70" /></>}
         {/* eslint-disable-next-line @next/next/no-img-element -- image locale de la personne */}
         {modele && <div className={`absolute inset-y-0 overflow-hidden ${carre ? 'inset-x-[12.5%]' : 'inset-x-0'} transition-opacity duration-200`} style={{ opacity: chiffre ? s.voile * 0.4 : s.voile }}><img key={modele.id} src={modele.url} alt="" data-modele className="h-full w-full object-cover" style={styleCadre(modele.placement)} /></div>}
@@ -137,7 +135,7 @@ export function Studio({ geo, pret, prendre }: Props) {
       {/* téléphone : le chiffre se pose sur le bois, près de l'objectif, pour ne couvrir aucun visage */}
       {chiffre > 0 && geo.mob && <span key={chiffre} className="chiffre chiffre-haut" style={{ top: v.y / 2 + 2, width: Math.min(92, v.y - 18), fontSize: Math.min(92, v.y - 18) * 0.68 }}>{chiffre}</span>}
 
-      <div className="sur-sombre absolute inset-x-0 bottom-0 flex flex-col items-center px-3 pb-[max(14px,env(safe-area-inset-bottom))]" style={{ top: v.y + v.h + 10 }}>
+      <div className="entree-douce sur-sombre absolute inset-x-0 bottom-0 flex flex-col items-center px-3 pb-[max(14px,env(safe-area-inset-bottom))]" style={{ top: v.y + v.h + 10 }}>
         {etat === 'seance' ? (
           <>
             <button type="button" title={t('otherPose')} onClick={() => setPoses((l) => l.map((p, k) => (k === cases[i] ? autrePose(s.guide, l) : p)))} className="titre-pose" disabled={!actuelle || !!modele}>{modele ? t('photoN', { n: prochaine + 1 }) : nom(actuelle) || t('look')}</button>
@@ -175,7 +173,7 @@ export function Studio({ geo, pret, prendre }: Props) {
         </div>
       </div>
       <p role="status" className="sr-only">{etat === 'seance' ? `${nom(actuelle)} ${chiffre || ''}` : ''}</p>
-      {etat !== 'seance' && <button type="button" onClick={() => setModeles(true)} className="etiquette etiquette-action a-cote-du-retour"><ImageUp aria-hidden size={18} strokeWidth={1.5} />{t('refs')}{fournis > 0 && ` ${fournis}/${total}`}</button>}
+      {etat !== 'seance' && <button type="button" onClick={() => setModeles(true)} className="entree-douce etiquette etiquette-action a-cote-du-retour"><ImageUp aria-hidden size={18} strokeWidth={1.5} />{t('refs')}{fournis > 0 && ` ${fournis}/${total}`}</button>}
       {modeles && <Modeles surFermer={() => setModeles(false)} />}
       {erreurMusique && <p role="alert" className="etiquette absolute left-1/2 top-16 -translate-x-1/2">{t('badMusic')}</p>}
       <input ref={fichier} type="file" accept="audio/*" hidden onChange={(e) => { void recevoirMusique(e.target.files?.[0]); e.target.value = ''; }} />

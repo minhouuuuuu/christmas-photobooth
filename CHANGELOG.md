@@ -2,6 +2,17 @@
 
 Du plus récent au plus ancien. Tout ce qui suit date du 22 décembre 2026, version « avant Noël » du projet.
 
+## Passages entre les étapes et préchargement
+
+**Ajouté**
+- Chaque étape prolonge le zoom de l'entrée dans la cabine : on avance dans l'écran quitté, qui grossit vers son sujet puis s'efface, et le suivant attend derrière. Le bouton retour fait le mouvement inverse. Les navigateurs sans passage animé gardent un fondu, et le mouvement est retiré si la personne a réduit les animations.
+- Préchargement : une petite bande photo se révèle, case par case, tant que le tableau, la cabine et la vitrine ne sont pas peints. Une seconde au moins, sept au plus.
+
+**Changé**
+- L'écran final montre tout de suite la composition, pendant que l'image à enregistrer se prépare.
+- Les dessins lourds attendent que le mouvement soit parti, pour ne pas le figer sur un téléphone lent.
+- Importer huit photos modèles prenait une dizaine de secondes sur un appareil lent, contre un peu plus d'une maintenant : le viseur se fige pendant la lecture.
+
 ## Ordre des photos, cadrage, photos modèles et paroles
 
 **Ajouté**
@@ -137,11 +148,11 @@ Du plus récent au plus ancien. Tout ce qui suit date du 22 décembre 2026, vers
 
 ## État des tests
 
-À la fin de ce journal : 160 tests unitaires et 84 parcours Playwright, sur écran d'ordinateur et de téléphone simulés.
+À la fin de ce journal : 160 tests unitaires et 92 parcours Playwright, sur écran d'ordinateur et de téléphone simulés.
 
 | Mesure | Résultat | Limite fixée |
 | --- | --- | --- |
-| Retard maximal d'un déclenchement en musique | 15,9 ms | 50 ms |
+| Retard maximal d'un déclenchement en musique | 15,7 ms | 50 ms |
 | Pixels différents entre l'écran et l'export | 0,06 % | 1 % |
 | Requêtes contenant une photo, un prénom ou un message | 0 | 0 |
 

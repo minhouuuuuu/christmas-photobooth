@@ -8,6 +8,7 @@ import { ChoisirFond } from '@/components/ChoisirFond';
 import { Credit } from '@/components/Credit';
 import { FondImporte } from '@/components/Decor';
 import { Grain } from '@/components/Grain';
+import { dejaVu, Prelude } from '@/components/Prelude';
 import { Reglages } from '@/components/Reglages';
 import { Tableau } from '@/components/Tableau';
 import { APP_NAME } from '@/config';
@@ -40,6 +41,9 @@ export function Experience() {
   // l'ancien décor reste dessous pendant que le nouveau apparaît
   const decor: Couche = perso ? { cle: perso.id, url: perso.url } : { cle: tableau }, [couches, setCouches] = useState<Couche[]>([decor]);
   if (couches[couches.length - 1].cle !== decor.cle) setCouches([couches[couches.length - 1], decor]);
+  // le préchargement laisse la place quand le tableau affiché et la cabine sont peints
+  const [peint, setPeint] = useState<string | null>(null), [cabinePrete, setCabinePrete] = useState(false), [ouvert, setOuvert] = useState(dejaVu), douce = ouvert ? 'entree-douce' : 'opacity-0';
+  const cabinePeinte = useCallback(() => setCabinePrete(true), []), lever = useCallback(() => setOuvert(true), []), tableauPeint = useCallback(() => setPeint(decor.cle), [decor.cle]);
   const [feuille, setFeuille] = useState<'fond' | 'aide' | null>(null);
   const [geo, setGeo] = useState<Geometrie | null>(null);
   const [camera, setCamera] = useState<CaptureSource | null>(null);
@@ -109,12 +113,12 @@ export function Experience() {
   return (
     <main data-etape={etape} className="relative h-svh overflow-hidden bg-encre" style={{ '--accent': art.accent } as React.CSSProperties}>
       <h1 className="sr-only">{enseigne}</h1>
-      {couches.map((c, i) => { const entre = i ? 'fondu-tableau' : ''; return c.url ? <FondImporte key={c.cle} url={c.url} className={entre} /> : <Tableau key={c.cle} id={c.cle as TableauId} className={entre} />; })}
-      <Cabine ref={cabine} flux={camera?.flux ?? null} miroir={face === 'user'} film={film} enseigne={enseigne} actif={etape === 'home' || etape === 'booth'} surGeometrie={setGeo} />
+      {couches.map((c, i) => { const entre = i ? 'fondu-tableau' : ''; return c.url ? <FondImporte key={c.cle} url={c.url} className={entre} /> : <Tableau key={c.cle} id={c.cle as TableauId} className={entre} surPret={c.cle === decor.cle ? tableauPeint : undefined} />; })}
+      <Cabine ref={cabine} flux={camera?.flux ?? null} miroir={face === 'user'} film={film} enseigne={enseigne} actif={etape === 'home' || etape === 'booth'} surGeometrie={setGeo} surPret={cabinePeinte} />
       <Grain trou={etape === 'booth' && !enMouvement && geo ? { x: geo.cible.x + geo.cible.e, y: geo.cible.y + geo.cible.e, w: geo.cible.w - 2 * geo.cible.e, h: geo.cible.h - 2 * geo.cible.e } : undefined} />
 
       {accueil && geo && (
-        <div className="absolute flex -translate-x-1/2 flex-col items-center gap-2" style={{ left: geo.bouton.x, top: geo.bouton.y }}>
+        <div data-foyer className={`absolute flex -translate-x-1/2 flex-col items-center gap-2 ${douce}`} style={{ left: geo.bouton.x, top: geo.bouton.y }}>
           <Bouton variante="inverse" occupe={occupe !== null} onClick={entrer}>{t('enter')}</Bouton>
           <Bouton variante="discret" className="sur-sombre ombre-texte" onClick={() => importer.current?.click()}>{t('upload')}</Bouton>
           {occupe === 'camera' && <p role="status" className="etiquette tarde">{t('camAsk')}</p>}
@@ -129,16 +133,16 @@ export function Experience() {
       {etape === 'decorate' && <Atelier />}
       {etape === 'finish' && <Fin />}
 
-      <div className="absolute right-[max(12px,env(safe-area-inset-right))] top-[max(12px,env(safe-area-inset-top))]"><Reglages /></div>
+      <div className={`fixe-reglages absolute right-[max(12px,env(safe-area-inset-right))] top-[max(12px,env(safe-area-inset-top))] ${douce}`}><Reglages /></div>
 
-      {accueil && <button type="button" onClick={() => setOffrir(true)} className="etiquette etiquette-action absolute left-[max(12px,env(safe-area-inset-left))] top-[max(12px,env(safe-area-inset-top))]"><Gift aria-hidden size={16} strokeWidth={1.5} />{t('gift')}</button>}
+      {accueil && <button type="button" onClick={() => setOffrir(true)} className={`etiquette etiquette-action absolute left-[max(12px,env(safe-area-inset-left))] top-[max(12px,env(safe-area-inset-top))] ${douce}`}><Gift aria-hidden size={16} strokeWidth={1.5} />{t('gift')}</button>}
       {offrir && <Offrir tableau={tableau} surFermer={() => setOffrir(false)} />}
 
       {feuille === 'fond' && <ChoisirFond surFermer={() => setFeuille(null)} />}
       {feuille === 'aide' && <Coulisses depart="help" surFermer={() => setFeuille(null)} />}
 
       {accueil && (
-        <footer className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-3 pb-[max(12px,env(safe-area-inset-bottom))] sm:p-4">
+        <footer className={`absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-3 pb-[max(12px,env(safe-area-inset-bottom))] sm:p-4 ${douce}`}>
           <div className="flex items-end gap-2 max-sm:w-full max-sm:items-center max-sm:justify-between">
             <Credit className="flex min-h-11 items-center gap-1" />
             <button type="button" onClick={() => setFeuille('aide')} aria-label={t('help')} title={t('help')} className="etiquette etiquette-action !px-0 sm:!px-4"><CircleQuestionMark aria-hidden size={18} strokeWidth={1.5} /><span className="max-sm:hidden">{t('help')}</span></button>
@@ -149,7 +153,7 @@ export function Experience() {
       )}
 
       {etape !== 'home' && !enMouvement && (
-        <button type="button" aria-label={t('back')} onClick={() => history.back()} className="etiquette etiquette-action absolute left-[max(12px,env(safe-area-inset-left))] top-[max(12px,env(safe-area-inset-top))] !p-0"><ArrowLeft aria-hidden size={20} strokeWidth={1.5} /></button>
+        <button type="button" aria-label={t('back')} onClick={() => history.back()} className="fixe-retour etiquette etiquette-action absolute left-[max(12px,env(safe-area-inset-left))] top-[max(12px,env(safe-area-inset-top))] !p-0"><ArrowLeft aria-hidden size={20} strokeWidth={1.5} /></button>
       )}
       {etape === 'booth' && !enMouvement && geo && (
         <>
@@ -158,6 +162,7 @@ export function Experience() {
       )}
 
       {erreur && <PanneauCamera erreur={erreur} insiste={refus > 1} surReessai={entrer} surFichiers={recevoir} surFermer={() => setErreur(null)} />}
+      <Prelude pret={cabinePrete && (perso !== null || peint === decor.cle)} surDepart={lever} />
     </main>
   );
 }

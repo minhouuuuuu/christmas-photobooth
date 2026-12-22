@@ -98,6 +98,38 @@
 .ombre-texte { text-shadow: 0 1px 3px rgb(38 20 14 / .7); }
 .fondu-tableau { animation: apparait var(--fort) var(--courbe); }
 @keyframes apparait { from { opacity: 0; } }
+/* ce qui se pose sur la scène une fois qu'elle est là */
+.entree-douce { animation: monte 480ms var(--courbe) backwards; }
+@keyframes monte { from { opacity: 0; transform: translateY(10px); } }
+
+/* ---------- d'une étape à l'autre ----------
+   On avance dans l'écran quitté, qui grossit vers son sujet puis s'efface ; le suivant attend derrière. En revenant, le même mouvement à l'envers.
+   Rien ne se touche pendant ce temps : il finit donc dès que l'ancien écran a disparu. */
+::view-transition-group(*) { animation-duration: 420ms; }
+::view-transition-old(root), ::view-transition-new(root) { mix-blend-mode: normal; transform-origin: var(--foyer, 50% 45%); animation: none; }
+:root[data-sens="avant"]::view-transition-old(root) { z-index: 1; animation: franchir 640ms cubic-bezier(.5, 0, .3, 1) both; }
+:root[data-sens="arriere"]::view-transition-new(root) { animation: franchir 600ms cubic-bezier(.5, 0, .3, 1) reverse both; }
+@keyframes franchir { 34% { opacity: 1; } to { opacity: 0; transform: scale(1.6); } }
+.arrive { transform-origin: 50% 45%; animation: arrive 560ms var(--courbe) 140ms backwards; }
+@keyframes arrive { from { opacity: 0; transform: scale(.92); } }
+@keyframes efface { to { opacity: 0; } }
+/* ces deux boutons ne bougent pas : on les retrouve au même endroit partout */
+.fixe-reglages { view-transition-name: reglages; }
+.fixe-retour { view-transition-name: retour; }
+
+/* ---------- préchargement ---------- */
+.prelude { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; background: radial-gradient(circle at 50% 46%, #54402C, #2A2016 46%, #17120C 82%); transition: opacity 620ms var(--courbe); }
+.prelude[data-part] { opacity: 0; pointer-events: none; }
+.prelude-bande { display: grid; gap: 7px; width: 92px; padding: 9px 9px 26px; rotate: -3deg; background: #EFE5CB; box-shadow: 0 1px 2px rgb(0 0 0 / .5), -8px 16px 34px rgb(0 0 0 / .5); transition: scale 620ms cubic-bezier(.5, 0, .3, 1); }
+.prelude[data-part] > .prelude-bande { scale: 1.7; }
+.prelude-bande > span { display: block; background: #DCCBA2; }
+.prelude-bande svg { display: block; width: 100%; background: linear-gradient(160deg, #A98A5C, #6E5333); fill: #F1E6CA; animation: revele 2800ms linear infinite both; }
+@keyframes revele { from { opacity: 0; } 14%, 86% { opacity: 1; } to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  :root[data-sens="avant"]::view-transition-old(root), :root[data-sens="arriere"]::view-transition-new(root) { animation-duration: 160ms; animation-name: efface; }
+  .arrive, .entree-douce { animation: none; }
+  .prelude[data-part] > .prelude-bande { scale: 1; } .prelude-bande svg { animation: none; }
+}
 @media (max-width: 379px) { .barre { gap: 0; } }
 
 /* ---------- séance ---------- */
@@ -171,7 +203,7 @@
 /* écran final : l'image prend la place qui reste, les réglages ont leur hauteur naturelle */
 .fin { position: absolute; inset: 0; display: flex; flex-direction: column; padding-top: 64px; }
 .fin-image { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 10px 12px 14px; }
-.fin-image > img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.fin-image > :is(img, canvas) { max-width: 100%; max-height: 100%; object-fit: contain; }
 .panneau-fin { position: relative; flex: none; align-items: center; gap: 10px; padding: 16px 16px max(8px, env(safe-area-inset-bottom)); }
 .panneau-fin > .grid { max-width: 26rem; }
 @media (min-width: 900px) {

@@ -2,13 +2,15 @@
 import { Check } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import { useTranslations } from 'next-intl';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Bouton } from '@/components/Bouton';
 import { Decor } from '@/components/Decor';
-import { modifier, useDeco } from '@/lib/deco';
+import { derniereVue, modifier, useDeco } from '@/lib/deco';
+import { quandParti } from '@/lib/etapes';
 import { garderFichiers, partageable } from '@/lib/garder';
 import { dessinerVerso, enBlob, exporter } from '@/lib/scene/dessiner';
 import { mettreEnPage } from '@/lib/scene/creer';
+import { toile } from '@/lib/scene/disposition';
 import { dateCourte } from '@/lib/scene/legende';
 import { useLegende } from '@/lib/scene/useLegende';
 import { preparer, ressources } from '@/lib/scene/ressources';
@@ -17,6 +19,7 @@ import { useRecommencer } from './Recommencer';
 import { copierImage, Partager } from './Partager';
 
 const Coulisses = dynamic(() => import('../about/Coulisses').then((m) => m.Coulisses));
+const OMBRE = 'shadow-[0_2px_4px_rgb(38_40_29/.35),-8px_18px_38px_rgb(38_40_29/.4)]';
 type Pret = { cle: unknown; url: string; fichiers: File[]; partageable: boolean };
 
 export function Fin() {
@@ -29,17 +32,19 @@ export function Fin() {
   useEffect(() => {
     if (!s) return; let vivant = true, url = '';
     (async () => {
-      await preparer(s); await new Promise((ok) => setTimeout(ok, 30)); if (!vivant) return; const nom = `christmas-photobooth-${dateCourte(new Date())}`, transparent = s.canvas === 'alone';
+      await preparer(s); await new Promise<void>((ok) => quandParti(ok)); await new Promise((ok) => setTimeout(ok, 30)); if (!vivant) return; const nom = `christmas-photobooth-${dateCourte(new Date())}`, transparent = s.canvas === 'alone';
       const image = await enBlob(exporter(s, ressources(photos)), transparent ? 'image/png' : 'image/jpeg', 0.93), fichiers = [new File([image], `${nom}.${transparent ? 'png' : 'jpg'}`, { type: image.type })];
       // un mot écrit sur une seule bande : on n'enregistre pas le dos vide de l'autre
       const ecrits = s.strips.some((b) => b.back.message);
       if (dos) for (const [i, b] of s.strips.entries()) { if (ecrits && !b.back.message) continue; const v = await enBlob(dessinerVerso(b, s.format, tampon, 1), 'image/jpeg', 0.9); fichiers.push(new File([v], `${nom}-${t('flip').toLowerCase().replaceAll(' ', '-')}-${i + 1}.jpg`, { type: v.type })); }
-      if (!vivant) return; url = URL.createObjectURL(image); setPret({ cle: s, url, fichiers, partageable: partageable(fichiers) });
+      if (!vivant) return; url = URL.createObjectURL(image); const i = new Image(); i.src = url; await i.decode().catch(() => {}); if (!vivant) return; setPret({ cle: s, url, fichiers, partageable: partageable(fichiers) });
     })().catch(() => { if (vivant) setEtat('echec'); });
     return () => { vivant = false; if (url) setTimeout(() => URL.revokeObjectURL(url), 1000); };
   }, [s, photos, dos, t, essai, tampon]);
   useEffect(() => { if (etat !== 'garde') return; const id = setTimeout(() => setEtat(null), 2500); return () => clearTimeout(id); }, [etat]);
   const { recommencer, demande } = useRecommencer(garder);
+  // l'export prend parfois plus d'une seconde : d'ici là, la vue de l'atelier, dans la même boîte que l'image finale
+  const montrer = useCallback((c: HTMLCanvasElement | null) => { const v = derniereVue.toile; if (c && v) c.getContext('2d')!.drawImage(v, 0, 0, c.width, c.height); }, []);
   if (!s) return null;
   const attente = !pret || pret.cle !== s;
 
@@ -56,9 +61,10 @@ export function Fin() {
   return (
     <Decor id="bg-1">
       <div className="fin">
-        <div className="fin-image">
+        <div data-foyer className="fin-image">
+          {!pret && derniereVue.scene === s && <canvas ref={montrer} aria-hidden width={toile(s)[0] / 2} height={toile(s)[1] / 2} className={s.canvas === 'alone' ? '' : OMBRE} />}
           {/* eslint-disable-next-line @next/next/no-img-element -- blob local, à garder d'un appui long */}
-          {pret && <img src={pret.url} alt={t('composition')} className={`transition-opacity ${attente ? 'opacity-60' : ''} ${s.canvas === 'alone' ? '' : 'shadow-[0_2px_4px_rgb(38_40_29/.35),-8px_18px_38px_rgb(38_40_29/.4)]'}`} data-resultat />}
+          {pret && <img src={pret.url} alt={t('composition')} className={`transition-opacity ${attente ? 'opacity-60' : ''} ${s.canvas === 'alone' ? '' : OMBRE}`} data-resultat />}
         </div>
         <div className="panneau panneau-fin">
           <div className="puces" role="group" aria-label={t('size')}>{([['9:16', 'sizeStory'], ['4:5', 'sizePost'], ['1:1', 'sizeSquare']] as const).map(([c, nom]) => <button key={c} type="button" className="puce" aria-pressed={s.canvas === c} onClick={() => modifier((x) => mettreEnPage(x, { canvas: c }))}>{t(nom)}</button>)}</div>
