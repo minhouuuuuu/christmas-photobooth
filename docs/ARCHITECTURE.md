@@ -1,0 +1,145 @@
+# Comment fonctionne le code
+
+À lire avant de modifier le site. Ce document décrit l'état du 23 décembre 2026. Pour ce qui est fait, décidé ou à faire, voir [SUIVI.md](SUIVI.md).
+
+## En bref
+
+Next.js 16 (App Router), React 19, TypeScript strict, Tailwind 4, Zustand, zod, next-intl. Toutes les pages sont statiques. Le seul code exécuté côté serveur est `/api/avis`, qui transmet un avis par courriel. Il n'y a ni compte, ni base de données, ni brouillon : les photos vivent dans la mémoire de l'onglet, et un rechargement repart de l'accueil. Seuls la langue et le son sont gardés sur l'appareil.
+
+## Où modifier quoi
+
+| Pour changer | Aller dans |
+| --- | --- |
+| un texte de l'interface | `src/messages/{vi,fr,en}.json`, mêmes clés dans les trois |
+| les questions fréquentes, la présentation de l'auteur | `src/contenu/questions.json`, `auteur.json` |
+| le nom du site, les liens, l'habillage de Noël | `src/config.ts` |
+| couleurs, tailles, rayons | `src/app/tokens.css` |
+| boutons, panneaux, passages, préchargement | `src/app/globals.css` |
+| l'écart entre deux photos | `RYTHME` dans `src/lib/audio/tempo.ts` |
+| le passage de la chanson | `src/lib/audio/carte.json`, puis `pnpm extrait` |
+| une pellicule | `src/lib/film/presets.json` |
+| un cadre de bande | `src/lib/scene/cadres.ts` |
+| un sticker | `src/lib/scene/silhouettes.ts` |
+| un motif, une matière de fond | `src/lib/scene/motifs.ts`, `matieres.ts` |
+| la composition proposée au départ | `creerScene` et `garnir` dans `src/lib/scene/creer.ts` |
+| les poses proposées | `src/features/capture/poses.ts` |
+| un tableau | `src/lib/paintings/index.ts`, `scripts/tableaux.mjs`, `CREDITS.md` |
+| la durée du préchargement | les constantes en haut de `src/components/Prelude.tsx` |
+
+## Les étapes
+
+`src/lib/etapes.ts` contient une petite machine à états : `home → booth → review → print → decorate → finish`. L'adresse ne change jamais. Chaque étape est une entrée de l'historique, donc le bouton retour du téléphone recule d'une étape. L'impression fait exception : elle remplace l'entrée courante, car y revenir n'aurait pas de sens.
+
+- `aller(vers)` avance. Les passages permis sont dans `SUITES`.
+- Le mouvement entre deux étapes utilise les View Transitions du navigateur, vers l'élément marqué `data-foyer`. Entre l'accueil et la cabine, c'est la cabine elle-même qui fait le zoom.
+- `quandParti(f)` repousse un dessin lourd jusqu'à ce que le mouvement soit lancé. À utiliser pour tout ce qui dessine à l'arrivée sur un écran.
+
+`src/features/Experience.tsx` est le composant racine. Il monte l'écran de l'étape en cours, tient la caméra, lit le lien cadeau et renvoie à l'accueil s'il manque des photos.
+
+## Où vit l'état
+
+| Magasin | Contenu | Gardé sur l'appareil |
+| --- | --- | --- |
+| `lib/studio.ts` | la séance : photos, format, pellicule, modèles, mode | non |
+| `lib/deco.ts` | la composition et son historique, la sélection | non |
+| `lib/etapes.ts` | l'étape | non |
+| `lib/fonds.ts` | les images de fond importées, six au plus | non |
+| `lib/cadeau.ts` | le cadeau lu dans l'adresse | non |
+| `lib/preferences.ts` | langue, son, tableau de l'accueil | langue et son seulement |
+
+## Le préchargement
+
+`src/components/Prelude.tsx`, présent dans le HTML avant tout script. Quatre portraits sortent des cases d'une bande photo et trois anges musiciens arrivent de derrière, en CSS pur.
+
+Il s'efface quand le tableau et la cabine sont peints **et** que la scène a joué (2,3 s, ou 0,8 s si la personne a réduit les animations). Si les personnages ne chargent pas, il cesse de les attendre après 3 s. Quoi qu'il arrive, il part au bout de 7 s. Un appui l'écourte dès que la page est prête. Il ne se montre qu'une fois par chargement du site.
+
+`node scripts/decoupes.mjs` refait les découpes, sur Mac seulement. Si le compilateur Swift refuse le SDK par défaut, indiquer une version antérieure avec la variable `SDK`.
+
+## La cabine et la caméra
+
+`features/booth/` dessine la cabine en canvas (`dessin.ts`), calcule sa place (`geometrie.ts`) et fait l'avancée jusqu'au viseur. `features/capture/camera.ts` ouvre la caméra et range chaque erreur dans une des cinq catégories connues. Chacune a son message et une issue, l'import en dernier recours.
+
+Une photo est un canvas brut, **sans pellicule**. Elle est développée au moment d'être montrée, ce qui permet de changer de film plus tard.
+
+## La séance
+
+- `lib/audio/tempo.ts` : fonctions pures. `calendrier` place les photos sur un début ou un milieu de mesure, au plus près de l'écart visé (3,3 s, jamais moins de 2,8). Avec le morceau actuel, cela donne 3,33 s.
+- `features/capture/seance.ts` : `planMusique` et `planLibre` préparent les instants, `jouer` les exécute. **L'horloge audio est la seule horloge**, aucun `setTimeout` ne décide d'une photo. Sans audio, l'horloge du navigateur la remplace.
+- `priorite.photo` fige le viseur juste avant chaque photo, pour que le déclenchement parte à l'heure.
+- `lib/audio/pistes.ts` cherche l'extrait, puis le morceau entier, puis se contente d'un métronome.
+- `lib/audio/paroles.ts` lit les paroles si le fichier existait à la construction. Un vers qui commence moins de 1,5 s avant la fin n'est pas affiché.
+- `lib/audio/bruitages.ts` fabrique tous les bruits, sans fichier.
+
+## Les pellicules
+
+`lib/film/film.ts` développe une photo en WebGL2, avec un seul contexte pour tout le site. `repli.ts` refait le même calcul sans carte graphique : **une modification du shader se reporte dans les deux**, un test compare leurs hautes lumières.
+
+Le grain vient d'une graine tirée de l'identifiant de la photo : même photo, même grain, du viseur à l'export. `tirage` garde les photos développées à quelques largeurs fixes, dans une limite de mémoire. `tirageVoisin` rend une version approchante à montrer en attendant la bonne.
+
+## La composition
+
+Une composition est un objet `Scene`, décrit et validé dans `lib/scene/schema.ts`. Elle est sérialisable, et ses positions vont de 0 à 1, jamais en pixels.
+
+- `drawScene` (`dessiner.ts`) est la **seule** fonction qui dessine une composition, à l'écran comme à l'export. Tout nouvel élément passe par elle, sinon l'image enregistrée ne ressemble plus à l'écran.
+- `lib/deco.ts` modifie la scène. `modifier(f, cle)` compte une étape d'annulation ; une même `cle` regroupe une rafale, comme une frappe ou un curseur.
+- `disposition.ts` place les bandes, et délimite les visages et les légendes que les stickers posés automatiquement doivent éviter.
+- `formats.ts` : quatre formats, chacun en hauteur, en largeur, et parfois en carré.
+- `ressources.ts` prépare images et polices. Ce qui manque encore est sauté au dessin, puis ajouté.
+
+### Ce qui rend les gestes fluides
+
+Dessiner toute la composition prend plusieurs centaines de millisecondes dans le moteur de Safari. `features/decorate/Toile.tsx` l'évite ainsi :
+
+1. À la sélection, trois calques se préparent : ce qui est derrière l'élément, l'élément et son ombre, ce qui est devant.
+2. Pendant le geste ou la molette, seule la position des calques change, en CSS. **Aucun dessin.** Un test compte les appels et échoue au premier.
+3. Au relâchement, la scène est modifiée une fois, donc une seule étape d'annulation, puis redessinée.
+4. Un quart de tour, une flèche ou une annulation fait glisser la bande par le même moyen.
+
+Le papier des cadres est gardé par paliers de taille, les photos par largeur, et les vignettes des panneaux une fois pour toutes. Ce qui n'est pas prêt est montré dans une version voisine, puis affiné image par image.
+
+### Les panneaux
+
+`Panneaux.tsx` et `Vignettes.tsx`. Sur téléphone, un seul rayon est ouvert et ses dessins tiennent sur une rangée. Sur ordinateur, le panneau est à côté de la toile.
+
+## L'impression et la fin
+
+`features/print/Machine.tsx` fait sortir les bandes. Son et image suivent les mêmes repères, donnés par `impression` dans les bruitages.
+
+`features/finish/Fin.tsx` prépare les fichiers **avant** l'appui : Safari refuse d'ouvrir le partage si le geste a expiré. Sur iPhone, l'enregistrement passe par le menu du système, pour que l'image arrive dans Photos. Sur ordinateur, l'image est copiée, puis on choisit un réseau.
+
+## Le lien cadeau
+
+`lib/cadeau.ts`. Tout est dans la partie de l'adresse qui suit `#t=`, que les navigateurs n'envoient pas au serveur. À la lecture, le contenu est considéré comme hostile : au moindre écart, la cabine normale s'ouvre.
+
+## Les langues
+
+Le vietnamien est inclus dans la page, les deux autres langues se chargent à la demande (`lib/i18n/Langues.tsx`). Les données dessinées portent un `nom` dans l'ordre `[vi, fr, en]`, celui de `LANGUES`. La légende écrite automatiquement suit la langue tant que personne ne l'a réécrite.
+
+Deux tests veillent : `messages.test.ts` refuse un caractère vietnamien dans les textes français et anglais, `langues.spec.ts` parcourt le site de l'accueil à la fin dans ces deux langues.
+
+## Les tests
+
+| Suite | Contenu |
+| --- | --- |
+| `tests/unit/` | 15 fichiers Vitest : calculs, schémas, textes |
+| `tests/e2e/` | 11 fichiers Playwright, sur ordinateur (1440 × 900) et téléphone (390 × 844) |
+| `panneau.spec.ts` | joué aussi avec le moteur de Safari |
+| `seance.spec.ts`, test `@rythme` | mesure le retard de chaque photo. Toujours seul |
+| `son.spec.ts` | sauté si la musique n'est pas sur l'ordinateur |
+
+La caméra est simulée par Chrome. GitHub lance le style, la construction, les types et les tests unitaires à chaque push, mais pas Playwright.
+
+Les tests s'appuient sur des attributs du HTML : `data-etape`, `data-composition`, `data-fini`, `data-resultat`, entre autres. En retirer un casse des parcours.
+
+## Les scripts
+
+| Script | Rôle |
+| --- | --- |
+| `captures*.mjs` | captures des écrans aux tailles de contrôle, dans `captures/` (hors de Git). Le site doit tourner sur le port 3217 |
+| `planche-captures.mjs` | assemble plusieurs captures côte à côte |
+| `tableaux.mjs` | télécharge et décline les tableaux |
+| `decoupes.mjs`, `detoure.swift` | personnages du préchargement |
+| `extrait.mjs` | extrait musical (macOS) |
+| `partage.mjs` | image d'aperçu du site dans les messageries |
+
+Les pages `/dev`, `/dev/film` et `/dev/tempo` montrent les boutons, les pellicules sur dix tons de peau, et l'outil de tempo. Elles n'existent pas en production.

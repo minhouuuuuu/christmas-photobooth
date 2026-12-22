@@ -11,7 +11,7 @@ Il n'y a ni compte ni base de données : **aucune photo ne quitte l'appareil**. 
 ## Le parcours
 
 1. **Cabine** : le rideau s'ouvre et on entre jusqu'au viseur. Sans caméra, on peut importer ses photos, HEIC compris.
-2. **Séance** : huit poses calées sur la musique, ou sans musique (trois formats, minuteur réglable). Dix pellicules au choix, visibles en direct. Si on arrête en cours de route, ou si on revient à l'accueil, les photos prises restent. On peut importer une photo modèle par pose : elle apparaît en transparence dans le viseur, jamais sur la photo.
+2. **Séance** : huit poses calées sur la musique, une toutes les 3,3 secondes, ou sans musique (trois formats, minuteur réglable). Dix pellicules au choix, visibles en direct. Si on arrête en cours de route, ou si on revient à l'accueil, les photos prises restent. On peut importer une photo modèle par pose : elle apparaît en transparence dans le viseur, jamais sur la photo.
 3. **Planche** : les photos sont déjà dans leurs bandes. On les glisse pour changer l'ordre, on touche une photo pour la refaire ou la recadrer.
 4. **Impression** : les deux bandes sortent de la machine, une pour soi, une pour l'autre.
 5. **Décoration** : cadres de Noël, 65 stickers en silhouette dont on choisit la couleur, textes, message au dos. Les photos se rangent en hauteur, en largeur ou en carré, et la bande elle-même se déplace et se tourne. Côté fonds : 22 motifs, 9 matières, 12 tableaux, des couleurs unies, ou sa propre image, qu'on recadre, zoome et tourne.
@@ -84,6 +84,7 @@ La route `/api/avis` n'accepte que les envois venus du site, cinq par heure et p
 | `pnpm e2e` | tests Playwright avec caméra simulée. Lancer `pnpm build` avant |
 | `pnpm tableaux` | télécharge les tableaux du Met et régénère les images optimisées |
 | `pnpm extrait` | coupe et encode l'extrait musical (macOS) |
+| `node scripts/decoupes.mjs` | redécoupe les personnages du préchargement (macOS) |
 
 Les tests marqués `@rythme` mesurent le retard des déclenchements. Ils tournent seuls, car une machine chargée fausse la mesure.
 
@@ -106,7 +107,7 @@ Un push sur GitHub ne publie rien : `vercel.json` coupe les déploiements automa
 ```
 src/
   app/            page unique, présentation, crédits, envoi des avis, polices, styles. /dev : pages de contrôle, absentes en production
-  components/     boutons, feuilles, tuiles, tableau, choix du fond
+  components/     boutons, feuilles, tuiles, tableau, choix du fond, préchargement
   features/
     booth/        la cabine : dessin, géométrie, zoom d'entrée
     capture/      caméra, séance, guide de poses, déclencheur
@@ -128,6 +129,7 @@ src/
   messages/       vi, fr, en
 tests/            unitaires et de bout en bout
 scripts/          préparation des images et du son, captures d'écran
+docs/             fonctionnement du code, suivi du projet
 ```
 
 Quatre choix expliquent le reste :
@@ -146,7 +148,9 @@ Quatre choix expliquent le reste :
 
 ## Pour aller plus loin
 
-- [CHANGELOG.md](CHANGELOG.md) : ce qui a été fait, étape par étape, et ce qui reste à vérifier.
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) : comment fonctionne le code, et où modifier quoi.
+- [docs/SUIVI.md](docs/SUIVI.md) : où en est le projet, les décisions prises, ce qui reste à faire ou à vérifier.
+- [CHANGELOG.md](CHANGELOG.md) : ce qui a changé, étape par étape.
 - [CREDITS.md](CREDITS.md) : tableaux, polices et bibliothèques.
 
 Fait par [Nguyen Minh](https://nguyen-minh.dev).

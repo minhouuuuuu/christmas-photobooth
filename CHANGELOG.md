@@ -1,6 +1,26 @@
 # Journal des changements
 
-Du plus récent au plus ancien. Tout ce qui suit date du 22 décembre 2026, version « avant Noël » du projet.
+Du plus récent au plus ancien. Sauf date indiquée, tout date du 22 décembre 2026, version « avant Noël » du projet. L'état actuel, les mesures et les points ouverts sont dans [docs/SUIVI.md](docs/SUIVI.md).
+
+## Rotation sans attente, langues, rythme et préchargement (23 décembre 2026)
+
+**Ajouté**
+- Préchargement animé : quatre portraits de la Renaissance sortent des cases d'une bande photo, éclair après éclair, et trois anges musiciens arrivent de derrière. Un appui l'écourte. Sans animations si la personne les a réduites. Les cinq œuvres sont en CC0 et créditées, sur le site aussi.
+- Documentation : `CLAUDE.md` comme point d'entrée, `docs/ARCHITECTURE.md` et `docs/SUIVI.md`.
+
+**Changé**
+- 3,3 secondes entre deux photos en musique, au lieu de 4,5 environ. Les photos tombent sur un début ou un milieu de mesure. La photo prise s'affiche une seconde.
+- Les quarts de tour, les flèches et l'annulation font glisser la bande au lieu de la faire sauter.
+
+**Corrigé**
+- Tourner, agrandir ou glisser une bande suivait le doigt avec un fort retard : la composition entière était redessinée à chaque image. Seuls des calques bougent maintenant, et la toile se redessine au relâchement.
+- En français et en anglais, les cadres, les pellicules et l'exemple d'écriture gardaient leur nom vietnamien. La légende automatique suit aussi la langue. Un test parcourt tout le site dans les deux langues.
+- Un vers qui commençait juste avant la fin de la séance s'affichait sans qu'on ait le temps de le lire.
+
+| Temps par image en tournant une bande, moteur de Safari sur Mac | Avant | Après |
+| --- | --- | --- |
+| Médiane | 298 ms | 17 ms |
+| Pire image | 471 ms | 20 ms |
 
 ## Décoration sur téléphone : panneau refait, gestes sans attente
 
@@ -168,25 +188,3 @@ Du plus récent au plus ancien. Tout ce qui suit date du 22 décembre 2026, vers
 - Couleurs et tailles en variables, polices vérifiées pour le vietnamien, trois langues.
 - Quatre tableaux en trois tailles, AVIF et WebP.
 - Intégration continue : style, construction, types, tests unitaires.
-
-## État des tests
-
-À la fin de ce journal : 160 tests unitaires et 98 parcours Playwright, sur écran d'ordinateur et de téléphone simulés. Le panneau de décoration est aussi testé avec le moteur de Safari.
-
-| Mesure | Résultat | Limite fixée |
-| --- | --- | --- |
-| Retard maximal d'un déclenchement en musique | 15,7 ms | 50 ms |
-| Pixels différents entre l'écran et l'export | 0,06 % | 1 % |
-| Requêtes contenant une photo, un prénom ou un message | 0 | 0 |
-
-## Pas encore vérifié
-
-- Un vrai iPhone : caméra, son avec l'interrupteur silencieux, partage, enregistrement.
-- Safari, en dehors du panneau de décoration et des passages, vérifiés avec son moteur sur Mac.
-- Les navigateurs intégrés de Zalo, Messenger, Instagram et TikTok, y compris le passage du lien cadeau par ces applications.
-- Une vraie photo HEIC.
-- Le rendu des pellicules sur plusieurs carnations.
-
-## Prévu ensuite
-
-- Impression en PDF, vidéo de la séance, ciseaux pour découper ses propres stickers, historique des bandes, saison du Tết.
