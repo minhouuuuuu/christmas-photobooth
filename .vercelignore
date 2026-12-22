@@ -1,0 +1,21 @@
+# Ce fichier remplace .gitignore pour Vercel : l'extrait musical part avec le site, le morceau entier jamais.
+public/audio/music.mp3
+public/audio/LISEZ-MOI.txt
+.git
+.env*
+/.next
+/node_modules
+/out
+/coverage
+/test-results
+/playwright-report
+*.pem
+*.tsbuildinfo
+.DS_Store
+/.claude
+/refs
+/captures
+/docs
+/tests
+/scripts
+/MEGA_PROMPT.md

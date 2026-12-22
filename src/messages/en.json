@@ -127,5 +127,9 @@
   "giftNotice": "Your note is inside the link, this site never receives it. Anyone with the link can read it.",
   "giftPreview": "Preview",
   "giftWaiting": "There’s a note on the back",
-  "seeBack": "See the back"
+  "seeBack": "See the back",
+  "shareReady": "Photo copied. Pick a place, then paste it into your post.",
+  "shareFailed": "Your browser couldn't copy the photo. Save it, then add it to your post.",
+  "shareInstagram": "Instagram needs a file: the photo will be saved to your device.",
+  "shareOther": "Another app"
 }

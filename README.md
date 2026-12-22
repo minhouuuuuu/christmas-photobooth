@@ -15,7 +15,7 @@ Il n'y a ni compte, ni serveur, ni base de données : **aucune photo ne quitte l
 3. **Planche** : les photos sont déjà dans leurs bandes. On peut refaire, échanger ou recadrer chacune.
 4. **Impression** : les deux bandes sortent de la machine, une pour soi, une pour l'autre.
 5. **Décoration** : cadres de Noël, stickers découpés dans les tableaux, textes, fonds, message au dos.
-6. **Fin** : enregistrer ou partager l'image.
+6. **Fin** : enregistrer l'image ou la partager. Sur téléphone, le menu de partage du système l'envoie directement à Instagram, Zalo, Messenger ou TikTok. Sur ordinateur, elle est copiée, et il reste à la coller sur le réseau choisi.
 
 ### Offrir une cabine
 
@@ -42,7 +42,7 @@ Le morceau n'est pas dans le dépôt. Sans lui, la séance fonctionne avec un ba
 2. Régler le passage dans `src/lib/audio/carte.json` : tempo, premier temps, début et durée. La page `/dev/tempo` aide à trouver le tempo à l'oreille.
 3. Lancer `pnpm extrait`, qui crée `public/audio/extrait.m4a`.
 
-L'extrait est lui aussi ignoré par Git : **un déploiement fait depuis GitHub n'aura pas la musique**.
+L'extrait est lui aussi ignoré par Git.
 
 ## Commandes
 
@@ -56,6 +56,18 @@ L'extrait est lui aussi ignoré par Git : **un déploiement fait depuis GitHub n
 | `pnpm extrait` | coupe et encode l'extrait musical (macOS) |
 
 Les tests marqués `@rythme` mesurent le retard des déclenchements. Ils tournent seuls, car une machine chargée fausse la mesure.
+
+## Mise en ligne
+
+Le site est déployé sur Vercel depuis un ordinateur où l'extrait musical est présent :
+
+```bash
+pnpm dlx vercel deploy --prod
+```
+
+`.vercelignore` laisse partir l'extrait et retient le morceau entier. **Ne pas relier le projet Vercel au dépôt GitHub** : chaque push publierait une version sans musique.
+
+`node scripts/partage.mjs` régénère l'image montrée quand on colle l'adresse du site dans une messagerie.
 
 ## Organisation
 

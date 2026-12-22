@@ -127,5 +127,9 @@
   "giftNotice": "Ton mot est dans le lien, ce site ne le reçoit pas. Quiconque a le lien peut le lire.",
   "giftPreview": "Aperçu",
   "giftWaiting": "Un mot au dos",
-  "seeBack": "Voir le dos"
+  "seeBack": "Voir le dos",
+  "shareReady": "Image copiée. Choisis un réseau, puis colle-la dans ton message.",
+  "shareFailed": "Le navigateur n'a pas pu copier l'image. Enregistre-la, puis ajoute-la à ton message.",
+  "shareInstagram": "Instagram demande un fichier : l'image sera enregistrée sur ton appareil.",
+  "shareOther": "Autre application"
 }

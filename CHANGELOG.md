@@ -2,6 +2,15 @@
 
 Du plus récent au plus ancien. Tout ce qui suit date du 22 décembre 2026, version « avant Noël » du projet.
 
+## Partage et mise en ligne
+
+**Ajouté**
+- « Chia sẻ » est toujours présent sur l'écran de fin. Sur téléphone, il ouvre le menu de partage du système avec l'image jointe.
+- Sur ordinateur, aucun réseau n'accepte une image envoyée par un site. L'image est donc copiée, puis on choisit : Facebook, Messenger, Zalo, Threads, WhatsApp, X ou Instagram. Pour Instagram, qui demande un fichier, elle est enregistrée. Si la copie est refusée, on propose de l'enregistrer.
+- Les liens vers les réseaux ne contiennent ni photo, ni texte, ni lien cadeau.
+- L'adresse du site montre un aperçu avec image quand on la colle dans une messagerie.
+- Mise en ligne sur Vercel, avec l'extrait musical et sans le morceau entier.
+
 ## Lien cadeau et documentation
 
 **Ajouté**
@@ -70,7 +79,7 @@ Du plus récent au plus ancien. Tout ce qui suit date du 22 décembre 2026, vers
 
 ## État des tests
 
-À la fin de ce journal : 95 tests unitaires et 42 parcours Playwright, sur écran d'ordinateur et de téléphone simulés.
+À la fin de ce journal : 95 tests unitaires et 49 parcours Playwright, sur écran d'ordinateur et de téléphone simulés.
 
 | Mesure | Résultat | Limite fixée |
 | --- | --- | --- |
@@ -88,5 +97,4 @@ Du plus récent au plus ancien. Tout ce qui suit date du 22 décembre 2026, vers
 
 ## Prévu ensuite
 
-- Mise en ligne. L'extrait musical n'est pas dans Git : il faudra l'ajouter au déploiement.
 - Impression en PDF, vidéo de la séance, ciseaux pour découper ses propres stickers, historique des bandes, saison du Tết.

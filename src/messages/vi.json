@@ -127,5 +127,9 @@
   "giftNotice": "Lời nhắn nằm ngay trong đường dẫn, trang này không nhận được gì. Ai có đường dẫn đều đọc được.",
   "giftPreview": "Xem thử",
   "giftWaiting": "Có lời nhắn ở mặt sau",
-  "seeBack": "Xem mặt sau"
+  "seeBack": "Xem mặt sau",
+  "shareReady": "Đã chép ảnh. Chọn một nơi rồi dán ảnh vào.",
+  "shareFailed": "Trình duyệt chưa chép được ảnh. Hãy lưu ảnh rồi đăng lên nhé.",
+  "shareInstagram": "Instagram cần tệp ảnh: ảnh sẽ được lưu về máy.",
+  "shareOther": "Ứng dụng khác"
 }
