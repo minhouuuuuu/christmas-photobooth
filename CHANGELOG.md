@@ -2,6 +2,26 @@
 
 Du plus récent au plus ancien. Tout ce qui suit date du 22 décembre 2026, version « avant Noël » du projet.
 
+## Décoration sur téléphone : panneau refait, gestes sans attente
+
+**Changé**
+- « Màu phim » : les pellicules sur une seule ligne, les réglages juste en dessous. Un seul curseur à la fois, celui du réglage choisi. Un point marque ceux qu'on a modifiés.
+- « Nền » et « Sticker » : des rayons, puis une seule rangée de dessins. Le format et la disposition sont dessinés et tiennent sur une ligne. Le panneau garde la même hauteur d'un onglet à l'autre, sans vide en dessous.
+- Le fond de l'onglet choisi glisse jusqu'au suivant. Ce qui est choisi se place au milieu de sa rangée.
+- Derrière la barre de Safari, la page a la couleur de la feuille du bas : plus de bande sombre.
+- Décompte plus rapide : 3, 2, 1 sur les temps de la musique, environ une demi-seconde par chiffre au lieu d'une seconde. Le temps entre deux poses ne change pas, il suit les paroles. Sans musique, le minuteur est à trois secondes par défaut au lieu de cinq, et la photo s'affiche une seconde.
+
+**Corrigé**
+- Sur iPhone, les cases de « Nền » étaient séparées par de grands vides.
+- Changer le sens des photos figeait l'écran, comme revenir sur l'onglet « Khung ». Les photos développées, le papier des bandes et les vignettes sont maintenant gardés, et les autres sens se préparent pendant que rien ne bouge. L'ancienne composition passe à la nouvelle en fondu.
+- Changer de pellicule ne bloque plus : les photos se développent une par une.
+- Passages entre les étapes : la peinture et ce qui est posé dessus sont deux images séparées, que le téléphone déplace sans rien repeindre.
+
+| Plus long arrêt de l'image, moteur de Safari sur Mac | Avant | Après |
+| --- | --- | --- |
+| Changer le sens des photos | 218 ms | 19 ms |
+| Revenir sur « Khung » | 245 ms | 19 ms |
+
 ## Passages entre les étapes et préchargement
 
 **Mise en ligne**
@@ -151,7 +171,7 @@ Du plus récent au plus ancien. Tout ce qui suit date du 22 décembre 2026, vers
 
 ## État des tests
 
-À la fin de ce journal : 160 tests unitaires et 92 parcours Playwright, sur écran d'ordinateur et de téléphone simulés.
+À la fin de ce journal : 160 tests unitaires et 98 parcours Playwright, sur écran d'ordinateur et de téléphone simulés. Le panneau de décoration est aussi testé avec le moteur de Safari.
 
 | Mesure | Résultat | Limite fixée |
 | --- | --- | --- |
@@ -162,7 +182,7 @@ Du plus récent au plus ancien. Tout ce qui suit date du 22 décembre 2026, vers
 ## Pas encore vérifié
 
 - Un vrai iPhone : caméra, son avec l'interrupteur silencieux, partage, enregistrement.
-- Safari, sur ordinateur comme sur téléphone.
+- Safari, en dehors du panneau de décoration et des passages, vérifiés avec son moteur sur Mac.
 - Les navigateurs intégrés de Zalo, Messenger, Instagram et TikTok, y compris le passage du lien cadeau par ces applications.
 - Une vraie photo HEIC.
 - Le rendu des pellicules sur plusieurs carnations.
