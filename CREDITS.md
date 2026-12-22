@@ -2,7 +2,7 @@
 
 ## Tableaux
 
-Les douze œuvres sont en libre usage, sous licence CC0. Les fonds et les vignettes en sont tirés.
+Les douze œuvres des fonds et les cinq du préchargement sont en libre usage, sous licence CC0. Les fonds, les vignettes et les personnages découpés en sont tirés.
 
 [National Gallery of Art](https://www.nga.gov), Washington :
 
@@ -21,6 +21,14 @@ Les douze œuvres sont en libre usage, sous licence CC0. Les fonds et les vignet
 - Vincent van Gogh, *Roses*, 1890
 - Vincent van Gogh, *Oleanders*, 1888
 - Katsushika Hokusai, *Under the Wave off Kanagawa*, vers 1830-1832
+
+Les personnages du préchargement, National Gallery of Art, découpés par `scripts/decoupes.mjs` :
+
+- Master of the Saint Lucy Legend, *Mary, Queen of Heaven*, vers 1485-1500 : les trois anges musiciens
+- Sandro Botticelli, *Portrait of a Youth*, vers 1482-1485
+- Agnolo Bronzino, *Eleonora di Toledo*, vers 1560
+- Rogier van der Weyden, *Portrait of a Lady*, vers 1460
+- Raphael, *Bindo Altoviti*, vers 1515
 
 ## Dessins et sons
 

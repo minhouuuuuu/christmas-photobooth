@@ -23,6 +23,14 @@ export const TABLEAUX: Record<TableauId, Tableau> = {
   'bg-11': { id: 'bg-11', artiste: 'Vincent van Gogh', titre: 'Oleanders', date: '1888', musee: 'met', mobile: '50% 50%', bureau: '50% 35%', accent: '#5A6512' },
   'bg-12': { id: 'bg-12', artiste: 'Katsushika Hokusai', titre: 'Under the Wave off Kanagawa', date: 'c. 1830-32', musee: 'met', mobile: '28% 50%', bureau: '50% 60%', accent: '#1F4B7A' },
 };
+/** Les œuvres d'où viennent les personnages du préchargement, découpés par scripts/decoupes.mjs. National Gallery of Art. */
+export const PRELUDE = [
+  ['Master of the Saint Lucy Legend', 'Mary, Queen of Heaven', 'c. 1485-1500'],
+  ['Sandro Botticelli', 'Portrait of a Youth', 'c. 1482-85'],
+  ['Agnolo Bronzino', 'Eleonora di Toledo', 'c. 1560'],
+  ['Rogier van der Weyden', 'Portrait of a Lady', 'c. 1460'],
+  ['Raphael', 'Bindo Altoviti', 'c. 1515'],
+] as const;
 export const LARGEURS = [900, 1600, 2560] as const;
 export const flou = (id: TableauId) => flous[id];
 export const source = (id: TableauId, largeur: (typeof LARGEURS)[number], format: 'avif' | 'webp') => `/paintings/opt/${id}-${largeur}.${format}`;

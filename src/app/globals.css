@@ -123,18 +123,51 @@
 .fixe-retour { view-transition-name: retour; }
 
 /* ---------- préchargement ---------- */
-.prelude { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; background: radial-gradient(circle at 50% 46%, #54402C, #2A2016 46%, #17120C 82%); transition: opacity 620ms var(--courbe); }
+.prelude { --u: min(1svh, 1.9vw); position: fixed; inset: 0; z-index: 60; overflow: hidden; background: radial-gradient(circle at 50% 46%, #54402C, #2A2016 46%, #17120C 82%); transition: opacity 760ms cubic-bezier(.6, 0, .3, 1); }
 .prelude[data-part] { opacity: 0; pointer-events: none; }
-.prelude-bande { display: grid; gap: 7px; width: 92px; padding: 9px 9px 26px; rotate: -3deg; background: #EFE5CB; box-shadow: 0 1px 2px rgb(0 0 0 / .5), -8px 16px 34px rgb(0 0 0 / .5); transition: scale 620ms cubic-bezier(.5, 0, .3, 1); }
-.prelude[data-part] > .prelude-bande { scale: 1.7; }
-.prelude-bande > span { display: block; background: #DCCBA2; }
-.prelude-bande svg { display: block; width: 100%; background: linear-gradient(160deg, #A98A5C, #6E5333); fill: #F1E6CA; animation: revele 2800ms linear infinite both; }
-@keyframes revele { from { opacity: 0; } 14%, 86% { opacity: 1; } to { opacity: 0; } }
+/* Tout ce qui bouge n'utilise que transform et opacity : la carte graphique joue la scène pendant que la page se peint derrière. */
+.prelude-monde { position: absolute; left: 50%; top: 50%; width: 0; height: 0; animation: approche 3600ms cubic-bezier(.2, .6, .3, 1) both; }
+.prelude-rayons { position: absolute; left: 50%; top: 50%; width: calc(150 * var(--u)); height: calc(150 * var(--u)); margin: calc(-75 * var(--u)); stroke: #E2BE72; stroke-width: 1.1; animation: rayonne 26s linear both; }
+.prelude-bande { position: absolute; left: calc(-11.2 * var(--u)); top: calc(-37 * var(--u)); display: grid; gap: calc(1.4 * var(--u)); width: calc(22.4 * var(--u)); padding: calc(1.7 * var(--u)) calc(1.7 * var(--u)) calc(5 * var(--u)); background: #EFE5CB; box-shadow: 0 1px 2px rgb(0 0 0 / .5), calc(-1 * var(--u)) calc(2.4 * var(--u)) calc(5 * var(--u)) rgb(0 0 0 / .5); transform: rotate(-3deg); transition: transform 760ms cubic-bezier(.6, 0, .3, 1); }
+.prelude[data-part] .prelude-bande { transform: rotate(0deg) scale(2.6); }
+/* une case : le fond de couleur, le personnage qui en sort par le haut, l'éclair */
+.prelude-case { position: relative; aspect-ratio: 4 / 3; background: #D3C096; animation: attend 900ms ease-in-out infinite alternate; }
+.prelude-case::before, .prelude-case::after { content: ''; position: absolute; inset: 0; background: var(--teinte); opacity: 0; }
+.prelude-case::after { inset: calc(-1 * var(--u)); background: radial-gradient(#FFF, rgb(255 246 230 / .9) 45%, transparent 72%); }
+.prelude-case > picture { position: absolute; inset: -46% 0 0; z-index: 1; overflow: hidden; }
+.prelude-case img { position: absolute; bottom: 0; left: 50%; width: 106%; max-width: none; margin-left: -53%; opacity: 0; transform-origin: 50% 100%; }
+.prelude[data-joue] .prelude-case { animation: none; }
+.prelude[data-joue] .prelude-case::before { animation: montre 1ms calc(var(--n) * 230ms + 60ms) both; }
+.prelude[data-joue] .prelude-case::after { z-index: 2; animation: eclair 420ms calc(var(--n) * 230ms) ease-out both; }
+.prelude[data-joue] .prelude-case img { animation: jaillit 520ms calc(var(--n) * 230ms + 60ms) cubic-bezier(.2, 1.35, .4, 1) both; }
+/* un ange : le cadre s'écarte à la fin, l'image du milieu flotte, celle du dedans arrive de derrière nous */
+.ange { position: absolute; transition: transform 760ms cubic-bezier(.6, 0, .4, 1); }
+.ange > picture { display: block; animation: flotte 2600ms ease-in-out infinite alternate; }
+.ange img { display: block; height: 100%; width: auto; max-width: none; opacity: 0; }
+.ange > picture, .ange img { height: 100%; }
+.prelude[data-joue] .ange img { will-change: transform; animation: vole 1250ms var(--quand) cubic-bezier(.16, 1, .3, 1) both; }
+.ange-flute { --quand: 160ms; --de: translate(-70%, -60%) rotate(-24deg) scale(1.7); left: calc(-41 * var(--u)); top: calc(-46 * var(--u)); height: calc(38 * var(--u)); }
+.ange-vielle { --quand: 340ms; --de: translate(95%, -34%) rotate(22deg) scale(2.3); left: calc(8 * var(--u)); top: calc(-45 * var(--u)); height: calc(60 * var(--u)); }
+.ange-luth { --quand: 560ms; --de: translate(-120%, 40%) rotate(-26deg) scale(2.5); left: calc(-37 * var(--u)); top: calc(-11 * var(--u)); height: calc(58 * var(--u)); }
+.ange-vielle > picture { animation-duration: 3100ms; animation-direction: alternate-reverse; }
+.prelude[data-part] .ange-flute { transform: translate(-60vw, -30svh) scale(1.5); }
+.prelude[data-part] .ange-vielle { transform: translate(62vw, -14svh) rotate(8deg) scale(1.9); }
+.prelude[data-part] .ange-luth { transform: translate(-64vw, 22svh) rotate(-8deg) scale(2.1); }
+@media (max-aspect-ratio: 3/4) { .ange-flute { left: calc(-30 * var(--u)); top: calc(-47 * var(--u)); height: calc(34 * var(--u)); } .ange-vielle { left: calc(7 * var(--u)); top: calc(-46 * var(--u)); height: calc(48 * var(--u)); } .ange-luth { left: calc(-33 * var(--u)); top: calc(-2 * var(--u)); height: calc(51 * var(--u)); } }
+@keyframes approche { from { transform: scale(.92); } to { transform: none; } }
+@keyframes rayonne { from { opacity: 0; transform: scale(.55) rotate(-8deg); } 3% { opacity: .5; } to { opacity: .5; transform: scale(1.1) rotate(26deg); } }
+@keyframes attend { from { opacity: 1; } to { opacity: .72; } }
+@keyframes montre { to { opacity: 1; } }
+@keyframes eclair { from { opacity: 0; } 14% { opacity: 1; } to { opacity: 0; } }
+@keyframes jaillit { from { opacity: 0; transform: translateY(46%) scale(.72); } 30% { opacity: 1; } to { opacity: 1; transform: none; } }
+@keyframes vole { from { opacity: 0; transform: var(--de); } 22% { opacity: 1; } to { opacity: 1; transform: none; } }
+@keyframes flotte { from { transform: translateY(-1.1%) rotate(-.7deg); } to { transform: translateY(1.1%) rotate(.7deg); } }
 @media (prefers-reduced-motion: reduce) {
   :root[data-sens]::view-transition-old(root), :root[data-sens]::view-transition-old(scene) { z-index: 1; animation: efface 160ms both; }
   :root[data-sens]::view-transition-new(root), :root[data-sens]::view-transition-new(scene) { animation: none; }
   .entree-douce { animation: none; }
-  .prelude[data-part] > .prelude-bande { scale: 1; } .prelude-bande svg { animation: none; }
+  .prelude *, .prelude *::before, .prelude *::after { animation: none !important; transition: none !important; } .prelude[data-part] .prelude-bande, .prelude[data-part] .ange { transform: none; } .prelude-rayons { opacity: .4; }
+  .prelude[data-joue] img, .prelude[data-joue] .prelude-case::before { opacity: 1; }
 }
 @media (max-width: 379px) { .barre { gap: 0; } }
 

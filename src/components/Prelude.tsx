@@ -1,31 +1,41 @@
 'use client';
 import { useTranslations } from 'next-intl';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
-const MINIMUM = 1000, MAXIMUM = 7000;            // le temps que la bande se révèle une fois ; au-delà, on ouvre avec ce qu'on a
-const DESSINS = [
-  'M50 3C53 34 66 47 97 50C66 53 53 66 50 97C47 66 34 53 3 50C34 47 47 34 50 3Z',
-  'M50 4L72 34H63L82 62H69L90 90H57V99H43V90H10L31 62H18L37 34H28Z',
-  'M50 89C22 68 5 51 5 32C5 18 15 9 28 9C38 9 46 15 50 24C54 15 62 9 72 9C85 9 95 18 95 32C95 51 78 68 50 89Z',
-  'M50 42C38 22 14 14 9 27C5 41 8 58 14 65C24 69 41 60 50 52C59 60 76 69 86 65C92 58 95 41 91 27C86 14 62 22 50 42ZM43 57L24 91L39 87L50 63L61 87L76 91L57 57Z',
-];
+// Quatre portraits et trois anges, découpés dans des tableaux de la Renaissance par scripts/decoupes.mjs. Sources dans CREDITS.md.
+const PORTRAITS = [['toque', '#34506A'], ['eleonore', '#2F4634'], ['voile', '#8E2C22'], ['bindo', '#C08A3A']] as const;
+const JEU = 2300, JEU_CALME = 800;               // la scène, du premier éclair au départ
+const PATIENCE = 3000, MAXIMUM = 7000;           // sans les images, on n'attend pas la scène ; sans la page, on ouvre quand même avec ce qu'on a
+const RAYONS = Array.from({ length: 56 }, (_, i) => { const a = (i / 56) * 2 * Math.PI, r = i % 2 ? 360 : i % 4 ? 440 : 500, p = (d: number) => `${(Math.cos(a) * d).toFixed(1)} ${(Math.sin(a) * d).toFixed(1)}`; return `M${p(150)}L${p(r)}`; }).join('');
 let vu = false;
 /** Vrai si la page d'accueil a déjà été montrée depuis le chargement du site. */
 export const dejaVu = () => vu;
 
-/** Pendant que le tableau et la cabine se peignent : une bande photo se révèle, case par case. Présente dès le HTML, avant tout script. */
+const Decoupe = ({ nom }: { nom: string }) => <picture><source type="image/avif" srcSet={`/paintings/prelude/${nom}.avif`} /><img src={`/paintings/prelude/${nom}.webp`} alt="" fetchPriority="high" decoding="async" /></picture>;
+const Ange = ({ nom }: { nom: 'flute' | 'vielle' | 'luth' }) => <div className={`ange ange-${nom}`}><Decoupe nom={nom} /></div>;
+
+/** Pendant que le tableau et la cabine se peignent : des personnages de la Renaissance passent au photobooth. Présent dès le HTML, avant tout script. */
 export function Prelude({ pret, surDepart }: { pret: boolean; surDepart: () => void }) {
-  const t = useTranslations(), [etat, setEtat] = useState<'la' | 'part' | 'partie'>(vu ? 'partie' : 'la'), [tard, setTard] = useState(false);
+  const t = useTranslations(), [etat, setEtat] = useState<'la' | 'part' | 'partie'>(vu ? 'partie' : 'la'), [joue, setJoue] = useState(false), [vue, setVue] = useState(false), [tard, setTard] = useState(false), scene = useRef<HTMLDivElement>(null);
   useEffect(() => { const id = setTimeout(() => setTard(true), MAXIMUM); return () => clearTimeout(id); }, []);
   useEffect(() => {
-    if (etat !== 'la' || !(pret || tard)) return;
-    const affichee = performance.getEntriesByName('first-contentful-paint')[0]?.startTime ?? performance.now();
-    const id = setTimeout(() => { vu = true; setEtat('part'); surDepart(); }, Math.max(0, affichee + MINIMUM - performance.now())); return () => clearTimeout(id);
-  }, [etat, pret, tard, surDepart]);
+    if (!scene.current) return; let vivant = true, id = window.setTimeout(() => setVue(true), PATIENCE);
+    void Promise.all([...scene.current.querySelectorAll('img')].map((i) => i.decode().catch(() => {}))).then(() => {
+      if (!vivant) return; clearTimeout(id); setJoue(true); id = window.setTimeout(() => setVue(true), matchMedia('(prefers-reduced-motion: reduce)').matches ? JEU_CALME : JEU);
+    });
+    return () => { vivant = false; clearTimeout(id); };
+  }, []);
+  const partir = etat === 'la' && ((pret && vue) || tard);
+  useEffect(() => { if (!partir) return; const id = setTimeout(() => { vu = true; setEtat('part'); surDepart(); }); return () => clearTimeout(id); }, [partir, surDepart]);
   if (etat === 'partie') return null;
   return (
-    <div className="prelude" data-part={etat === 'part' || undefined} onTransitionEnd={(e) => { if (e.target === e.currentTarget) setEtat('partie'); }}>
-      <div aria-hidden className="prelude-bande">{DESSINS.map((d, i) => <span key={i}><svg viewBox="-30 -12 160 124" style={{ animationDelay: `${i * 140}ms` }}><path d={d} /></svg></span>)}</div>
+    <div ref={scene} className="prelude" data-joue={joue || undefined} data-part={etat === 'part' || undefined} onClick={() => setVue(true)} onTransitionEnd={(e) => { if (e.target === e.currentTarget) setEtat('partie'); }}>
+      <svg aria-hidden className="prelude-rayons" viewBox="-500 -500 1000 1000"><path d={RAYONS} /></svg>
+      <div aria-hidden className="prelude-monde">
+        <Ange nom="flute" />
+        <div className="prelude-bande">{PORTRAITS.map(([nom, teinte], n) => <div key={nom} className="prelude-case" style={{ '--n': n, '--teinte': teinte } as React.CSSProperties}><Decoupe nom={nom} /></div>)}</div>
+        <Ange nom="vielle" /><Ange nom="luth" />
+      </div>
       <p role="status" className="sr-only">{t('preparing')}</p>
     </div>
   );

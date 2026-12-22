@@ -20,6 +20,10 @@ test('préchargement : un tableau qui ne vient pas n’enferme personne', async 
   await page.route(/paintings\/opt\//, (r) => r.abort()); await page.goto('/'); await expect(page.locator('.prelude')).toHaveCount(0, { timeout: 8000 }); await nomme(page, 'Vào chụp').click(); await expect(page.locator(etape('booth'))).toBeVisible();
 });
 
+test('préchargement : sans ses personnages, il n’attend pas la scène', async ({ page }) => {
+  await page.route(/paintings\/prelude\//, (r) => new Promise((ok) => setTimeout(ok, 9000)).then(() => r.abort()).catch(() => {})); const t0 = Date.now(); await page.goto('/', { waitUntil: 'commit' }); await expect(page.locator('.prelude')).toHaveCount(0, { timeout: 8000 }); expect(Date.now() - t0).toBeLessThan(6500);
+});
+
 test('chaque étape avance ou recule d’un seul mouvement, sans vider l’écran quitté', async ({ page }) => {
   test.setTimeout(60_000); await noter(page); await page.goto('/'); await page.locator('.prelude').waitFor({ state: 'detached' }); await page.locator('input[type=file][multiple]').setInputFiles(F); await expect(page.getByRole('button', { name: /^Tấm \d$/ })).toHaveCount(4);
   const n = await page.evaluate(() => history.length); await nomme(page, 'In ảnh').evaluate((b: HTMLElement) => { b.click(); b.click(); }); await expect(page.locator(etape('print'))).toBeVisible(); expect(await page.evaluate(() => history.length)).toBe(n + 1);      // deux appuis dans la même image : une seule étape
