@@ -214,5 +214,13 @@
   "sharePost": "Publication",
   "sharePick": "Choisis un format, puis Instagram, Zalo ou Messenger.",
   "shareChoose": "Tu veux la mettre où ?",
-  "shareStoryPhone": "Les stories Instagram ne se publient que depuis un téléphone."
+  "shareStoryPhone": "Les stories Instagram ne se publient que depuis un téléphone.",
+  "output": "Photo ou vidéo",
+  "photo": "Photo",
+  "video": "Vidéo",
+  "videoSave": "Enregistrer",
+  "videoSaved": "Vidéo enregistrée",
+  "videoMaking": "Montage",
+  "videoFailed": "La vidéo n'a pas pu être montée. Réessaie.",
+  "videoLabel": "La séance en accéléré"
 }

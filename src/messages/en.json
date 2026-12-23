@@ -214,5 +214,13 @@
   "sharePost": "Post",
   "sharePick": "Pick one, then choose Instagram, Zalo or Messenger.",
   "shareChoose": "Where is it going?",
-  "shareStoryPhone": "Instagram stories can only be posted from a phone."
+  "shareStoryPhone": "Instagram stories can only be posted from a phone.",
+  "output": "Photo or video",
+  "photo": "Photo",
+  "video": "Video",
+  "videoSave": "Save video",
+  "videoSaved": "Video saved",
+  "videoMaking": "Making video",
+  "videoFailed": "The video couldn't be made. Try again.",
+  "videoLabel": "Your session, sped up"
 }

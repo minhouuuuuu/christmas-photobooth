@@ -214,5 +214,13 @@
   "sharePost": "Bài đăng",
   "sharePick": "Chọn một kiểu, rồi chọn Instagram, Zalo hay Messenger.",
   "shareChoose": "Bạn muốn gửi đi đâu?",
-  "shareStoryPhone": "Story Instagram thì phải đăng từ điện thoại."
+  "shareStoryPhone": "Story Instagram thì phải đăng từ điện thoại.",
+  "output": "Lưu ảnh hay video",
+  "photo": "Ảnh",
+  "video": "Video",
+  "videoSave": "Lưu video",
+  "videoSaved": "Đã lưu video",
+  "videoMaking": "Đang dựng video",
+  "videoFailed": "Chưa dựng được video, bạn thử lại nhé.",
+  "videoLabel": "Video tua nhanh lúc chụp"
 }

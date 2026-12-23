@@ -9,7 +9,7 @@ import { estSilhouette, silhouette, SILHOUETTES } from './silhouettes';
 import { couleurAuto } from './stickers';
 
 /** `manque`, s'il est donné : une photo pas encore développée à la bonne taille est montrée à une autre, et ce qu'il reste à faire s'ajoute ici. Pour l'écran seulement. */
-export type Ressources = { photos: Map<string, Photo>; images: Map<string, Image_>; manque?: (() => void)[] };
+export type Ressources = { photos: Map<string, Photo>; images: Map<string, Image_>; manque?: (() => void)[]; /** Une couleur unie à la place des photos, pour savoir où elles se voient. Rien n'est gardé. */ aplat?: string };
 const enCours = new Map<string, Promise<void>>();
 export const ressources = (photos: (Photo | null)[]): Ressources => ({ photos: new Map(photos.flatMap((p) => (p ? [[p.id, p]] : []))), images });
 

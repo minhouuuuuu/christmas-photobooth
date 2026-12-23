@@ -5,6 +5,7 @@ import { derniereVue } from '@/lib/deco';
 import { places, toile } from '@/lib/scene/disposition';
 import type { Scene } from '@/lib/scene/schema';
 import type { ImageFinie } from './images';
+import type { VideoFinie } from './video';
 
 const OMBRE = 'shadow-[0_2px_4px_rgb(38_40_29/.35),-8px_18px_38px_rgb(38_40_29/.4)]', DUREE = 420, COURBE = 'cubic-bezier(.32, .72, 0, 1)';
 const ratio = (s: Scene) => { const [w, h] = toile(s); return { '--r': w / h } as React.CSSProperties; };
@@ -12,7 +13,7 @@ const ratio = (s: Scene) => { const [w, h] = toile(s); return { '--r': w / h } a
 const part = (s: Scene) => places(s)[0].w / toile(s)[0];
 
 /** L'image finale. D'un format à l'autre, l'ancienne et la nouvelle se fondent, bandes l'une sur l'autre : seul le décor change de forme. */
-export function Vue({ scene: s, image }: { scene: Scene; image: ImageFinie | undefined }) {
+export function Vue({ scene: s, image, video }: { scene: Scene; image: ImageFinie | undefined; /** Le timelapse, posé sur l'image. */ video: VideoFinie | null }) {
   const t = useTranslations(), boite = useRef<HTMLDivElement>(null), [couches, setCouches] = useState<ImageFinie[]>([]), [depart] = useState(() => (derniereVue.scene === s ? s : null));
   if (image && image !== couches[couches.length - 1]) setCouches([...couches.filter((c) => c !== image), image]);
   // l'export demande un instant : d'ici là, la vue de l'atelier, dans la même boîte que l'image finale
@@ -40,6 +41,7 @@ export function Vue({ scene: s, image }: { scene: Scene; image: ImageFinie | und
         // eslint-disable-next-line @next/next/no-img-element -- blob local, à garder d'un appui long
         <img key={c.url} src={c.url} alt={dessus ? t('composition') : ''} aria-hidden={!dessus || undefined} style={ratio(c.scene)} className={c.scene.canvas === 'alone' ? '' : OMBRE} data-resultat={dessus && c.scene === s ? '' : undefined} />
       ); })}
+      {video && <video key={video.url} src={video.url} autoPlay loop muted playsInline aria-label={t('videoLabel')} style={ratio(video.scene)} className={`${OMBRE} entree-video`} />}
     </div>
   );
 }

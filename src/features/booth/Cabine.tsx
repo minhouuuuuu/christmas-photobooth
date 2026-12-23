@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 import { audio } from '@/lib/audio/moteur';
 import { tissu } from '@/lib/audio/bruitages';
 import { source, type TableauId } from '@/lib/paintings';
+import { LARGEUR } from '@/lib/timelapse/clips';
 import { couvrir, enDirect, rendre } from '@/lib/film/film';
 import { reglage, type FilmId } from '@/lib/film/presets';
 import { cadreMusee, rideau } from '@/lib/skins/skins';
@@ -17,6 +18,8 @@ export type CabineRef = {
   entrer(): Promise<void>; sortir(): Promise<void>;
   /** L'image du moment, telle qu'on la voit (miroir compris), sans pellicule. `null` si la caméra n'a encore rien donné. */
   photographier(): HTMLCanvasElement | null;
+  /** L'image du moment, en petit, pour le timelapse. Toujours la même toile. */
+  apercevoir(): HTMLCanvasElement | null;
 };
 type Props = {
   ref: Ref<CabineRef>;
@@ -51,7 +54,7 @@ export function Cabine({ ref, flux, miroir, moitie, film, enseigne, actif, surGe
   const viseur = useRef<HTMLDivElement>(null), video = useRef<HTMLVideoElement>(null), vif = useRef<HTMLCanvasElement>(null), nuit = useRef<HTMLDivElement>(null);
   const etat = useRef<{ g: Geometrie | null; o: number; z: number; vues: Vues; anim: number }>({ g: null, o: 0, z: 0, vues: {}, anim: 0 });
 
-  const texte = useRef(enseigne), part = useRef(moitie), redessiner = useRef<(() => void) | null>(null);
+  const petite = useRef<HTMLCanvasElement | null>(null), texte = useRef(enseigne), part = useRef(moitie), redessiner = useRef<(() => void) | null>(null);
 
   // ---------- pose du rideau (o) et du zoom (z) ----------
   /** `res` : la finesse du velours, 3 au repos pour suivre l'écran, 1 tant qu'il bouge. */
@@ -115,6 +118,11 @@ export function Cabine({ ref, flux, miroir, moitie, film, enseigne, actif, surGe
       if (moitie) return couvrir(document.createElement('canvas'), v, MOITIE[0], MOITIE[1], miroir);
       const e = Math.min(1, 1600 / Math.max(v.videoWidth, v.videoHeight)), c = document.createElement('canvas');
       return couvrir(c, v, Math.round(v.videoWidth * e), Math.round(v.videoHeight * e), miroir);
+    },
+    apercevoir() {
+      const v = video.current; if (!v || v.readyState < 2 || !v.videoWidth) return null;
+      const e = Math.min(1, LARGEUR / Math.max(v.videoWidth, v.videoHeight));
+      return couvrir((petite.current ??= document.createElement('canvas')), v, Math.round(v.videoWidth * e), Math.round(v.videoHeight * e), miroir);
     },
     async sortir() {
       nuit.current!.style.opacity = '0';

@@ -15,6 +15,7 @@ import { FILM_IDS, FILMS, reglage, type FilmId } from '@/lib/film/presets';
 import { FORMATS, nombre, type FormatId } from '@/lib/scene/formats';
 import { LANGUES, type Langue } from '@/lib/preferences';
 import { completes, nouvellePhoto, remplacer, useStudio, vider } from '@/lib/studio';
+import { filmer } from '@/lib/timelapse/clips';
 import type { Geometrie } from '../booth/geometrie';
 import { Croquis } from './Croquis';
 import { MoitieEnFace } from './MoitieEnFace';
@@ -23,10 +24,10 @@ import { Declencheur, type DeclencheurRef } from './Declencheur';
 import { autrePose, choisirPoses, GUIDES, type Guide, type Pose } from './poses';
 import { jouer, planLibre, planMusique } from './seance';
 
-type Props = { geo: Geometrie; pret: boolean; prendre: () => HTMLCanvasElement | null; /** Passe à la caméra suivante. Faux s'il n'y en a qu'une. */ changerCamera: () => Promise<boolean> };
+type Props = { geo: Geometrie; pret: boolean; prendre: () => HTMLCanvasElement | null; /** La même image, en petit, pour le timelapse. */ apercevoir: () => HTMLCanvasElement | null; /** Passe à la caméra suivante. Faux s'il n'y en a qu'une. */ changerCamera: () => Promise<boolean> };
 const pause = (ms: number) => new Promise((ok) => setTimeout(ok, ms));
 
-export function Studio({ geo, pret, prendre, changerCamera }: Props) {
+export function Studio({ geo, pret, prendre, apercevoir, changerCamera }: Props) {
   const t = useTranslations(), langue = useLocale();
   const s = useStudio();
   const [etat, setEtat] = useState<'repos' | 'charge' | 'seance'>('repos');
@@ -76,12 +77,13 @@ export function Studio({ geo, pret, prendre, changerCamera }: Props) {
     const vers = morceau ? paroles.filter((p) => p.t - morceau.carte.debut < plan.fin - 1.5) : [];      // un vers qui commencerait juste avant la fin n'aurait pas le temps d'être lu
     const liste = duo?.role === 'second' ? Array<null>(n).fill(null) : choisirPoses(guide, n);      // la seconde personne répond à la photo de l'autre, sans autre consigne
     setPoses(liste); setCases(aFaire); setI(0); setEtat('seance');
+    const film = duo ? null : filmer(apercevoir);      // à distance, les deux moitiés n'ont pas bougé ensemble
     const duree = 1; let finApercu = -Infinity, dernierI = 0, dernierC = 0;
 
     arret.current = jouer({
       plan, piste: enMusique ? (morceau ?? secours) : null,
       surImage(x, temps) {
-        fleur.current?.fermer(x.avance);
+        fleur.current?.fermer(x.avance); if (temps >= 0 && x.avantPhoto > 0.12) film?.image(temps);
         const seg = segments.current?.children[x.i]?.firstElementChild as HTMLElement | undefined; if (seg) seg.style.transform = `scaleX(${x.avance})`;
         if (x.i !== dernierI) { dernierI = x.i; setI(x.i); }
         const c = x.avantPhoto > 0 && x.restant <= 3 && temps >= plan.debuts[x.i] ? x.restant : 0; if (c !== dernierC) { dernierC = c; setChiffre(c); }
@@ -93,7 +95,7 @@ export function Studio({ geo, pret, prendre, changerCamera }: Props) {
       },
       surPhoto(k, ecart) {
         const image = prendre(); if (!image) return;
-        const photo = nouvellePhoto(duo ? completer(image, aFaire[k]) : image); remplacer(aFaire[k], photo);
+        const photo = nouvellePhoto(duo ? completer(image, aFaire[k]) : image); remplacer(aFaire[k], photo); film?.ranger(photo, useStudio.getState().photos);
         useStudio.setState((e) => ({ ecarts: [...e.ecarts, ecart] }));
         const [w, h] = FORMATS[format].photo;
         if (apercu.current) tirer(photo, reglage(useStudio.getState().film), w / 2, h / 2, apercu.current);

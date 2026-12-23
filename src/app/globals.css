@@ -244,7 +244,19 @@
 .fin { position: absolute; inset: 0; display: flex; flex-direction: column; padding-top: 64px; }
 /* les images se superposent, à la plus grande taille qui tient : un format chasse l'autre en fondu */
 .fin-image { position: relative; flex: 1; min-height: 0; margin: 10px 12px 14px; container-type: size; }
-.fin-image > :is(img, canvas) { position: absolute; inset: 0; margin: auto; width: min(100cqw, 100cqh * var(--r)); height: auto; aspect-ratio: var(--r); }
+.fin-image > :is(img, canvas, video) { position: absolute; inset: 0; margin: auto; width: min(100cqw, 100cqh * var(--r)); height: auto; aspect-ratio: var(--r); }
+/* photo ou vidéo : dans la barre du haut, entre le retour et la langue */
+.choix-sortie.segments { position: absolute; z-index: 5; top: max(12px, env(safe-area-inset-top)); left: 50%; width: 124px; margin-left: -74px; padding: 2px; background: var(--papier); box-shadow: 0 1px 3px rgb(38 40 29 / .3); }
+.segments.choix-sortie > button { min-height: 40px; }
+@media (min-width: 900px) { .choix-sortie.segments { margin-left: -62px; } }
+.segments.choix-sortie > .pilule-choix { background: rgb(38 40 29 / .09); box-shadow: none; }
+.entree-video { animation: paraitre 260ms ease-out both; }
+@keyframes paraitre { from { opacity: 0; } }
+/* pendant le montage, le bouton se remplit */
+.montage { position: absolute; inset: 0; z-index: -1; background: rgb(38 14 10 / .34); transform-origin: 0 0; transition: transform 200ms linear; }
+.bouton-montage > .attente { display: none; }
+.bouton-montage > .libelle { opacity: 1; visibility: visible; }
+.bascule[data-inerte] { opacity: .4; pointer-events: none; }
 .panneau-fin { position: relative; flex: none; align-items: center; gap: 10px; padding: 16px 16px max(8px, env(safe-area-inset-bottom)); }
 .panneau-fin > .grid { max-width: 26rem; }
 @media (min-width: 900px) {

@@ -44,13 +44,15 @@ export function dessinerBande(b: Bande, format: FormeId, film: ReglageFilm, r: R
   const pas = bandeParPas(b, format, film, r, e, garde); for (;;) { const x = pas.next(); if (x.done) return x.value; }
 }
 /** La même, une photo à la fois. */
-function* bandeParPas(b: Bande, format: FormeId, film: ReglageFilm, r: Ressources, e: number, garde = true): Generator<void, HTMLCanvasElement> {
+function* bandeParPas(b: Bande, format: FormeId, film: ReglageFilm, r: Ressources, e: number, voulu = true): Generator<void, HTMLCanvasElement> {
+  const garde = voulu && !r.aplat;
   const f = FORMES[format], C = cadre(b.frame), z = zoneDe(format), cle = cleBande(b, format, film, r, e), deja = garde ? cache.get(cle) : undefined; if (deja) return garder(cle, () => deja);
   const [cv, c] = canvas(f.w * e, f.h * e), parCouches = garde && e < 0.6; let complet = true;      // à la taille d'impression, une couche pèse autant que la bande : on dessine directement
   c.save(); c.scale(e, e); const bord = C.bord?.(z); if (bord) c.clip(bord);
   const poser = (quoi: 'papier' | 'dessus') => { if (parCouches) { const l = couche(quoi, b, format, e, r.manque); complet &&= l.juste; c.drawImage(l.cv, 0, 0, f.w, f.h); } else { c.save(); if (quoi === 'papier') C.papier(c, z); else C.dessus?.(c, z); c.restore(); } };
   poser('papier'); yield;
   for (const [i, p] of emplacements(format).entries()) {
+    if (r.aplat) { c.fillStyle = r.aplat; c.fillRect(p.x, p.y, p.w, p.h); continue; }
     const ph = r.photos.get(b.photoIds[i]); if (!ph) continue; const w = Math.max(2, Math.round(p.w * e)), h = Math.max(2, Math.round(p.h * e)), v = r.manque ? tirageVoisin(ph, film, w, h) : null;
     if (v) { complet = false; r.manque!.push(() => tirage(ph, film, w, h)); }
     c.drawImage(v ?? tirage(ph, film, w, h), p.x, p.y, p.w, p.h); yield;

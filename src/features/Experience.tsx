@@ -168,7 +168,7 @@ export function Experience() {
       )}
       {etape === 'booth' && !enMouvement && geo && (
         <>
-          <Studio geo={geo} pret={camera !== null} prendre={() => cabine.current?.photographier() ?? null} changerCamera={changerCamera} />
+          <Studio geo={geo} pret={camera !== null} prendre={() => cabine.current?.photographier() ?? null} apercevoir={() => cabine.current?.apercevoir() ?? null} changerCamera={changerCamera} />
         </>
       )}
 
