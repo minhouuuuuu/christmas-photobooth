@@ -4,7 +4,6 @@ import { useTranslations } from 'next-intl';
 import { audio } from '@/lib/audio/moteur';
 import { tissu } from '@/lib/audio/bruitages';
 import { source, type TableauId } from '@/lib/paintings';
-import { famille } from '@/lib/police';
 import { couvrir, enDirect, rendre } from '@/lib/film/film';
 import { reglage, type FilmId } from '@/lib/film/presets';
 import { cadreMusee, rideau } from '@/lib/skins/skins';
@@ -55,11 +54,12 @@ export function Cabine({ ref, flux, miroir, moitie, film, enseigne, actif, surGe
   const texte = useRef(enseigne), part = useRef(moitie), redessiner = useRef<(() => void) | null>(null);
 
   // ---------- pose du rideau (o) et du zoom (z) ----------
+  /** `res` : la finesse du velours, 3 au repos pour suivre l'écran, 1 tant qu'il bouge. */
   function tirer(o: number, res: number) {
     const { g } = etat.current; if (!g || !voile.current) return;
     const c = voile.current.getContext('2d')!; etat.current.o = o;
     c.clearRect(0, 0, g.porte.w + 4, g.porte.h + 14);
-    rideau(c, g.porte.w, g.porte.h, { ouvert: o, res });
+    rideau(c, g.porte.w, g.porte.h, { ouvert: o, res: Math.min(res, c.getTransform().a) });
   }
   function placer(z: number) {
     const { g } = etat.current; if (!g) return;
@@ -101,12 +101,12 @@ export function Cabine({ ref, flux, miroir, moitie, film, enseigne, actif, surGe
   useImperativeHandle(ref, () => ({
     async entrer() {
       nuit.current!.style.opacity = '.55'; bruitRideau(0.95);
-      if (doux()) return fondu(() => { tirer(0.92, 1); placer(1); });
+      if (doux()) return fondu(() => { tirer(0.92, 3); placer(1); });
       // rideau 950 ms, puis on avance : 300 ms de visage aperçu au fond avant le zoom
       const de = etat.current.o;
       await animer(2350, (p) => {
         const ms = p * 2350, o = borne(ms / 950), z = borne((ms - 1300) / 1050);
-        if (etat.current.o < 0.92 || ms <= 950) tirer(de + (0.92 - de) * sortieDouce(o), o < 1 ? 0.5 : 1);
+        if (etat.current.o < 0.92 || ms <= 950) tirer(de + (0.92 - de) * sortieDouce(o), o < 1 ? 1 : 3);
         placer(lisse(z));
       });
     },
@@ -118,11 +118,11 @@ export function Cabine({ ref, flux, miroir, moitie, film, enseigne, actif, surGe
     },
     async sortir() {
       nuit.current!.style.opacity = '0';
-      if (doux()) return fondu(() => { tirer(0, 1); placer(0); });
+      if (doux()) return fondu(() => { tirer(0, 3); placer(0); });
       const z0 = etat.current.z, o0 = etat.current.o; bruitRideau(0.8);
       await animer(1300, (p) => {
         const ms = p * 1300; placer(z0 * (1 - lisse(borne(ms / 700))));
-        if (ms > 550) tirer(o0 * (1 - sortieDouce(borne((ms - 550) / 750))), p < 1 ? 0.5 : 1);
+        if (ms > 550) tirer(o0 * (1 - sortieDouce(borne((ms - 550) / 750))), p < 1 ? 1 : 3);
       });
     },
   }));
@@ -132,21 +132,19 @@ export function Cabine({ ref, flux, miroir, moitie, film, enseigne, actif, surGe
     const dessiner = () => {
       const b = boite.current; if (!b || !vivant) return;
       const g = (e.g = geometrie(b.clientWidth, b.clientHeight)), { W, H, cible: c } = g;
-      const polices = { enseigne: famille('--police-enseigne') };
       dessinerFond(preparer(fond.current!, W, H), g);
-      dessinerDevant(preparer(devant.current!, W, H), g, e.vues, { enseigne: texte.current }, polices);
-      dessinerInterieur(preparer(dedans.current!, W, H), g);
+      dessinerDevant(preparer(devant.current!, W, H), g, e.vues, { enseigne: texte.current });
+      dessinerInterieur(preparer(dedans.current!, W, H, 2), g);
       preparer(voile.current!, g.porte.w, g.porte.h + 14);
       Object.assign(viseur.current!.style, { left: `${c.x}px`, top: `${c.y}px`, width: `${c.w}px`, height: `${c.h}px` });
       cadrer();
       cadreMusee(preparer(cadre.current!, c.w, c.h), c.w, c.h, { e: c.e });
-      tirer(e.o, 1); placer(e.z); surGeometrie(g);
+      tirer(e.o, 3); placer(e.z); surGeometrie(g);
       b.style.opacity = '1';
     };
-    const pret = document.fonts.load(`40px "${famille('--police-enseigne')}"`, 'Photobooth ả');
-    void Promise.allSettled([pret]).then(() => {
-      redessiner.current = dessiner; dessiner();
+    queueMicrotask(() => {          // après le nettoyage du double montage de React en développement
       if (!vivant) return;
+      redessiner.current = dessiner; dessiner();
       if (innerWidth < 600) { surPret(); return; }          // la vitrine n'existe pas sur téléphone
       void Promise.all((['bg-1', 'bg-2', 'bg-3', 'bg-4'] as const).map(charger)).then((l) => { e.vues = Object.fromEntries(l.filter((x) => x !== null)); dessiner(); if (vivant) surPret(); });
     });
@@ -159,7 +157,7 @@ export function Cabine({ ref, flux, miroir, moitie, film, enseigne, actif, surGe
   // un prénom arrive par le lien, ou la langue change : l'enseigne est repeinte
   useEffect(() => {
     if (texte.current === enseigne) return; texte.current = enseigne;
-    void document.fonts.load(`40px "${famille('--police-enseigne')}"`, enseigne).catch(() => {}).then(() => redessiner.current?.());
+    redessiner.current?.();
   }, [enseigne]);
 
   useEffect(() => { part.current = moitie; cadrer(); }, [moitie]);

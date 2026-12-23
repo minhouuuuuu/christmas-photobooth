@@ -1,5 +1,7 @@
-// Matières rétro de la cabine. Canvas 2D pur, zéro dépendance, tout hasard vient d'une graine.
+// Matières rétro de la cabine. Canvas 2D pur, tout hasard vient d'une graine.
 // Chaque fonction dessine dans un ctx déjà mis à l'échelle (ctx.scale(dpr, dpr)).
+
+import { ajuster } from '@/lib/police';
 
 export type Ctx = CanvasRenderingContext2D;
 
@@ -77,7 +79,7 @@ export function moulure(ctx: Ctx, x: number, y: number, w: number, h: number, { 
 
 // ---------- rideau de velours ----------
 // ouvert : 0 (fermé) à 1. Les plis se TASSENT sur les côtés, leur nombre ne change pas.
-// Calculé pixel par pixel. res : 1 au repos, 0.5 pendant l'animation (quatre fois moins de calcul, le velours reste doux).
+// Calculé pixel par pixel. res : points par unité. La densité de l'écran au repos, moins pendant l'animation.
 type Tampon = { c?: HTMLCanvasElement; x?: Ctx; im?: ImageData };
 type Velours = { ouvert?: number; couleur?: string; plis?: number; seed?: number; res?: number };
 const commun: Tampon = {};
@@ -86,23 +88,25 @@ export function rideau(ctx: Ctx, w: number, h: number, o: Velours = {}) { const 
 export function* tisser(ctx: Ctx, w: number, h: number, { ouvert = 0, couleur = PALETTE.dahlia, plis = 5.5, seed = 5, res = 1 }: Velours = {}, _r: Tampon = {}): Generator<void, void> {
   const W = Math.round(w * res), H = Math.round((h + 10) * res), h1 = h * res, demi = W / 2, larg = demi * (1 - ouvert * .78);
   if (!_r.c || _r.c.width !== W || _r.c.height !== H) { _r.c = document.createElement('canvas'); _r.c.width = W; _r.c.height = H; _r.x = _r.c.getContext('2d')!; _r.im = _r.x.createImageData(W, H); }
+  // ce qui ne dépend que de la hauteur est calculé une fois par ligne, pas une fois par point
+  const lignes = Array.from({ length: H }, (_, y) => { const v = y / h1; return { v, souple: .25 + .75 * v, s1: Math.sin(1.7 * v), c1: Math.cos(1.7 * v), s2: Math.sin(4.3 * v), c2: Math.cos(4.3 * v), haut: .50 * Math.exp(-v * 9) + .20 * v * v }; });
   const D = _r.im!.data; D.fill(0); const base = hex(couleur), ombre = [34, 8, 5], feu = [246, 150, 122], grain = rng(seed + 9);
   for (let cote = 0; cote < 2; cote++) {
-    const r = rng(seed + cote * 7), p1 = r() * 6, p2 = r() * 6, p3 = r() * 6, p4 = r() * 6;
+    const r = rng(seed + cote * 7), p1 = r() * 6, p2 = r() * 6, p3 = r() * 6, p4 = r() * 6, sp = Math.sin(p2), cp = Math.cos(p2);
     for (let x = 0; x < larg; x++) {
-      const u = x / larg, X = cote ? W - 1 - x : x;
+      const u = x / larg, X = cote ? W - 1 - x : x, pli = 6.2832 * plis * (u + .045 * Math.sin(5.1 * u + p1) + .02 * Math.sin(11 * u + p2)), a = 4 * u + p3, b = 9 * u + p4, sa = Math.sin(a), ca = Math.cos(a), sb = Math.sin(b), cb = Math.cos(b);
       for (let y = 0; y < H; y++) {
-        const v = y / h1, souple = .25 + .75 * v;                 // tenu en haut par la tringle, libre en bas
-        const f = 6.2832 * plis * (u + .045 * Math.sin(5.1 * u + p1) + .02 * Math.sin(11 * u + p2)) + souple * (.55 * Math.sin(1.7 * v + 4 * u + p3) + .25 * Math.sin(4.3 * v + 9 * u + p4));
-        const z = Math.sin(f) + .30 * Math.sin(2 * f + p2) * souple, dz = Math.cos(f) + .60 * Math.cos(2 * f + p2) * souple;
-        if (y > h1 + (z * 3.2 - 6) * res) continue;                       // ourlet ondulé qui suit les plis
+        const { souple, s1, c1, s2, c2, haut } = lignes[y];                 // tenu en haut par la tringle, libre en bas
+        const f = pli + souple * (.55 * (s1 * ca + c1 * sa) + .25 * (s2 * cb + c2 * sb)), s = Math.sin(f), c = Math.cos(f), s2f = 2 * s * c, c2f = 1 - 2 * s * s;
+        const z = s + .30 * (s2f * cp + c2f * sp) * souple, dz = c + .60 * (c2f * cp - s2f * sp) * souple;
+        const reste = h1 + (z * 3.2 - 6) * res - y; if (reste <= 0) continue;                       // ourlet ondulé qui suit les plis, son dernier point en partie transparent
         const creux = Math.max(0, -z), lum = (cote ? -dz : dz) * .5;
         let o = .20 + .46 * creux * creux + .22 * Math.max(0, -lum) + ouvert * .10;
-        o += .50 * Math.exp(-v * 9) + .20 * v * v;                // ombre de la tringle, bas plus sombre
-        const e = Math.max(0, .24 * Math.max(0, lum) + .16 * Math.pow(Math.max(0, z * .8), 3)) * (1 - o * .7) + (grain() - .5) * .035;
+        o += haut;                // ombre de la tringle, bas plus sombre
+        const e = Math.max(0, .24 * Math.max(0, lum) + .16 * Math.max(0, z * .8) ** 3) * (1 - o * .7) + (grain() - .5) * .035;
         o = Math.min(.93, o); const i = (y * W + X) * 4;
         for (let k = 0; k < 3; k++) D[i + k] = base[k] * (1 - o) + ombre[k] * o + (feu[k] - base[k]) * e;
-        D[i + 3] = 255;
+        D[i + 3] = reste < 1 ? reste * 255 : 255;
       }
       if (x % 40 === 39) yield;
     }
@@ -111,10 +115,12 @@ export function* tisser(ctx: Ctx, w: number, h: number, { ouvert = 0, couleur = 
 }
 
 // ---------- laiton ----------
+/** Le flou d'une ombre ignore l'échelle du contexte. Les valeurs sont données pour une toile à deux pixels par unité. */
+const flou = (ctx: Ctx, v: number) => (v * ctx.getTransform().a) / 2;
 export function laiton(ctx: Ctx, x: number, y: number, w: number, h: number, { rayon = 4 } = {}) {
   const g = ctx.createLinearGradient(0, y, 0, y + h); const L = PALETTE.laiton;
   g.addColorStop(0, mix(L, '#FFF6DA', .55)); g.addColorStop(.35, L); g.addColorStop(.6, mix(L, '#4A3817', .28)); g.addColorStop(1, mix(L, '#FFF6DA', .22));
-  ctx.save(); ctx.shadowColor = 'rgba(15,16,10,.45)'; ctx.shadowBlur = 5; ctx.shadowOffsetY = 2;
+  ctx.save(); ctx.shadowColor = 'rgba(15,16,10,.45)'; ctx.shadowBlur = flou(ctx, 5); ctx.shadowOffsetY = flou(ctx, 2);
   ctx.fillStyle = g; ctx.beginPath(); ctx.roundRect(x, y, w, h, rayon); ctx.fill(); ctx.restore();
   ctx.save(); ctx.beginPath(); ctx.roundRect(x, y, w, h, rayon); ctx.clip(); ctx.globalAlpha = .18; const r = rng(w + h);
   for (let i = 0; i < h * 1.4; i++) { ctx.fillStyle = r() > .5 ? '#FFF6DA' : '#4A3817'; ctx.fillRect(x, y + r() * h, w, .5); }
@@ -134,15 +140,15 @@ export function fente(ctx: Ctx, x: number, y: number, w: number, h = 9) {       
 }
 
 // ---------- enseigne en papier rétroéclairé ----------
-export function enseigne(ctx: Ctx, x: number, y: number, w: number, h: number, texte: string, { police = 'Pinyon Script', taille = h * .52 } = {}) {
-  ctx.save(); ctx.shadowColor = alpha(PALETTE.ampoule, .75); ctx.shadowBlur = 34; ctx.fillStyle = PALETTE.ampoule; ctx.fillRect(x, y, w, h); ctx.restore();
+export function enseigne(ctx: Ctx, x: number, y: number, w: number, h: number, texte: string, { taille = h * .345 } = {}) {
+  ctx.save(); ctx.shadowColor = alpha(PALETTE.ampoule, .75); ctx.shadowBlur = flou(ctx, 34); ctx.fillStyle = PALETTE.ampoule; ctx.fillRect(x, y, w, h); ctx.restore();
   ctx.fillStyle = mix(PALETTE.feuillage, '#15170F', .55); ctx.fillRect(x - 7, y - 7, w + 14, h + 14); moulure(ctx, x - 7, y - 7, w + 14, h + 14, { e: 5 });
   const g = ctx.createRadialGradient(x + w / 2, y + h / 2, h * .1, x + w / 2, y + h / 2, w * .62);
   g.addColorStop(0, '#FFFBEF'); g.addColorStop(.55, '#FFF1CF'); g.addColorStop(1, '#EBCB8C');
   ctx.fillStyle = g; ctx.fillRect(x, y, w, h);
   ctx.fillStyle = PALETTE.encre; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  let t = taille; do { ctx.font = `${t}px "${police}"`; t -= 1; } while (ctx.measureText(texte).width > w * .88 && t > 10);
-  ctx.fillText(texte, x + w / 2, y + h * .53);
+  ajuster(ctx, texte, w * .84, taille);
+  ctx.fillText(texte, x + w / 2, y + h * .51);
 }
 
 // ---------- carreaux de ciment (gạch bông) ----------
@@ -166,7 +172,7 @@ export function gachBong(size = 96, { a = '#D6D2BE', b = PALETTE.seine, c = PALE
 }
 // Sol en perspective, ligne par ligne. rang : carreaux visibles sur la largeur au premier plan
 export function sol(ctx: Ctx, x: number, y: number, w: number, h: number, tuile: HTMLCanvasElement, { rang = 3.2, fuite = .52 } = {}) {
-  const T = tuile.width, n = Math.ceil(h * 2);
+  const T = tuile.width, n = Math.ceil(h * Math.max(2, ctx.getTransform().a));
   ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip(); ctx.imageSmoothingQuality = 'high';
   for (let i = 0; i < n; i++) {
     const p = i / n, ech = fuite + (1 - fuite) * p;       // échelle : petite au fond, 1 devant

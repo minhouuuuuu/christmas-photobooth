@@ -5,19 +5,20 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import { create } from 'zustand';
 import { Bouton } from '@/components/Bouton';
 import { FondsPerso } from '@/components/FondsPerso';
+import { Molette, pourcent } from '@/components/Molette';
+import { Pilules } from '@/components/Pilules';
 import { Tuile } from '@/components/Tuile';
 import { ajouter, changerItem, modifier, useDeco } from '@/lib/deco';
 import { FILM_IDS, FILMS, reglage, type ReglageFilm } from '@/lib/film/presets';
 import { CENTRE } from '@/lib/cadrage';
 import { sensDe, sensPossibles, tourner } from '@/lib/scene/formats';
 import { mini, ORDRE, TABLEAUX } from '@/lib/paintings';
-import { TEXTES } from '@/lib/police';
 import { CADRE_IDS, CADRES, ORNEMENTS } from '@/lib/scene/cadres';
 import { mettreEnPage, nouvelId } from '@/lib/scene/creer';
 import { toile } from '@/lib/scene/disposition';
 import { FONDS_MATIERE, MATIERES } from '@/lib/scene/matieres';
 import { MOTIF_IDS, MOTIFS } from '@/lib/scene/motifs';
-import { POLICES_TEXTE, type Fond, type PoliceTexte, type Scene } from '@/lib/scene/schema';
+import { type Fond, type Scene } from '@/lib/scene/schema';
 import { estSilhouette, GROUPES, SILHOUETTE_IDS, SILHOUETTES } from '@/lib/scene/silhouettes';
 import { clarte, couleurAuto, ratioSticker } from '@/lib/scene/stickers';
 import { LANGUES, type Langue } from '@/lib/preferences';
@@ -32,7 +33,7 @@ export const COULEURS = ['#F6F2E6', '#26281D', '#3A5C9B', '#9A2F22', '#E9AFB4', 
 const FONDS_UNIS = ['#F6F2E6', '#D9DCC8', '#E9DCC3', '#E5C9B4', '#E9AFB4', '#C4552F', '#9A2F22', '#D8B25A', '#B9C7CC', '#3A5C9B', '#1E2B4A', '#3F4A34', '#26281D'];
 
 function Pastilles({ nom, valeur, surChoix, children }: { nom: string; valeur: string; surChoix: (c: string) => void; children?: React.ReactNode }) {
-  return <div className="rangee" role="group" aria-label={nom}>{COULEURS.map((c) => <button key={c} type="button" aria-pressed={valeur.toLowerCase() === c.toLowerCase()} aria-label={`${nom} ${c}`} onClick={() => surChoix(c)} className="pastille" style={{ background: c }} />)}{children}</div>;
+  return <div className="rangee pastilles" role="group" aria-label={nom}>{COULEURS.map((c) => <button key={c} type="button" aria-pressed={valeur.toLowerCase() === c.toLowerCase()} aria-label={`${nom} ${c}`} onClick={() => surChoix(c)} className="pastille" style={{ background: c }} />)}{children}</div>;
 }
 // ---------- téléphone : des rayons, un seul ouvert, une seule rangée de dessins ----------
 type Fonds = 'patterns' | 'textures' | 'paintings' | 'plains' | 'yourImages';
@@ -47,9 +48,9 @@ function useCentre(choisi: string) {
   }, [choisi]);
   return ref;
 }
-function Rayons<T extends string>({ nom, liste, ouvert, surChoix }: { nom: string; liste: { id: T; nom: string; modifie?: boolean }[]; ouvert: T; surChoix: (x: T) => void }) {
+function Rayons<T extends string>({ nom, liste, ouvert, surChoix }: { nom: string; liste: { id: T; nom: string; valeur?: string }[]; ouvert: T; surChoix: (x: T) => void }) {
   const ref = useCentre(ouvert);
-  return <div ref={ref} className="rayons" role="group" aria-label={nom}>{liste.map((x) => <button key={x.id} type="button" className="rayon" aria-pressed={x.id === ouvert} data-modifie={x.modifie || undefined} onClick={() => surChoix(x.id)}><span>{x.nom}</span></button>)}</div>;
+  return <div ref={ref} className="rayons" role="group" aria-label={nom}>{liste.map((x) => <button key={x.id} type="button" className="rayon" aria-label={x.nom} aria-pressed={x.id === ouvert} data-valeur={x.valeur} onClick={() => surChoix(x.id)}><span>{x.nom}</span></button>)}</div>;
 }
 /** Les dessins du rayon ouvert. La rangée elle-même reste en place : la feuille de cadrage qu'elle a ouverte survit au changement de rayon. */
 function Rang({ rayon, children }: { rayon: string; children: React.ReactNode }) {
@@ -78,7 +79,7 @@ const SENS = { haut: [Rows4, 'sensHaut'], large: [Columns4, 'sensLarge'], carre:
 /** En hauteur, en largeur ou en carré : les photos restent droites, seule leur disposition change. */
 function SensBande({ s }: { s: Scene }) {
   const t = useTranslations();
-  return <div className="sens" role="group" aria-label={t('sens')}>{sensPossibles(s.format).map((x) => { const [Icone, nom] = SENS[x]; return <button key={x} type="button" aria-label={t(nom)} title={t(nom)} aria-pressed={sensDe(s.format) === x} onClick={() => modifier((y) => mettreEnPage(y, { format: tourner(y.format, x) }))}><Icone aria-hidden size={20} strokeWidth={1.5} /></button>; })}</div>;
+  return <Pilules className="sens" role="group" aria-label={t('sens')}>{sensPossibles(s.format).map((x) => { const [Icone, nom] = SENS[x]; return <button key={x} type="button" aria-label={t(nom)} title={t(nom)} data-pilule={sensDe(s.format) === x ? 'oui' : ''} aria-pressed={sensDe(s.format) === x} onClick={() => modifier((y) => mettreEnPage(y, { format: tourner(y.format, x) }))}><Icone aria-hidden size={20} strokeWidth={1.5} /></button>; })}</Pilules>;
 }
 const TITRES = { hoa: 'groupHoa', tim: 'groupTim', no: 'groupNo', xinh: 'groupXinh', kep: 'groupKep', noel: 'groupNoel', viet: 'groupViet' } as const;
 export function PanneauStickers({ s, large }: { s: Scene; large: boolean }) {
@@ -98,22 +99,16 @@ export function PanneauStickers({ s, large }: { s: Scene; large: boolean }) {
 }
 type Reglage = Exclude<keyof ReglageFilm, 'id'>;
 const REGLAGES: [Reglage, number, number][] = [['strength', 0, 1], ['grain', 0, 2], ['exposure', -1, 1], ['leak', 0, 2], ['dust', 0, 2]];
-/** Un curseur. La partie colorée part de zéro, qui n'est pas toujours à gauche. */
-function Curseur({ s, cle, min, max, nom }: { s: Scene; cle: Reglage; min: number; max: number; nom: string }) {
-  const v = s.film[cle], p = (x: number) => (x - min) / (max - min), zero = p(Math.max(0, min));
-  return <input type="range" aria-label={nom} min={min} max={max} step={0.05} value={v} className="curseur" style={{ '--a': Math.min(zero, p(v)), '--b': Math.max(zero, p(v)) } as React.CSSProperties} onChange={(e) => { const x = Number(e.target.value); modifier((y) => ({ ...y, film: { ...y.film, [cle]: x } }), `film-${cle}`); }} />;
-}
-/** Les films sur une ligne, les réglages juste en dessous. Sur téléphone, un seul curseur à la fois : celui du réglage choisi. */
-export function PanneauFilm({ s, large }: { s: Scene; large: boolean }) {
+/** Les films sur une ligne, puis une seule molette : celle du réglage choisi. */
+export function PanneauFilm({ s }: { s: Scene }) {
   const t = useTranslations(), langue = LANGUES.indexOf(useLocale() as Langue), photos = useStudio((x) => x.photos), photo = photos[0], { film: ouvert } = useRayons(), neuf = reglage(s.film.id), ref = useCentre(s.film.id);
   const films = photo && FILM_IDS.map((id) => <Choix key={id} nom={FILMS[id].nom[langue]} actif={s.film.id === id} onClick={() => modifier((x) => ({ ...x, film: { ...x.film, id } }))}><VignetteFilm photo={photo} id={id} /></Choix>);
-  if (large) return <><div className="defile">{films}</div><div className="reglettes">{REGLAGES.map(([cle, min, max]) => <div key={cle} className="reglette"><span aria-hidden>{t(cle)}</span><Curseur s={s} cle={cle} min={min} max={max} nom={t(cle)} /></div>)}</div></>;
   const [cle, min, max] = REGLAGES.find(([x]) => x === ouvert)!;
   return (
     <>
       <div ref={ref} className="defile">{films}</div>
-      <Rayons nom={t('adjust')} liste={REGLAGES.map(([id]) => ({ id, nom: t(id), modifie: s.film[id] !== neuf[id] }))} ouvert={ouvert} surChoix={(film) => useRayons.setState({ film })} />
-      <div className="reglette"><Curseur key={cle} s={s} cle={cle} min={min} max={max} nom={t(cle)} /><output aria-hidden>{Math.round(s.film[cle] * 100)}</output></div>
+      <Rayons nom={t('adjust')} liste={REGLAGES.map(([id]) => ({ id, nom: t(id), valeur: s.film[id] !== neuf[id] ? pourcent(s.film[id]) : undefined }))} ouvert={ouvert} surChoix={(film) => useRayons.setState({ film })} />
+      <Molette key={cle} nom={t(cle)} min={min} max={max} origine={neuf[cle]} valeur={s.film[cle]} surChange={(x) => modifier((y) => ({ ...y, film: { ...y.film, [cle]: x } }), `film-${cle}`)} />
     </>
   );
 }
@@ -145,8 +140,8 @@ export function PanneauFond({ s, large }: { s: Scene; large: boolean }) {
       <Rayons nom={t('tabBack')} liste={[...FAMILLES, ...(miens ? ['yourImages' as const] : [])].map((id) => ({ id, nom: t(id) }))} ouvert={ouvert} surChoix={ouvrir} />
       <Rang rayon={ouvert}>{perso(ouvert === 'yourImages')}{ouvert !== 'yourImages' && familles[ouvert]()}</Rang>
       <div className="ligne-formes">
-        <div className="sens" role="group" aria-label={t('size')}>{formes.map(([c, nom]) => <button key={c} type="button" aria-label={nom} title={nom} aria-pressed={s.canvas === c} onClick={() => changerForme(c)}>{c === 'alone' ? <RectangleVertical aria-hidden size={20} strokeWidth={1.5} /> : <span aria-hidden>{c}</span>}</button>)}</div>
-        {!seul && <div className="sens" role="group" aria-label={t('layout')}>{plans.map(([l, nom]) => <button key={l} type="button" aria-label={nom} title={nom} aria-pressed={s.layout === l} onClick={() => changerPlan(l)}><Disposition id={l} /></button>)}</div>}
+        <Pilules className="sens" role="group" aria-label={t('size')}>{formes.map(([c, nom]) => <button key={c} type="button" aria-label={nom} title={nom} data-pilule={s.canvas === c ? 'oui' : ''} aria-pressed={s.canvas === c} onClick={() => changerForme(c)}>{c === 'alone' ? <RectangleVertical aria-hidden size={20} strokeWidth={1.5} /> : <span aria-hidden>{c}</span>}</button>)}</Pilules>
+        {!seul && <Pilules className="sens" role="group" aria-label={t('layout')}>{plans.map(([l, nom]) => <button key={l} type="button" aria-label={nom} title={nom} data-pilule={s.layout === l ? 'oui' : ''} aria-pressed={s.layout === l} onClick={() => changerPlan(l)}><Disposition id={l} /></button>)}</Pilules>}
       </div>
     </>
   );
@@ -162,18 +157,18 @@ export function PanneauFond({ s, large }: { s: Scene; large: boolean }) {
 }
 export function PanneauTexte({ s }: { s: Scene }) {
   const t = useTranslations(), { selection } = useDeco(), actuel = s.items.find((i) => i.id === selection && i.kind === 'text');
-  const [brouillon, setBrouillon] = useState(''), [police, setPolice] = useState<PoliceTexte>('dancing'), [couleur, setCouleur] = useState(COULEURS[0]), [contour, setContour] = useState(false);
-  const texte = actuel?.kind === 'text' ? actuel : null, regler = (p: Partial<{ police: PoliceTexte; couleur: string; contour: boolean; texte: string }>, cle?: string) => { if (texte) changerItem(texte.id, (i) => (i.kind === 'text' ? { ...i, ...p } : i), cle); if (p.police) setPolice(p.police); if (p.couleur) setCouleur(p.couleur); if (p.contour !== undefined) setContour(p.contour); };
-  const P = texte?.police ?? police, C = texte?.couleur ?? couleur, B = texte?.contour ?? contour;
-  const poser = () => { const x = brouillon.trim(); if (!x) return; ajouter({ id: nouvelId(), kind: 'text', texte: x, police, couleur, contour, x: 0.5, y: 0.5, scale: Math.min(0.8, 0.16 + x.length * 0.028), rotation: -0.05, flip: false, behindStrip: false }); setBrouillon(''); };
+  const [brouillon, setBrouillon] = useState(''), [couleur, setCouleur] = useState(COULEURS[0]), [contour, setContour] = useState(false);
+  const texte = actuel?.kind === 'text' ? actuel : null, regler = (p: Partial<{ couleur: string; contour: boolean; texte: string }>, cle?: string) => { if (texte) changerItem(texte.id, (i) => (i.kind === 'text' ? { ...i, ...p } : i), cle); if (p.couleur) setCouleur(p.couleur); if (p.contour !== undefined) setContour(p.contour); };
+  const C = texte?.couleur ?? couleur, B = texte?.contour ?? contour;
+  const poser = () => { const x = brouillon.trim(); if (!x) return; ajouter({ id: nouvelId(), kind: 'text', texte: x, couleur, contour, x: 0.5, y: 0.5, scale: Math.min(0.8, 0.16 + x.length * 0.028), rotation: 0, flip: false, behindStrip: false }); setBrouillon(''); };
   return (
     <div className="panneau-texte">
       <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); (document.activeElement as HTMLElement | null)?.blur(); if (texte) useDeco.setState({ selection: null }); else poser(); }}>
         <input aria-label={t('yourText')} placeholder={t('yourText')} maxLength={140} value={texte ? texte.texte : brouillon} onChange={(e) => (texte ? regler({ texte: e.target.value }, `texte-${texte.id}`) : setBrouillon(e.target.value))} className="champ min-w-0 flex-1" />
         <Bouton variante="secondaire" type="submit" className="!px-4">{t(texte ? 'done' : 'addText')}</Bouton>
       </form>
-      <div className="rangee" role="group" aria-label={t('tabText')}>{POLICES_TEXTE.map((p) => <button key={p} type="button" aria-pressed={P === p} title={TEXTES[p].nom} onClick={() => regler({ police: p })} className="ecriture" style={{ fontFamily: `var(${TEXTES[p].variable})`, fontStyle: TEXTES[p].style }}>{(texte?.texte || brouillon).slice(0, 12) || t('fontSample')}</button>)}</div>
-      <Pastilles nom={t('colour')} valeur={C} surChoix={(c) => regler({ couleur: c })}><label className="flex shrink-0 items-center gap-2 pl-2"><input type="checkbox" checked={B} onChange={(e) => regler({ contour: e.target.checked })} className="size-5 accent-seine" />{t('outline')}</label></Pastilles>
+      <label className="bascule"><span>{t('outline')}</span><input type="checkbox" checked={B} onChange={(e) => regler({ contour: e.target.checked })} /></label>
+      <Pastilles nom={t('colour')} valeur={C} surChoix={(c) => regler({ couleur: c })} />
     </div>
   );
 }

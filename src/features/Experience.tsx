@@ -159,7 +159,7 @@ export function Experience() {
             <button type="button" onClick={() => setFeuille('aide')} aria-label={t('help')} title={t('help')} className="etiquette etiquette-action !px-0 sm:!px-4"><CircleQuestionMark aria-hidden size={18} strokeWidth={1.5} /><span className="max-sm:hidden">{t('help')}</span></button>
             <button type="button" onClick={() => setFeuille('fond')} className="etiquette etiquette-action whitespace-nowrap"><Peinture aria-hidden size={16} strokeWidth={1.5} />{t('swapPainting')}</button>
           </div>
-          {!perso && <p className="cartel etiquette flex min-h-11 max-w-88 items-center max-sm:hidden"><span>{art.artiste}, <i>{art.titre}</i>, {art.date}</span></p>}
+          {!perso && <p className="etiquette flex min-h-11 max-w-88 items-center max-sm:hidden"><span>{art.artiste}, <i>{art.titre}</i>, {art.date}</span></p>}
         </footer>
       )}
 

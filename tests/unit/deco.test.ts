@@ -16,7 +16,8 @@ const scene = (forme: FormeId, p: Partial<Scene> = {}): Scene => { const format 
 const formats: FormatId[] = ['pair4', 'strip4', 'strip3', 'sheet6'], toiles = ['alone', '4:5', '9:16', '1:1'] as const;
 
 describe('scène', () => {
-  it('survit à un aller-retour JSON', () => { const s = scene('pair4', { items: [{ id: 'a', kind: 'text', texte: 'Thương', police: 'dancing', couleur: '#26281D', contour: true, x: 0.5, y: 0.5, scale: 0.3, rotation: 0.1, flip: false, behindStrip: false }] }); expect(Scene.parse(JSON.parse(JSON.stringify(s)))).toEqual(s); });
+  it('survit à un aller-retour JSON', () => { const s = scene('pair4', { items: [{ id: 'a', kind: 'text', texte: 'Thương', couleur: '#26281D', contour: true, x: 0.5, y: 0.5, scale: 0.3, rotation: 0.1, flip: false, behindStrip: false }] }); expect(Scene.parse(JSON.parse(JSON.stringify(s)))).toEqual(s); });
+  it('ouvre une composition d’avant, qui portait une police', () => { const i = { id: 'a', kind: 'text', texte: 'Thương', couleur: '#26281D', contour: true, x: 0.5, y: 0.5, scale: 0.3, rotation: 0.1, flip: false, behindStrip: false }; for (const police of ['pinyon', 'windsong', 'dancing', 'patrick', 'yeseva', 'standard', 'xanh']) expect(Scene.parse({ ...scene('pair4'), items: [{ ...i, police }] }).items).toEqual([i]); });
   it('refuse une scène abîmée', () => { expect(Scene.safeParse({ ...scene('pair4'), layout: 'x' }).success).toBe(false); });
   it.each(FORME_IDS)('%s : export sous 16 Mpx et bandes dans la toile', (f) => {
     for (const canvas of toiles) for (const layout of ['straight', 'tilted', 'sideBySide', 'crossed', 'fan'] as const) {

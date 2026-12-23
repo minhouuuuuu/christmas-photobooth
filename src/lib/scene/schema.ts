@@ -8,14 +8,13 @@ import { FONDS_MATIERE } from './matieres';
 import { MOTIF_IDS, type MotifId } from './motifs';
 
 const rel = z.number().min(-0.6).max(1.6), unite = z.number().min(0).max(2);
-export const POLICES_TEXTE = ['pinyon', 'windsong', 'dancing', 'patrick', 'yeseva', 'standard', 'xanh'] as const;
-export type PoliceTexte = (typeof POLICES_TEXTE)[number];
 const couleur = z.string().regex(/^#[0-9a-f]{6}$/i);
 
 const base = { id: z.string(), x: rel, y: rel, scale: z.number().min(0.03).max(1.6), rotation: z.number(), flip: z.boolean(), behindStrip: z.boolean() };
 export const Item = z.discriminatedUnion('kind', [
   z.object({ ...base, kind: z.literal('sticker'), ref: z.string(), couleur: couleur.optional() }),
-  z.object({ ...base, kind: z.literal('text'), texte: z.string().max(140), police: z.enum(POLICES_TEXTE), couleur, contour: z.boolean() }),
+  // les anciennes compositions portent encore une `police` : zod l'écarte à la lecture
+  z.object({ ...base, kind: z.literal('text'), texte: z.string().max(140), couleur, contour: z.boolean() }),
 ]);
 export type Item = z.infer<typeof Item>;
 

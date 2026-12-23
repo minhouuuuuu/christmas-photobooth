@@ -18,7 +18,7 @@ export function ChoisirFond({ surFermer }: { surFermer: () => void }) {
         {/* eslint-disable-next-line @next/next/no-img-element -- vignette déjà optimisée par scripts/tableaux.mjs */}
         {ORDRE.map((id) => <Tuile key={id} nom={`${TABLEAUX[id].artiste}, ${TABLEAUX[id].titre}`} actif={!perso && tableau === id} onClick={() => { useFonds.setState({ accueil: null }); changer({ tableau: id, choisi: true }); }}><img src={mini(id)} alt="" loading="lazy" /></Tuile>)}
       </div>
-      {!perso && <p className="cartel mt-4">{art.artiste}, <i>{art.titre}</i>, {art.date}</p>}
+      {!perso && <p className="mt-4">{art.artiste}, <i>{art.titre}</i>, {art.date}</p>}
     </Feuille>
   );
 }

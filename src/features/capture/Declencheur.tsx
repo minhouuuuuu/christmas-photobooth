@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useImperativeHandle, useRef, type Ref } from 'react';
+import { densite } from '@/lib/image';
 import { dahlia, laiton } from '@/lib/skins/skins';
 
 export type DeclencheurRef = { fermer: (f: number) => void };
@@ -11,7 +12,7 @@ export function Declencheur({ ref, label, onClick, disabled }: { ref: Ref<Declen
   function dessiner(f: number) {
     const c = cv.current; if (!c) return;
     f = Math.round(f * 60) / 60; if (f === dernier.current) return; dernier.current = f;
-    const d = Math.min(2, devicePixelRatio || 1), x = c.getContext('2d')!;
+    const d = densite(T, T), x = c.getContext('2d')!;
     if (!socle.current) {
       c.width = c.height = T * d; const s = (socle.current = document.createElement('canvas')); s.width = s.height = T * d; const y = s.getContext('2d')!; y.scale(d, d);
       laiton(y, 4, 3, T - 8, T - 8, { rayon: T / 2 });

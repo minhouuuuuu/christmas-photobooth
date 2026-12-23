@@ -1,11 +1,12 @@
-import type { PoliceTexte } from './scene/schema';
+import type { Ctx } from './skins/skins';
 
-type Variable = '--police-titre' | '--police-enseigne' | '--police-tampon' | '--police-ui' | '--police-windsong' | '--police-dancing' | '--police-patrick' | '--police-yeseva';
-/** Nom réel d'une police next/font, utilisable dans un canvas. */
-export const famille = (v: Variable) => getComputedStyle(document.documentElement).getPropertyValue(v).split(',')[0].trim().replace(/^["']|["']$/g, '');
-
-export const TEXTES: Record<PoliceTexte, { nom: string; variable: Variable; style?: 'italic'; graisse?: number }> = {
-  pinyon: { nom: 'Pinyon Script', variable: '--police-enseigne' }, windsong: { nom: 'WindSong', variable: '--police-windsong', graisse: 500 }, dancing: { nom: 'Dancing Script', variable: '--police-dancing', graisse: 500 },
-  patrick: { nom: 'Patrick Hand', variable: '--police-patrick' }, yeseva: { nom: 'Yeseva One', variable: '--police-yeseva' }, standard: { nom: 'Old Standard', variable: '--police-titre', style: 'italic' }, xanh: { nom: 'Xanh Mono', variable: '--police-tampon' },
-};
-export const fonte = (p: PoliceTexte, taille: number) => { const t = TEXTES[p]; return `${t.style ?? 'normal'} ${t.graisse ?? 400} ${taille}px "${famille(t.variable)}"`; };
+let pile = '';
+/** La seule police du site, écrite dans tokens.css. `espace` : interlettrage, en part de la taille. */
+export function ecriture(c: Ctx, taille: number, graisse = 500, espace = 0) {
+  pile ||= getComputedStyle(document.documentElement).getPropertyValue('--police').trim();
+  c.font = `${graisse} ${taille}px ${pile || 'system-ui, sans-serif'}`; c.letterSpacing = `${taille * espace}px`;      // un vieux Safari ignore l'interlettrage, sans erreur
+}
+/** La même, réduite jusqu'à ce que le texte tienne dans la largeur. */
+export function ajuster(c: Ctx, texte: string, large: number, taille: number, graisse = 500, espace = 0, mini = 10) {
+  for (let t = taille; ; t--) { ecriture(c, t, graisse, espace); if (t <= mini || c.measureText(texte).width <= large) return; }
+}

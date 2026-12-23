@@ -1,7 +1,6 @@
 // Un cadre est une donnée : papier, bord, liseré des photos, ornements, légende. Tout est dessiné en unités d'impression.
 import { alpha, bordDentele, dahlia, guirlande, laque, mix, PALETTE, papier, rng, type Ctx } from '@/lib/skins/skins';
 import { emplacements, FORMES, type FormeId } from './formats';
-import type { PoliceTexte } from './schema';
 
 type Boite = { x: number; y: number; w: number; h: number };
 type Zone = { w: number; h: number; photos: Boite[]; bas: number; marge: number; colonnes: number };
@@ -10,7 +9,7 @@ export type Cadre = {
   papier: (c: Ctx, z: Zone) => void;
   bord?: (z: Zone) => Path2D;
   dessus?: (c: Ctx, z: Zone) => void;
-  legende: { police: PoliceTexte; couleur: string; taille: number; x?: number; y?: number };       // y : part de la marge basse
+  legende: { couleur: string; taille?: number; graisse?: number; x?: number; y?: number };       // y : part de la marge basse
 };
 
 const uni = (couleur: string) => (c: Ctx, z: Zone) => { c.fillStyle = couleur; c.fillRect(0, 0, z.w, z.h); };
@@ -71,7 +70,7 @@ function tricot(c: Ctx, w: number, h: number, m: number, teinte: (i: number, j: 
 const MOTIF = ['X.......', '.X.....X', '..X...X.', 'X..X.X..', '.X..X..X', 'X..X.X..', '..X...X.', '.X.....X'];
 
 export const CADRES = {
-  trang: { nom: ['Trắng', 'Blanc', 'White'], noel: false, papier: uni('#FBFBF6'), legende: { police: 'xanh', couleur: PALETTE.encre, taille: 58 } },
+  trang: { nom: ['Trắng', 'Blanc', 'White'], noel: false, papier: uni('#FBFBF6'), legende: { couleur: PALETTE.encre } },
   'vong-la-thong': {
     nom: ['Vòng lá thông', 'Branches de sapin', 'Pine branches'], noel: true, papier: (c, z) => papier(c, z.w, z.h, { teinte: '#F7F4E8', seed: 7, age: 0.12 }),
     dessus(c, z) {
@@ -80,7 +79,7 @@ export const CADRES = {
       rameau(c, 10, 34, 400, 0.12, 3, 4); rameau(c, 30, 8, 420, 1.42, 5, 3); rameau(c, z.w - 10, z.h - 40, 390, Math.PI - 0.02, 8, 4); rameau(c, z.w - 34, z.h - 12, 440, -1.7, 9, 3); c.restore();
       fleur(c, 66, 62, 74); fleur(c, 150, 118, 44, '#C4552F'); fleur(c, z.w - 66, z.h - 66, 82); fleur(c, z.w - 166, z.h - 104, 46, '#C4552F');
     },
-    legende: { police: 'pinyon', couleur: PALETTE.feuillage, taille: 80, x: 0.43, y: 0.42 },
+    legende: { couleur: PALETTE.feuillage, x: 0.43, y: 0.42 },
   },
   'day-den': {
     nom: ['Dây đèn', 'Guirlande', 'Fairy lights'], noel: true, papier: (c, z) => laque(c, z.w, z.h, { base: '#34402B', seed: 14 }),
@@ -89,7 +88,7 @@ export const CADRES = {
       const rangs = [...new Set(z.photos.map((p) => p.y))];
       c.save(); rangs.forEach((y, i) => { c.save(); c.translate(0, y - 18); c.scale(3.4, 3.4); guirlande(c, [[-6, 0], [z.w / 6.8, -2], [z.w / 3.4 + 6, 0]], { par: 5, fleche: 13, seed: 3 + i }); c.restore(); }); c.restore();
     },
-    legende: { police: 'xanh', couleur: '#FFE2A6', taille: 56 },
+    legende: { couleur: '#FFE2A6' },
   },
   'banh-gung': {
     nom: ['Bánh gừng', 'Pain d’épices', 'Gingerbread'], noel: true,
@@ -100,7 +99,7 @@ export const CADRES = {
       for (const [x, y] of [[72, 72], [z.w - 72, 72]]) berlingot(c, x, y, 54);
       const y = z.h - z.bas * 0.5; berlingot(c, 116, y, 50); berlingot(c, z.w - 116, y, 50);
     },
-    legende: { police: 'patrick', couleur: '#FFF8EA', taille: 72 },
+    legende: { couleur: '#FFF8EA', graisse: 600 },
   },
   'len-dan': {
     nom: ['Len đan', 'Tricot', 'Knitwear'], noel: true,
@@ -109,7 +108,7 @@ export const CADRES = {
       tricot(c, z.w, z.h, m, (i, j) => { if (j >= bas && j < bas + rangs) return '#E9E5D6'; if (j >= fin - rangs && j < fin) return '#E9E5D6'; const cote = i < 2 || i >= Math.ceil(z.w / m) - 2; return cote && MOTIF[j % 8][i < 2 ? i : 7 - (Math.ceil(z.w / m) - 1 - i)] === 'X' ? '#E9E5D6' : '#8E2C22'; });
     },
     dessus(c, z) { lisere(c, z, '#E9E5D6', 10); },
-    legende: { police: 'patrick', couleur: '#FBF7EA', taille: 78 },
+    legende: { couleur: '#FBF7EA', graisse: 600 },
   },
   'dem-tuyet': {
     nom: ['Đêm tuyết', 'Nuit de neige', 'Snowy night'], noel: true,
@@ -121,7 +120,7 @@ export const CADRES = {
       });
       for (let i = 0; i < (z.w * z.h) / 15000; i++) { const x = r() * z.w, y = r() * z.h, R = 2 + r() ** 3 * 12; const g = c.createRadialGradient(x, y, 0, x, y, R); g.addColorStop(0, 'rgba(255,255,255,.95)'); g.addColorStop(0.55, 'rgba(255,255,255,.7)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; const p = z.photos.find((q) => x > q.x + q.w * 0.16 && x < q.x + q.w * 0.84 && y > q.y + q.h * 0.08 && y < q.y + q.h * 0.8); if (!p) { c.beginPath(); c.arc(x, y, R, 0, 7); c.fill(); } }
     },
-    legende: { police: 'dancing', couleur: '#F3F5EC', taille: 80 },
+    legende: { couleur: '#F3F5EC' },
   },
   'thiep-cu': {
     nom: ['Thiệp Noel cũ', 'Carte ancienne', 'Vintage card'], noel: true, bord: (z) => bordDentele(z.w, z.h, { pas: 40, creux: 8 }),
@@ -130,7 +129,7 @@ export const CADRES = {
       c.strokeStyle = PALETTE.dahlia; c.lineWidth = 7; c.strokeRect(34, 34, z.w - 68, z.h - 68); c.strokeStyle = '#3F5F3A'; c.lineWidth = 3; c.strokeRect(47, 47, z.w - 94, z.h - 94); lisere(c, z, '#6B4A32', 3);
       houx(c, 66, 66, 96, 0.78); houx(c, z.w - 66, 66, 96, Math.PI - 0.78); houx(c, 74, z.h - 74, 88, -0.6); houx(c, z.w - 74, z.h - 74, 88, Math.PI + 0.6);
     },
-    legende: { police: 'standard', couleur: '#5A2418', taille: 62, y: 0.46 },
+    legende: { couleur: '#5A2418', y: 0.46 },
   },
 } satisfies Record<string, Cadre>;
 export type CadreId = keyof typeof CADRES;

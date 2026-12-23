@@ -31,7 +31,7 @@ describe('la garniture', () => {
     const s = garnir(base, 8), autre = mettreEnPage(s, { canvas: '9:16' }); expect(autre.canvas).toBe('9:16'); expect(autre.items).not.toEqual(s.items);
     const touchee = { ...s, items: s.items.map((i, k) => (k === 1 ? { ...i, x: 0.4 } : i)) }; expect(mettreEnPage(touchee, { canvas: '9:16' }).items).toBe(touchee.items);
   });
-  it('garde les textes', () => { const texte = { id: 't', kind: 'text' as const, texte: 'Thương', police: 'dancing' as const, couleur: '#26281D', contour: true, x: 0.5, y: 0.5, scale: 0.3, rotation: 0, flip: false, behindStrip: false }; expect(garnir({ ...base, items: [texte] }, 5).items).toContain(texte); });
+  it('garde les textes', () => { const texte = { id: 't', kind: 'text' as const, texte: 'Thương', couleur: '#26281D', contour: true, x: 0.5, y: 0.5, scale: 0.3, rotation: 0, flip: false, behindStrip: false }; expect(garnir({ ...base, items: [texte] }, 5).items).toContain(texte); });
 });
 it('la scène accepte un sticker coloré et un fond personnel, pas une couleur inventée', () => {
   const st = { id: 'a', kind: 'sticker', ref: 'no', couleur: '#3A5C9B', x: 0.5, y: 0.5, scale: 0.1, rotation: 0, flip: false, behindStrip: false };

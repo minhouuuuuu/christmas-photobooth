@@ -21,7 +21,7 @@ export default function Controle() {
         </section>
       ))}
       <section data-phrases>
-        {['--f-titre', '--f-ui', '--f-enseigne', '--f-tampon'].map((f) => [16, 28, 40].map((s) => <p key={f + s} style={{ fontFamily: `var(${f})`, fontSize: s, lineHeight: 1.4 }}>{PHRASE}</p>))}
+        {[400, 500, 600].map((g) => [16, 28, 40].map((s) => <p key={`${g}-${s}`} style={{ fontWeight: g, fontSize: s, lineHeight: 1.4 }}>{PHRASE}</p>))}
       </section>
       {ORDRE.map((id) => (
         <section key={id} className="flex items-start gap-4 overflow-x-auto">

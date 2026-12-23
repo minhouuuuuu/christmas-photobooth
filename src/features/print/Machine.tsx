@@ -8,13 +8,13 @@ import { impression, papier as sonPapier, type Repere } from '@/lib/audio/bruita
 import { animation } from '@/lib/avance';
 import { useEcran } from '@/lib/ecran';
 import { aller, quandParti } from '@/lib/etapes';
+import { densite } from '@/lib/image';
 import { graineDe, reglage } from '@/lib/film/presets';
-import { famille } from '@/lib/police';
 import { useCadeau } from '@/lib/cadeau';
 import { garderFichiers } from '@/lib/garder';
 import { enBlob } from '@/lib/encoder';
 import { dessinerBande, dessinerVerso } from '@/lib/scene/dessiner';
-import { police, ressources } from '@/lib/scene/ressources';
+import { ressources } from '@/lib/scene/ressources';
 import { FORMATS } from '@/lib/scene/formats';
 import { dateCourte } from '@/lib/scene/legende';
 import { useLegende } from '@/lib/scene/useLegende';
@@ -50,13 +50,12 @@ export function Machine() {
     dessinerBande({ photoIds: (photos as Photo[]).slice(k * f.parBande, (k + 1) * f.parBande).map((p) => p.id), frame: 'trang', caption: legende, back: { message: '' } }, format, reglage(film), ressources(photos), echelle, false);
   const rendreDos = (echelle: number) => dessinerVerso({ photoIds: [], frame: 'trang', caption: '', back: { message: mot } }, format, tampon, echelle);
   const [dos, setDos] = useState(false), [garde, setGarde] = useState(false);
-  useEffect(() => { if (mot) void Promise.all([police('pinyon'), police('patrick'), police('xanh')]); }, [mot]);
   useEffect(() => {
     let vivant = true;
-    void document.fonts.load(`40px "${famille('--police-tampon')}"`, legende).catch(() => {}).then(() => quandParti(() => {
+    quandParti(() => {
       if (!vivant) return;
       bandes.current.forEach((b, k) => { if (!b) return; const c = rendreBande(k, 0.4); c.className = 'absolute inset-0 h-full w-full'; b.querySelector('canvas')?.remove(); b.prepend(c); });
-    }));
+    });
     return () => { vivant = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- les photos ne changent pas pendant l'impression
   }, [photos, film, legende]);
@@ -123,7 +122,7 @@ export function Machine() {
     const ok = await garderFichiers([new File([b], nom, { type: b.type })]); if (ok) { setGarde(true); useStudio.setState({ sauvee: true }); } return ok;
   }
   // eslint-disable-next-line react-hooks/exhaustive-deps -- la bande ne change pas tant qu'on la tient
-  const ouvrirBande = useCallback(() => (dos ? rendreDos(0.5) : rendreBande(enMain ?? 0, 0.5)), [enMain, dos]);
+  const ouvrirBande = useCallback(() => { const css = Math.min(H * 0.72, 900), e = Math.min(1, (css * densite((css * f.w) / f.h, css)) / f.h); return dos ? rendreDos(e) : rendreBande(enMain ?? 0, e); }, [enMain, dos, H]);
   const { recommencer, demande } = useRecommencer(() => telecharger(null));
   function froisser() { const a = audio(); if (a) sonPapier(a.ctx, a.bruitages, a.ctx.currentTime + 0.01); }
   const nomBande = (k: number) => (n === 2 ? t(k ? 'forThem' : 'forYou') : t('photoN', { n: 1 }));
@@ -159,7 +158,7 @@ function EnMain({ titre, canvas, dos, surGarder, surTourner, surFermer }: { titr
   useEffect(() => { const b = boite.current!, c = canvas(); c.className = 'block h-full w-auto'; place.current!.replaceChildren(c); if (!b.open) b.showModal(); }, [canvas]);
   return (
     <dialog ref={boite} onClose={surFermer} onClick={(e) => { if (e.target === e.currentTarget) e.currentTarget.close(); }} className="en-main">
-      <h2 className="text-[length:var(--t-20)]">{titre}</h2>
+      <h2 className="text-[length:var(--t-20)] tracking-normal">{titre}</h2>
       <div ref={place} className="h-[min(72svh,900px)] -rotate-1 shadow-[0_2px_4px_rgb(38_40_29/.4),0_20px_50px_rgb(38_40_29/.6)]" />
       <div className="flex gap-2 max-[420px]:[&>button]:px-3"><Bouton onClick={surGarder}>{t('save')}</Bouton>{surTourner && <Bouton variante="papier" onClick={surTourner}>{t(dos ? 'front' : 'seeBack')}</Bouton>}<Bouton variante="papier" onClick={() => boite.current?.close()}>{t('close')}</Bouton></div>
     </dialog>

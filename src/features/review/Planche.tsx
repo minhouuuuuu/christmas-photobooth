@@ -10,6 +10,7 @@ import { useEcran } from '@/lib/ecran';
 import { aller, quandParti } from '@/lib/etapes';
 import { tirer, type Photo } from '@/lib/film/film';
 import { reglage, type FilmId } from '@/lib/film/presets';
+import { densite } from '@/lib/image';
 import { reordonner } from '@/lib/ordre';
 import { renvoyer, useDuo } from '@/lib/distance/duo';
 import { usePrevoirAtelier } from '../decorate/prevoir';
@@ -17,8 +18,8 @@ import { emplacements, FORMATS } from '@/lib/scene/formats';
 import { echanger, remplacer, useStudio } from '@/lib/studio';
 
 const Tirage = memo(function Tirage({ photo, film, w, h }: { photo: Photo; film: FilmId; w: number; h: number }) {
-  const ref = useRef<HTMLCanvasElement>(null), d = typeof devicePixelRatio === 'number' ? Math.min(2, devicePixelRatio) : 1;
-  useEffect(() => quandParti(() => { if (ref.current) tirer(photo, reglage(film), Math.round(w * d), Math.round(h * d), ref.current); }), [photo, film, w, h, d]);
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => quandParti(() => { const d = densite(w, h); if (ref.current) tirer(photo, reglage(film), Math.round(w * d), Math.round(h * d), ref.current); }), [photo, film, w, h]);
   return <canvas ref={ref} aria-hidden className="block bg-nuage" style={{ width: w, height: h }} />;
 });
 const ATTENTE = 8000;            // avant l'impression automatique

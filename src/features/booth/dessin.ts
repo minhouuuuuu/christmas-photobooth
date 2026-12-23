@@ -1,4 +1,5 @@
 // Portage de .claude/skills/skins-retro/references/accueil.html
+import { densite } from '@/lib/image';
 import * as S from '@/lib/skins/skins';
 import type { Ctx } from '@/lib/skins/skins';
 import { APP_NAME, SAISON } from '@/config';
@@ -7,14 +8,13 @@ import type { Geometrie } from './geometrie';
 
 export type Vues = Partial<Record<TableauId, HTMLImageElement>>;
 export type Textes = { enseigne?: string };
-export type PolicesCanvas = { enseigne: string };
 
 const P = S.PALETTE;
 const dans = (c: Ctx, x: number, y: number, f: () => void) => { c.save(); c.translate(x, y); f(); c.restore(); };
 
-/** Met le canvas à la taille voulue (dpr plafonné à 2) et rend un contexte à l'échelle CSS. */
-export function preparer(cv: HTMLCanvasElement, w: number, h: number): Ctx {
-  const d = Math.min(2, devicePixelRatio || 1);
+/** Met le canvas à la taille voulue et rend un contexte à l'échelle CSS. `max` : la densité au plus, moins pour ce qui reste sombre ou flou. */
+export function preparer(cv: HTMLCanvasElement, w: number, h: number, max = 3): Ctx {
+  const d = densite(w, h, max);
   cv.width = Math.round(w * d); cv.height = Math.round(h * d);
   cv.style.width = `${w}px`; cv.style.height = `${h}px`;
   const c = cv.getContext('2d')!; c.setTransform(d, 0, 0, d, 0, 0); return c;
@@ -30,7 +30,7 @@ export function dessinerFond(c: Ctx, g: Geometrie) {
   [[8, T - 2], [L, T - 2], [L - 30 * k, T + 18 * k], [-(mob ? 40 : 150) * k, T + 24 * k]].forEach(([a, b], n) => (n ? c.lineTo(X + a + loin, Y + b) : c.moveTo(X + a + loin, Y + b)));
   c.fill(); c.restore();
   dans(c, X, Y, () => S.laque(c, L, T, { seed: 4 }));
-  const [bois, bc] = S.toile(i.w, i.h, 2); S.laque(bc, i.w, i.h, { base: '#4A3A2A', seed: 12 }); c.drawImage(bois, i.x, i.y, i.w, i.h);
+  const [bois, bc] = S.toile(i.w, i.h, d); S.laque(bc, i.w, i.h, { base: '#4A3A2A', seed: 12 }); c.drawImage(bois, i.x, i.y, i.w, i.h);
   const o = c.createLinearGradient(0, i.y, 0, i.y + i.h);
   o.addColorStop(0, 'rgba(10,8,5,.75)'); o.addColorStop(.4, 'rgba(10,8,5,.35)'); o.addColorStop(1, 'rgba(10,8,5,.6)');
   c.fillStyle = o; c.fillRect(i.x, i.y, i.w, i.h);
@@ -39,7 +39,7 @@ export function dessinerFond(c: Ctx, g: Geometrie) {
 }
 
 /** Devant le rideau : encadrement, vitrine, fente, enseigne, Noël. */
-export function dessinerDevant(d: Ctx, g: Geometrie, vues: Vues, textes: Textes, polices: PolicesCanvas) {
+export function dessinerDevant(d: Ctx, g: Geometrie, vues: Vues, textes: Textes) {
   const { W, H, X, Y, L, T, k, mob, porte: p } = g, h = T - 44 * k;
   dans(d, X - 12 * k, Y - 16 * k, () => { S.laque(d, L + 24 * k, 30 * k, { seed: 8 }); S.moulure(d, 0, 0, L + 24 * k, 30 * k, { e: 5 * k }); });
   d.fillStyle = 'rgba(12,13,8,.45)'; d.fillRect(X, Y + 14 * k, L, 9 * k);
@@ -48,7 +48,7 @@ export function dessinerDevant(d: Ctx, g: Geometrie, vues: Vues, textes: Textes,
   if (!mob) panneaux(d, g, vues);
   const sw = (mob ? 288 : 400) * k, sh = (mob ? 60 : 74) * k;
   for (const q of [.28, .72]) S.laiton(d, X + L * q - 4, Y - 46 * k, 8 * k, 34 * k, { rayon: 1 });
-  S.enseigne(d, X + (L - sw) / 2, Y - 46 * k - sh, sw, sh, textes.enseigne ?? APP_NAME, { police: polices.enseigne });
+  S.enseigne(d, X + (L - sw) / 2, Y - 46 * k - sh, sw, sh, textes.enseigne ?? APP_NAME);
   if (SAISON === 'noel') {
     if (H > 700 && !mob) S.guirlande(d, [[-20, 6], [W * .33, 12], [W * .66, 12], [W + 20, 6]], { par: 7, fleche: 24 });
     S.guirlande(d, [[X - 12 * k, Y + 12 * k], [X + L / 2, Y + 14 * k], [X + L + 12 * k, Y + 12 * k]], { par: mob ? 4 : 6, fleche: 9 * k, seed: 6 });

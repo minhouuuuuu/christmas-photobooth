@@ -1,12 +1,13 @@
 'use client';
 import { Focus, RotateCwSquare, Trash2 } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 import { CENTRE, deplacer, styleCadre, ZOOM_MAX, type Placement } from '@/lib/cadrage';
 import { useEcran } from '@/lib/ecran';
 import type { Point } from '@/lib/scene/gestes';
 import { Bouton } from './Bouton';
 import { Feuille } from './Feuille';
+import { Molette } from './Molette';
 
 type Props = { titre: string; /** largeur / hauteur de la zone à remplir */ ratio: number; placement: Placement; surChange: (p: Placement) => void; surTourner?: () => void; surRetirer?: () => void; surFermer: () => void }
   /** Une image brute, ou un rendu qui applique déjà le cadrage (une photo et sa pellicule). */
@@ -14,7 +15,7 @@ type Props = { titre: string; /** largeur / hauteur de la zone à remplir */ rat
 
 /** Place une image dans sa zone : on la glisse, on la pince, on la tourne. Le réglage s'applique en direct. */
 export function Cadrer({ titre, url, rendu, taille: connue, ratio, placement: c, surChange, surTourner, surRetirer, surFermer }: Props) {
-  const t = useTranslations(), { w: W, h: H } = useEcran(), zone = useRef<HTMLDivElement>(null), [lue, setLue] = useState<[number, number] | null>(null), taille = connue ?? lue;
+  const t = useTranslations(), nombre = new Intl.NumberFormat(useLocale(), { minimumFractionDigits: 1, maximumFractionDigits: 1 }), { w: W, h: H } = useEcran(), zone = useRef<HTMLDivElement>(null), [lue, setLue] = useState<[number, number] | null>(null), taille = connue ?? lue;
   const large = Math.min(W - 48, 420, H * 0.52 * ratio), haut = large / ratio, doigts = useRef(new Map<number, Point>()), depart = useRef<{ c: Placement; p: Point[] } | null>(null);
   const bouger = (de: Placement, m: Parameters<typeof deplacer>[5]) => { if (taille) surChange(deplacer(taille[0], taille[1], ratio, de, large, m)); };
   const point = (e: { clientX: number; clientY: number }): Point => { const b = zone.current!.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
@@ -43,7 +44,7 @@ export function Cadrer({ titre, url, rendu, taille: connue, ratio, placement: c,
             {rendu ? rendu(large, haut) : <img src={url} alt="" draggable={false} onLoad={(e) => setLue([e.currentTarget.naturalWidth, e.currentTarget.naturalHeight])} style={styleCadre(c)} />}
           </div>
           <div className="flex w-full items-center gap-1">
-            <input type="range" aria-label={t('zoomIn')} min={1} max={ZOOM_MAX} step={0.01} value={c.zoom} onChange={(e) => bouger(c, { k: Number(e.target.value) / c.zoom })} className="mr-2 h-11 min-w-0 flex-1 accent-seine" />
+            <Molette nom={t('zoomIn')} min={1} max={ZOOM_MAX} trait={0.1} origine={1} valeur={c.zoom} lire={(x) => `${nombre.format(x)}×`} surChange={(x) => bouger(c, { k: x / c.zoom })} />
             <button type="button" className="outil" aria-label={t('centre')} title={t('centre')} onClick={() => surChange(CENTRE)}><Focus aria-hidden size={20} strokeWidth={1.5} /></button>
             {surTourner && <button type="button" className="outil" aria-label={t('turn')} title={t('turn')} onClick={surTourner}><RotateCwSquare aria-hidden size={20} strokeWidth={1.5} /></button>}
             {surRetirer && <button type="button" className="outil" aria-label={t('remove')} title={t('remove')} data-fermer onClick={surRetirer}><Trash2 aria-hidden size={20} strokeWidth={1.5} /></button>}

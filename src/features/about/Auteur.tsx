@@ -10,12 +10,12 @@ export function Auteur() {
   return (
     <div className="auteur">
       <div className="auteur-cartel">
-        <div><p className="auteur-nom">{a.nom}</p><p className="cartel"><i>{a.metier}</i>, {a.lieu}</p></div>
+        <div><p className="auteur-nom">{a.nom}</p><p><i>{a.metier}</i>, {a.lieu}</p></div>
         <span className="tampon">Freelance</span>
       </div>
       <p>{a.intro}</p>
       <p>{a.ici}</p>
-      <dl className="realisations">{a.projets.map((p) => <div key={p.nom}><dt className="cartel">{p.nom}</dt><dd>{p.fait}</dd></div>)}</dl>
+      <dl className="realisations">{a.projets.map((p) => <div key={p.nom}><dt>{p.nom}</dt><dd>{p.fait}</dd></div>)}</dl>
       <p className="font-medium">{a.disponible}</p>
       <div className="flex flex-wrap gap-2">
         <a {...lien} href={LIENS.portfolio[langue]} className="bouton bouton-principal">{a.liens.portfolio}</a>

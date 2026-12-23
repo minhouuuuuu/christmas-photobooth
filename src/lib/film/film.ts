@@ -1,5 +1,6 @@
 // Rendu de pellicule en WebGL2 : un seul contexte pour le viseur, les vignettes et l'export.
 // Porté du skill pellicule-argentique, plus un repli Canvas 2D quand WebGL2 manque.
+import { parMoities } from '../image';
 import { FRAG } from './shader';
 import { FILMS, graineDe, type FilmId, type Preset, type ReglageFilm } from './presets';
 import { developperPixels } from './repli';
@@ -104,13 +105,13 @@ let brouillon: HTMLCanvasElement | null = null;        // réutilisé : pas d'al
 export function tirer(photo: Photo, r: ReglageFilm, largeur: number, hauteur: number, cible = document.createElement('canvas')) {
   const f = fenetre(photo.image.width, photo.image.height, largeur / hauteur, photo.cadrage);
   const t = (brouillon ??= document.createElement('canvas')); if (t.width !== largeur || t.height !== hauteur) { t.width = largeur; t.height = hauteur; }
-  const x = t.getContext('2d')!; x.imageSmoothingQuality = 'high'; x.drawImage(photo.image, f.x, f.y, f.w, f.h, 0, 0, largeur, hauteur);
+  const x = t.getContext('2d')!; x.imageSmoothingQuality = 'high'; if (f.w > 2 * largeur) x.drawImage(parMoities(photo.image, f.x, f.y, f.w, f.h, largeur), 0, 0, largeur, hauteur); else x.drawImage(photo.image, f.x, f.y, f.w, f.h, 0, 0, largeur, hauteur);
   return rendre(cible, t, r, { largeur, hauteur, graine: graineDe(photo.id) });
 }
 
 // ---------- tirages gardés ----------
 // Développer coûte cher, surtout sous Safari : chaque photo est développée à quelques largeurs seulement, puis réduite d'un tiers au plus.
-const PALIERS = [96, 136, 192, 272, 384, 544, 768], BUDGET = 9e6;                       // en pixels : environ 36 Mo
+const PALIERS = [96, 136, 192, 272, 384, 448, 544, 768], BUDGET = 9e6;                       // en pixels : environ 36 Mo
 const tirages = new Map<string, HTMLCanvasElement>(), derniers = new Map<string, { film: FilmId; c: HTMLCanvasElement }>(); let pixels = 0;
 const palier = (w: number) => PALIERS.find((x) => x >= w);
 const cleVue = (p: Photo, ratio: number) => `${p.id}|${p.cadrage.x},${p.cadrage.y},${p.cadrage.zoom}|${ratio.toFixed(2)}|`;

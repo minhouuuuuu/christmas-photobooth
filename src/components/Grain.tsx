@@ -8,8 +8,9 @@ let tuile: string | null = null;
 export function Grain({ trou }: { trou?: { x: number; y: number; w: number; h: number } }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    tuile ??= tuileGrain().toDataURL();
-    if (ref.current) ref.current.style.backgroundImage = `url(${tuile})`;
+    // sur un écran fin, un grain par pixel CSS se voit comme des pavés
+    tuile ??= tuileGrain(devicePixelRatio >= 2 ? 512 : 256).toDataURL();
+    if (ref.current) Object.assign(ref.current.style, { backgroundImage: `url(${tuile})`, backgroundSize: '256px' });
   }, []);
   // les photos ont leur propre grain : on évide la vitre du viseur
   const { x, y, w, h } = trou ?? { x: 0, y: 0, w: 0, h: 0 };

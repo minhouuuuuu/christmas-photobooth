@@ -30,7 +30,7 @@ export function composer(d: Depart): Scene {
 
 /** Tout ce que l'atelier montre en s'ouvrant, en petits travaux : le tableau, les stickers, les photos, les bandes, le velours, puis l'image entière et les vignettes. */
 function* travaux(s: Scene, photos: Photo[], W: number, H: number, bas: number): Generator<() => unknown> {
-  const { tableau, choisi } = usePreferences.getState(), r = ressources(photos), auto = couleurAuto(s.background), { place } = disposer(W, H, bas), a = ajuster(s, place.w, place.h), d = densite(), e = (a.W * d) / a.tw;
+  const { tableau, choisi } = usePreferences.getState(), r = ressources(photos), auto = couleurAuto(s.background), { place } = disposer(W, H, bas), a = ajuster(s, place.w, place.h), d = densite(a.W, a.H), e = (a.W * d) / a.tw;
   if (!fondAccueil(useFonds.getState())) yield () => garderTableau(choisi ? tableau : 'bg-1');
   for (const i of s.items) if (i.kind === 'sticker') yield () => sticker(i.ref, i.couleur ?? auto);
   yield () => preparer(s);

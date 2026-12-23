@@ -25,7 +25,7 @@ test('téléphone : une rangée par sujet, rien ne dépasse, rien ne manque', as
 
 test('téléphone : un réglage bougé garde un point, le rayon ouvert reste ouvert', async ({ page }) => {
   await atelier(page); await onglet(page, 'Màu phim'); await nomme(page, 'Hạt phim').click(); await page.getByRole('slider', { name: 'Hạt phim' }).fill('1.5'); await expect(page.locator('output')).toHaveText('150');
-  await expect(nomme(page, 'Hạt phim')).toHaveAttribute('data-modifie', 'true'); await expect(nomme(page, 'Độ đậm')).not.toHaveAttribute('data-modifie');
+  await expect(nomme(page, 'Hạt phim')).toHaveAttribute('data-valeur', '150'); await expect(nomme(page, 'Độ đậm')).not.toHaveAttribute('data-valeur');
   await onglet(page, 'Khung'); await onglet(page, 'Màu phim'); await expect(page.getByRole('slider', { name: 'Hạt phim' })).toHaveValue('1.5'); await nomme(page, 'Hoàn tác').click(); await expect(page.locator('output')).toHaveText('100');
 });
 

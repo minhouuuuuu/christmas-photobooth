@@ -44,14 +44,14 @@ export function Toile({ scene: s, w, h, prevoir }: { scene: Scene; w: number; h:
 
   /** Rend ce qui reste à affiner : les photos montrées à une taille voisine, ou sur le film qu'on quitte, en attendant la bonne. */
   const dessiner = useCallback((x: Scene = s) => {
-    const c = cv.current, manque: (() => void)[] = []; if (!c) return manque; const d = dpr(), g = c.getContext('2d')!, a = allure(x, verso);
+    const c = cv.current, manque: (() => void)[] = []; if (!c) return manque; const d = dpr(W, H), g = c.getContext('2d')!, a = allure(x, verso);
     if (montree.current && (montree.current !== a || filmVu.current !== x.film.id) && c.width === W * d && c.height === H * d && !calme()) fondre(c, voile.current!);
     montree.current = a;
     if (c.width !== W * d || c.height !== H * d) { c.width = W * d; c.height = H * d; }
     g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height);
     if (verso !== null && x.strips[verso]) {
       const f = FORMES[x.format], e = Math.min((c.height * 0.96) / f.h, (c.width * 0.96) / f.w), v = dessinerVerso(x.strips[verso], x.format, tampon, e);
-      g.save(); g.shadowColor = 'rgba(38,40,29,.45)'; g.shadowBlur = 18; g.shadowOffsetY = 8; g.drawImage(v, (c.width - v.width) / 2, (c.height - v.height) / 2); g.restore();
+      g.save(); g.shadowColor = 'rgba(38,40,29,.45)'; g.shadowBlur = 9 * d; g.shadowOffsetY = 4 * d; g.drawImage(v, (c.width - v.width) / 2, (c.height - v.height) / 2); g.restore();
     } else { drawScene(g, x, { ...r, manque }, c.width / tw); derniereVue.scene = x; derniereVue.toile = c; }
     if (leves.current) { leves.current = false; pile.current!.replaceChildren(); }      // l'image finie est là : les calques du geste s'effacent
     if (!manque.length) filmVu.current = x.film.id; c.style.opacity = '1'; return manque;
@@ -67,7 +67,7 @@ export function Toile({ scene: s, w, h, prevoir }: { scene: Scene; w: number; h:
   // ---------- calques d'un geste ----------
   /** Prépare les calques d'un élément. Tant que le reste de la scène ne change pas, ils servent d'un geste à l'autre. */
   const preparer = useCallback((item: Element): Calques => {
-    const base = item.kind === 'bande' ? { ...s, devant: Number(item.id.slice(6)) } : s, d = dpr(), taille = `${W}x${H}@${d}`, l = calques.current;      // une bande saisie passe devant l'autre dès le départ
+    const base = item.kind === 'bande' ? { ...s, devant: Number(item.id.slice(6)) } : s, d = dpr(W, H), taille = `${W}x${H}@${d}`, l = calques.current;      // une bande saisie passe devant l'autre dès le départ
     const decor = l && l.item.id === item.id && l.taille === taille && l.r === r && memeDecor(l.base, base, item.id) ? l : null; if (decor && decor.item === item) return decor;
     const couche = (quoi: 'avant' | 'apres') => {
       if (decor) return decor[quoi]; const c = l?.[quoi] ?? document.createElement('canvas'), g = c.getContext('2d')!; c.width = W * d; c.height = H * d;      // les deux grandes toiles sont reprises : un téléphone n'en accepte pas beaucoup
@@ -77,15 +77,15 @@ export function Toile({ scene: s, w, h, prevoir }: { scene: Scene; w: number; h:
   }, [s, r, W, H, tw]);
   /** Pose l'élément détaché : une transformation, aucun dessin. */
   const placer = useCallback((q: Element) => {
-    const l = calques.current!, d = dpr(), k = q.scale / l.item.scale, { image: im, ombre: o, decal } = l.piece, tr = (c: HTMLCanvasElement, x: number, y: number) => { c.style.transform = `translate(${q.x * W + x / d - c.width / d / 2}px, ${q.y * H + y / d - c.height / d / 2}px) rotate(${q.rotation}rad) scale(${k})`; };
+    const l = calques.current!, d = dpr(W, H), k = q.scale / l.item.scale, { image: im, ombre: o, decal } = l.piece, tr = (c: HTMLCanvasElement, x: number, y: number) => { c.style.transform = `translate(${q.x * W + x / d - c.width / d / 2}px, ${q.y * H + y / d - c.height / d / 2}px) rotate(${q.rotation}rad) scale(${k})`; };
     tr(im, 0, 0); if (o) tr(o, decal[0], decal[1]);
   }, [W, H]);
   const lever = useCallback((l: Calques) => {
-    const c = cv.current!, g = c.getContext('2d')!, d = dpr(), { image: im, ombre: o } = l.piece;
+    const c = cv.current!, g = c.getContext('2d')!, d = dpr(W, H), { image: im, ombre: o } = l.piece;
     for (const x of [im, o, l.apres]) if (x) Object.assign(x.style, { position: 'absolute', left: '0', top: '0', width: `${x.width / d}px`, height: `${x.height / d}px`, willChange: x === l.apres ? '' : 'transform' });
     placer(l.item); pile.current!.replaceChildren(...(o ? [o] : []), im, l.apres); leves.current = true;
     g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height); g.drawImage(l.avant, 0, 0);
-  }, [placer]);
+  }, [placer, W, H]);
   // retour de l'écran final : la composition est déjà là pendant le passage
   useLayoutEffect(() => {
     const c = cv.current!, { scene: x, toile: v } = derniereVue; if (x !== s || !v || v === c) return;
@@ -113,7 +113,7 @@ export function Toile({ scene: s, w, h, prevoir }: { scene: Scene; w: number; h:
   useEffect(() => {
     if (!prevoir || verso !== null) return; let minuteur = 0, l: (() => void)[] | null = null;
     const suite = () => {
-      l ??= sensPossibles(s.format).filter((x) => x !== sensDe(s.format)).flatMap((x) => { const y: Scene = { ...s, format: tourner(s.format, x), devant: undefined, strips: s.strips.map((b) => ({ ...b, pose: undefined })) }, a = ajuster(y, w, h); return etapesBandes(y, r, (a.W * dpr()) / a.tw); });
+      l ??= sensPossibles(s.format).filter((x) => x !== sensDe(s.format)).flatMap((x) => { const y: Scene = { ...s, format: tourner(s.format, x), devant: undefined, strips: s.strips.map((b) => ({ ...b, pose: undefined })) }, a = ajuster(y, w, h); return etapesBandes(y, r, (a.W * dpr(a.W, a.H)) / a.tw); });
       if (!saisie.current) l.shift()?.(); if (l.length) minuteur = window.setTimeout(suite, 40);
     };
     minuteur = window.setTimeout(suite, 700); return () => clearTimeout(minuteur);

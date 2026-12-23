@@ -30,7 +30,7 @@ function garder(cle: string, c: HTMLCanvasElement) { faites.delete(cle); faites.
 
 type Vignette = { cle: string; w: number; h: number; /** Développe une photo. */ photo?: boolean; faire: (c: CanvasRenderingContext2D, w: number, h: number) => void | Promise<void> };
 async function peindre({ w, h, cle, faire }: Vignette) {
-  const d = densite(), [v, x] = creerToile(w * d, h * d); x.imageSmoothingQuality = 'high'; const p = faire(x, v.width, v.height); if (p) await p; garder(cle, v); return v;
+  const d = densite(w, h), [v, x] = creerToile(w * d, h * d); x.imageSmoothingQuality = 'high'; const p = faire(x, v.width, v.height); if (p) await p; garder(cle, v); return v;
 }
 function Dessin({ w, h, faire, cle, photo = false }: Vignette) {
   const ref = useRef<HTMLCanvasElement>(null), f = useRef(faire);

@@ -5,10 +5,11 @@ import { useRef, useState } from 'react';
 import { Bouton } from '@/components/Bouton';
 import { Cadrer } from '@/components/Cadrer';
 import { Feuille } from '@/components/Feuille';
+import { Molette } from '@/components/Molette';
 import { styleCadre } from '@/lib/cadrage';
 import { importerModeles, placerModele, retirerModeles, tournerModele } from '@/lib/modeles';
 import { FORMATS, nombre } from '@/lib/scene/formats';
-import { useStudio } from '@/lib/studio';
+import { useStudio, VOILE } from '@/lib/studio';
 
 /** Les photos à reproduire : une place par pose de la séance. */
 export function Modeles({ surFermer }: { surFermer: () => void }) {
@@ -31,7 +32,7 @@ export function Modeles({ surFermer }: { surFermer: () => void }) {
             ))}
           </ol>
           {ratees > 0 && <p role="alert">{t('importFailed', { n: ratees })}</p>}
-          {vides < n && <label className="reglette"><span>{t('refOpacity')}</span><input type="range" min={0.1} max={0.7} step={0.05} value={voile} onChange={(e) => regler({ voile: Number(e.target.value) })} /></label>}
+          {vides < n && <div className="reglette"><span aria-hidden>{t('refOpacity')}</span><Molette nom={t('refOpacity')} min={0.1} max={0.7} trait={0.025} origine={VOILE} valeur={voile} surChange={(x) => regler({ voile: x })} /></div>}
           <div className="deux-boutons">
             {vides ? <Bouton variante={vides < n ? 'secondaire' : 'principal'} occupe={occupe} onClick={() => choisir(null)}>{t('refUpload', { n: vides })}</Bouton> : <Bouton variante="secondaire" onClick={() => retirerModeles()}>{t('refClear')}</Bouton>}
             {vides < n && <Bouton data-fermer>{t('done')}</Bouton>}

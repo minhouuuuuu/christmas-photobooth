@@ -1,4 +1,5 @@
 // Fonds à motif : un aplat, puis un semis régulier. Tout est tracé en unités de la toile, donc identique à l'écran et à l'export.
+import { reduite } from '@/lib/image';
 import { gachBong } from '@/lib/skins/skins';
 import type { SilhouetteId } from './silhouettes';
 
@@ -56,7 +57,7 @@ export const MOTIF_IDS = Object.keys(M) as MotifId[];
 export function dessinerMotif(c: C, id: MotifId, images: Images, W: number, H: number) {
   const m = MOTIFS[id]; c.save(); c.fillStyle = m.fond; c.fillRect(0, 0, W, H); m.tracer?.(c, W, H);
   for (const s of m.semis ?? []) {
-    const im = images.get(cleSilhouette(s.ref, s.couleur)); if (!im) continue; const p = s.pas * W, w = s.taille * W, h = (w * im.height) / im.width;
+    const p = s.pas * W, w = s.taille * W, grand = images.get(cleSilhouette(s.ref, s.couleur)); if (!grand) continue; const im = reduite(grand, w), h = (w * im.height) / im.width;
     for (let j = 0; j * p * 0.5 < H + p; j++) for (let i = -1; i * p < W + p; i++) { c.save(); c.translate((i + (j % 2 ? 1 : 0.5)) * p, j * p * 0.5); c.rotate((s.angle ?? 0) * (j % 2 ? -1 : 1)); c.drawImage(im, -w / 2, -h / 2, w, h); c.restore(); }
   }
   c.restore();

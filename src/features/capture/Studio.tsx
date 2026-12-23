@@ -140,14 +140,14 @@ export function Studio({ geo, pret, prendre, changerCamera }: Props) {
       </div>
 
       {/* téléphone : le chiffre se pose sur le bois, près de l'objectif, pour ne couvrir aucun visage */}
-      {chiffre > 0 && geo.mob && <span key={chiffre} className="chiffre chiffre-haut" style={{ top: v.y / 2 + 2, width: Math.min(92, v.y - 18), fontSize: Math.min(92, v.y - 18) * 0.68 }}>{chiffre}</span>}
+      {chiffre > 0 && geo.mob && <span key={chiffre} className="chiffre chiffre-haut" style={{ top: v.y / 2 + 2, width: Math.min(92, v.y - 18), fontSize: Math.min(92, v.y - 18) * 0.6 }}>{chiffre}</span>}
 
       <div className="entree-douce sur-sombre absolute inset-x-0 bottom-0 flex flex-col items-center px-3 pb-[max(14px,env(safe-area-inset-bottom))]" style={{ top: v.y + v.h + 10 }}>
         {etat === 'seance' ? (
           <>
             <button type="button" title={t('otherPose')} onClick={() => setPoses((l) => l.map((p, k) => (k === cases[i] ? autrePose(s.guide, l) : p)))} className="titre-pose" disabled={!actuelle || !!modele}>{modele ? t('photoN', { n: prochaine + 1 }) : nom(actuelle) || t('look')}</button>
-            <div ref={segments} aria-hidden className="mt-2 flex w-full max-w-md gap-1.5">
-              {cases.map((k, n) => <span key={k} className="h-1.5 flex-1 overflow-hidden rounded-full bg-papier/25"><i className="block h-full origin-left bg-papier" style={{ transform: `scaleX(${n < i ? 1 : 0})` }} /></span>)}
+            <div ref={segments} aria-hidden className="mt-2 flex w-full max-w-md gap-1">
+              {cases.map((k, n) => <span key={k} className="h-[3px] flex-1 overflow-hidden rounded-full bg-papier/35"><i className="block h-full origin-left bg-papier" style={{ transform: `scaleX(${n < i ? 1 : 0})` }} /></span>)}
             </div>
             {vers === null ? <p className="mt-1.5 h-6 text-center text-nuage">{suivante && !s.modeles[cases[i + 1]] ? t('next', { pose: nom(suivante) }) : ''}</p> : <p key={vers} data-paroles className="paroles">{vers}</p>}
           </>

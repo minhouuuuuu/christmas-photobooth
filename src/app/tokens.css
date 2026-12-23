@@ -8,12 +8,10 @@
   --canot: #C4552F;      /* rare, jamais en petit texte */
   --ampoule: #FFE2A6;    /* lumière chaude */
 
-  --f-titre: var(--police-titre), serif;
-  --f-ui: var(--police-ui), system-ui, sans-serif;
-  --f-enseigne: var(--police-enseigne), cursive;
-  --f-tampon: var(--police-tampon), monospace;
+  /* San Francisco, telle que l'appareil la fournit : sa licence interdit de la servir depuis un site. Lue aussi par src/lib/police.ts, pour les toiles */
+  --police: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
 
-  --t-13: .8125rem; --t-16: 1rem; --t-20: 1.25rem; --t-28: 1.75rem; --t-40: 2.5rem; --t-56: 3.5rem;
+  --t-13: .8125rem; --t-16: 1rem; --t-20: 1.25rem; --t-24: 1.5rem; --t-28: 1.75rem; --t-40: 2.5rem; --t-56: 3.5rem;
   --e-4: 4px; --e-8: 8px; --e-12: 12px; --e-16: 16px; --e-24: 24px; --e-40: 40px; --e-64: 64px;
   /* le papier et les photos ont des angles vifs ; ce qui se touche est arrondi, selon sa taille */
   --rayon: 14px; --rayon-tuile: 18px; --rayon-panneau: 26px; --bouton: 50px;

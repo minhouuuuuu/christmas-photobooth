@@ -7,6 +7,7 @@ import { FILM_DEFAUT, type FilmId } from './film/presets';
 import type { Modele } from './modeles';
 import { nombre, type FormatId } from './scene/formats';
 
+export const VOILE = 0.35;      // opacité de départ d'une photo à reproduire
 export type Mode = 'musique' | 'libre';
 type Studio = {
   mode: Mode; format: FormatId; delai: 3 | 5 | 10; guide: Guide; film: FilmId; face: 'user' | 'environment';
@@ -22,7 +23,7 @@ type Studio = {
 };
 export const useStudio = create<Studio>((set) => ({
   mode: 'musique', format: 'pair4', delai: 3, guide: 'duo', film: FILM_DEFAUT, face: 'user', appareil: null, piste: null,
-  photos: [], modeles: [], voile: 0.35, cibles: null, auto: false, sauvee: false, ecarts: [], regler: (p) => set(p),
+  photos: [], modeles: [], voile: VOILE, cibles: null, auto: false, sauvee: false, ecarts: [], regler: (p) => set(p),
 }));
 export const completes = (photos: (Photo | null)[], format: FormatId) => photos.length === nombre(format) && photos.every(Boolean);
 

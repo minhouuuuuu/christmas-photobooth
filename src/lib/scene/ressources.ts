@@ -1,11 +1,10 @@
 import type { Photo } from '@/lib/film/film';
 import { source, type TableauId } from '@/lib/paintings';
-import { fonte } from '@/lib/police';
 import { toile as creerToile } from '@/lib/skins/skins';
-import { cadre, ORNEMENTS } from './cadres';
+import { ORNEMENTS } from './cadres';
 import { images, type Image_ } from './images';
 import { cleSilhouette, MOTIFS } from './motifs';
-import type { PoliceTexte, Scene } from './schema';
+import type { Scene } from './schema';
 import { estSilhouette, silhouette, SILHOUETTES } from './silhouettes';
 import { couleurAuto } from './stickers';
 
@@ -31,17 +30,14 @@ export function sticker(ref: string, couleur: string) {
   }
   const o = ORNEMENTS[ref]; if (o && !images.has(`s:${ref}`)) { const [c, x] = creerToile(o.w, o.h); o.dessiner(x); images.set(`s:${ref}`, c); }
 }
-const lues = new Set<PoliceTexte>();
-export const police = (p: PoliceTexte): Promise<void> | null => (lues.has(p) ? null : document.fonts.load(fonte(p, 40), 'Thược dược ở Đà Lạt, ẳẵ 0123').then(() => { lues.add(p); }, () => {}));
 
 /** Dessine tout de suite ce qui se dessine sur place, et rend ce qu'il faut encore attendre. Vide : la scène est complète. */
 export function manquants(s: Scene): Promise<void>[] {
-  const auto = couleurAuto(s.background), l = s.items.map((i) => (i.kind === 'text' ? police(i.police) : null));
+  const auto = couleurAuto(s.background), l: (Promise<void> | null)[] = [];
   for (const i of s.items) if (i.kind === 'sticker') sticker(i.ref, i.couleur ?? auto);
   if (s.background.kind === 'pattern') for (const m of MOTIFS[s.background.id].semis ?? []) sticker(m.ref, m.couleur);
   if (s.background.kind === 'painting') { const id = s.background.id as TableauId; l.push(image(`t:${id}`, [source(id, 2560, 'avif'), source(id, 2560, 'webp')])); }
-  for (const b of s.strips) l.push(police(cadre(b.frame).legende.police));
-  l.push(police('pinyon'), police('patrick'), police('xanh')); return l.filter((p) => p !== null);
+  return l.filter((p) => p !== null);
 }
 /** Charge tout ce dont une scène a besoin. Ce qui manque encore est simplement sauté par drawScene. */
 export const preparer = async (s: Scene) => { await Promise.all(manquants(s)); };

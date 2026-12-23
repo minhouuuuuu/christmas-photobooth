@@ -60,7 +60,7 @@ export function ReglageTempo() {
         <Bouton variante="secondaire" onClick={taper}>Taper le tempo</Bouton><Bouton variante="secondaire" onClick={estimer} disabled={!tampon}>Estimer</Bouton>
         <label className="flex items-center gap-2"><input type="checkbox" checked={clic} onChange={(e) => setClic(e.target.checked)} className="size-5" />Clic</label>
       </div>
-      <pre className="overflow-x-auto bg-nuage p-4 font-tampon">{JSON.stringify(carte)}</pre>
+      <pre className="overflow-x-auto bg-nuage p-4 font-sans">{JSON.stringify(carte)}</pre>
       <p>Une fois calé, colle cette ligne dans src/lib/audio/carte.json, puis lance <code>pnpm extrait</code>.</p>
       <h2 className="text-[length:var(--t-28)]">Bruitages</h2>
       <div className="flex flex-wrap gap-3">{Object.entries(SONS).map(([n, f]) => <Bouton key={n} variante="secondaire" onClick={() => { const a = debloquerAudio(); if (a) f(a.ctx, a.bruitages, a.ctx.currentTime + 0.05); }}>{n}</Bouton>)}</div>

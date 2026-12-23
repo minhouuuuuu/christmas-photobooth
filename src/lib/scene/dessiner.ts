@@ -1,7 +1,8 @@
 import { tirage, tirageVoisin } from '@/lib/film/film';
 import type { ReglageFilm } from '@/lib/film/presets';
+import { reduite } from '@/lib/image';
 import { TABLEAUX } from '@/lib/paintings';
-import { fonte } from '@/lib/police';
+import { ajuster, ecriture } from '@/lib/police';
 import { APP_NAME } from '@/config';
 import { alpha, dahlia, PALETTE, papier, type Ctx } from '@/lib/skins/skins';
 import { cadre, zoneDe } from './cadres';
@@ -17,9 +18,11 @@ import { estSilhouette } from './silhouettes';
 
 // ---------- cache : ce qui coûte cher et ne change pas d'une image à l'autre ----------
 const cache = new Map<string, HTMLCanvasElement>(), couches = new Map<string, HTMLCanvasElement>();
-function garder(cle: string, faire: () => HTMLCanvasElement, max = 26, ou = cache) {
+const PIXELS = 24e6;      // en tout : environ 96 Mo, une bande à la taille du fichier en pesant neuf
+function garder(cle: string, faire: () => HTMLCanvasElement, max = 26, ou = cache, pixels = PIXELS) {
   let c = ou.get(cle); if (c) { ou.delete(cle); ou.set(cle, c); return c; }
-  c = faire(); ou.set(cle, c); while (ou.size > max) ou.delete(ou.keys().next().value!); return c;
+  c = faire(); ou.set(cle, c); let total = 0; for (const x of ou.values()) total += x.width * x.height;
+  for (const [k, x] of ou) { if (x === c || (ou.size <= max && total <= pixels)) break; ou.delete(k); total -= x.width * x.height; } return c;
 }
 export const viderCache = () => { cache.clear(); couches.clear(); };
 const canvas = (w: number, h: number): [HTMLCanvasElement, Ctx] => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); const x = c.getContext('2d')!; x.imageSmoothingQuality = 'high'; return [c, x]; };
@@ -31,7 +34,7 @@ const cleBande = (b: Bande, format: FormeId, film: ReglageFilm, r: Ressources, e
  */
 function couche(quoi: 'papier' | 'dessus', b: Bande, format: FormeId, echelle: number, manque?: (() => void)[]): { cv: HTMLCanvasElement; juste: boolean } {
   const f = FORMES[format], C = cadre(b.frame), z = zoneDe(format), n = Math.ceil(Math.log2(echelle) * 3 - 1e-6), cle = (k: number) => `${quoi}|${b.frame}|${format}|${k}`;
-  const faire = () => garder(cle(n), () => { const e = 2 ** (n / 3), [cv, c] = canvas(f.w * e, f.h * e); c.scale(e, e); if (quoi === 'papier') C.papier(c, z); else C.dessus?.(c, z); return cv; }, 12, couches);
+  const faire = () => garder(cle(n), () => { const e = 2 ** (n / 3), [cv, c] = canvas(f.w * e, f.h * e); c.scale(e, e); if (quoi === 'papier') C.papier(c, z); else C.dessus?.(c, z); return cv; }, 12, couches, 9e6);
   for (let k = n; k <= n + 4; k++) { const cv = couches.get(cle(k)); if (cv) return { cv: garder(cle(k), () => cv, 12, couches), juste: true }; }
   if (manque) for (let k = n - 1; k >= n - 6; k--) { const cv = couches.get(cle(k)); if (cv) { manque.push(faire); return { cv, juste: false }; } }
   return { cv: faire(), juste: true };
@@ -54,8 +57,8 @@ function* bandeParPas(b: Bande, format: FormeId, film: ReglageFilm, r: Ressource
   }
   if (C.dessus) poser('dessus');
   if (b.caption) {
-    const L = C.legende, large = f.w - 2 * f.marge - (b.frame === 'banh-gung' || b.frame === 'thiep-cu' || b.frame === 'vong-la-thong' ? 330 : 40); let t = L.taille; c.fillStyle = L.couleur; c.textAlign = 'center'; c.textBaseline = 'middle';
-    do { c.font = fonte(L.police, t); t -= 2; } while (c.measureText(b.caption).width > large && t > 20);
+    const L = C.legende, large = f.w - 2 * f.marge - (b.frame === 'banh-gung' || b.frame === 'thiep-cu' || b.frame === 'vong-la-thong' ? 330 : 40); c.fillStyle = L.couleur; c.textAlign = 'center'; c.textBaseline = 'middle';
+    ajuster(c, b.caption, large, L.taille ?? 52, L.graisse, 0.01, 20);
     c.fillText(b.caption, f.w * (L.x ?? 0.5), f.h - f.bas * (1 - (L.y ?? 0.5)));
   }
   c.restore(); return garde && complet ? garder(cle, () => cv) : cv;
@@ -78,11 +81,11 @@ export function dessinerVerso(b: Bande, format: FormeId, date: string, e: number
   // tampon encré, légèrement de travers
   c.save(); c.translate(couche ? f.w - 430 : f.w / 2, couche ? f.h / 2 : f.h - 460); c.rotate(-0.07); c.globalAlpha = 0.72; c.strokeStyle = c.fillStyle = PALETTE.seine; c.lineWidth = 9; c.beginPath(); c.arc(0, 0, 250, 0, 7); c.stroke(); c.lineWidth = 3; c.beginPath(); c.arc(0, 0, 228, 0, 7); c.stroke();
   c.save(); c.translate(0, -104); dahlia(c, 74, { couleur: PALETTE.seine, sombre: PALETTE.seine, clair: '#A9C0CE' }); c.restore();
-  c.textAlign = 'center'; c.textBaseline = 'middle'; let t = 74; do { c.font = fonte('pinyon', t); t -= 2; } while (c.measureText(APP_NAME).width > 400); c.fillText(APP_NAME, 0, 26); c.font = fonte('xanh', 50); c.fillText(date, 0, 118); c.restore();
+  c.textAlign = 'center'; c.textBaseline = 'middle'; ajuster(c, APP_NAME, 372, 44, 600); c.fillText(APP_NAME, 0, 24); ecriture(c, 38, 500, 0.06); c.fillText(date, 0, 96); c.restore();
   if (b.back.message) {
-    const large = f.w - (couche ? 1000 : 260), haut = couche ? f.h - 420 : f.h - 1240; let taille = couche ? 170 : 118, lignes: string[] = [];
-    for (; taille > 44; taille -= 4) { c.font = fonte('patrick', taille); lignes = couper(c, b.back.message, large); if (lignes.length * taille * 1.4 < haut) break; }
-    c.fillStyle = '#2B3A52'; c.textAlign = 'left'; c.textBaseline = 'alphabetic'; lignes.forEach((l, i) => c.fillText(l, 130, (couche ? 290 : 330) + i * taille * 1.4));
+    const large = f.w - (couche ? 1000 : 260), haut = couche ? f.h - 420 : f.h - 1240; let taille = couche ? 120 : 84, lignes: string[] = [];
+    for (; taille > 40; taille -= 4) { ecriture(c, taille, 400); lignes = couper(c, b.back.message, large); if (lignes.length * taille * 1.45 < haut) break; }
+    c.fillStyle = '#2B3A52'; c.textAlign = 'left'; c.textBaseline = 'alphabetic'; lignes.forEach((l, i) => c.fillText(l, 130, (couche ? 290 : 330) + i * taille * 1.45));
   }
   return cv;
 }
@@ -109,7 +112,7 @@ const OMBRES: Record<'item' | 'bande', Ombre[]> = { item: [[0.008, 0.002, 0.005,
 function ombrer(c: Ctx, [f, x, y, a]: Ombre, W: number) { c.shadowColor = alpha(PALETTE.encre, a); c.shadowBlur = W * f; c.shadowOffsetX = W * x; c.shadowOffsetY = W * y; }
 let mesure: Ctx | null = null;
 function boiteTexte(i: Extract<Item, { kind: 'text' }>) {
-  mesure ??= document.createElement('canvas').getContext('2d')!; mesure.font = fonte(i.police, 100);
+  mesure ??= document.createElement('canvas').getContext('2d')!; ecriture(mesure, 100, 600, -0.01);
   const l = i.texte.split('\n'), w = Math.max(20, ...l.map((x) => mesure!.measureText(x).width)) + 40; return { lignes: l, w, h: l.length * 128 + 24 };
 }
 /** Une bande se saisit comme un sticker : elle entre dans la liste des éléments, entre ceux de derrière et ceux de devant. */
@@ -122,9 +125,9 @@ function dessinerItem(c: Ctx, i: Item, r: Ressources, W: number, H: number, auto
   const w = large ?? i.scale * W, aplat = i.kind === 'sticker' && estSilhouette(i.ref); c.save();
   if (!aplat && !large) ombrer(c, OMBRES.item[0], W);      // une silhouette est un aplat imprimé : pas d'ombre
   c.translate(i.x * W, i.y * H); c.rotate(i.rotation); if (i.flip) c.scale(-1, 1);
-  if (i.kind === 'sticker') { const im = r.images.get(aplat ? cleSilhouette(i.ref, i.couleur ?? auto) : `s:${i.ref}`); if (im) { const h = w * ratioSticker(i.ref); c.drawImage(im, -w / 2, -h / 2, w, h); } }
+  if (i.kind === 'sticker') { const im = r.images.get(aplat ? cleSilhouette(i.ref, i.couleur ?? auto) : `s:${i.ref}`); if (im) { const h = w * ratioSticker(i.ref); c.drawImage(reduite(im, w), -w / 2, -h / 2, w, h); } }
   else {
-    const b = boiteTexte(i), k = w / b.w; c.scale(k, k); c.font = fonte(i.police, 100); c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
+    const b = boiteTexte(i), k = w / b.w; c.scale(k, k); ecriture(c, 100, 600, -0.01); c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
     if (!i.contour) c.shadowColor = 'transparent';
     b.lignes.forEach((l, n) => { const y = (n - (b.lignes.length - 1) / 2) * 128; if (i.contour) { c.strokeStyle = '#FBFBF6'; c.lineWidth = 22; c.strokeText(l, 0, y); c.shadowColor = 'transparent'; } c.fillStyle = i.couleur; c.fillText(l, 0, y); });
   }
@@ -158,7 +161,11 @@ function dessinerBandes(c: Ctx, s: Scene, r: Ressources, e: number, suivre: (id:
   for (const i of empilement(s)) suivre(`bande-${i}`, () => {
     const p = l[i], w = p.w * e, h = p.h * e, cv = dessinerBande(s.strips[i], s.format, s.film, r, w / FORMES[s.format].w);
     c.save(); c.translate(p.x * e, p.y * e); c.rotate(p.a);
-    if (s.canvas !== 'alone') for (const o of OMBRES.bande) { ombrer(c, o, toile(s)[0] * e); c.drawImage(cv, -w / 2, -h / 2, w, h); }
+    if (s.canvas !== 'alone') {
+      // la première ombre seule, l'image étant posée hors champ : dessinée deux fois, une bande penchée perd son bord lissé
+      const [lisere, portee] = OMBRES.bande, W = toile(s)[0] * e, loin = 3 * W, m = c.getTransform(); ombrer(c, lisere, W); c.shadowOffsetX += loin; c.setTransform(m.a, m.b, m.c, m.d, m.e - loin, m.f); c.drawImage(cv, -w / 2, -h / 2, w, h);
+      c.setTransform(m); ombrer(c, portee, W); c.drawImage(cv, -w / 2, -h / 2, w, h);
+    }
     else c.drawImage(cv, -w / 2, -h / 2, w, h);
     c.restore();
   });
@@ -166,7 +173,7 @@ function dessinerBandes(c: Ctx, s: Scene, r: Ressources, e: number, suivre: (id:
 /** Sur une matière ou un aplat : l'encre des stickers et un léger halo. Sur un motif ou une image : une étiquette de papier, sinon elle s'y perd. */
 function dessinerSignature(c: Ctx, s: Scene, W: number, H: number, encre: string) {
   if (!s.signature || s.canvas === 'alone') return;
-  c.save(); c.font = fonte('pinyon', W * 0.027); c.textAlign = 'center'; c.textBaseline = 'alphabetic';
+  c.save(); ecriture(c, W * 0.0175, 500, 0.01); c.textAlign = 'center'; c.textBaseline = 'alphabetic';
   if (s.background.kind !== 'texture' && s.background.kind !== 'color') {
     const w = c.measureText(APP_NAME).width + W * 0.034, h = W * 0.042, y = H - W * 0.012 - h; c.shadowColor = alpha(PALETTE.encre, 0.35); c.shadowBlur = W * 0.004; c.shadowOffsetY = W * 0.001; c.fillStyle = PALETTE.papier; c.beginPath(); c.roundRect((W - w) / 2, y, w, h, W * 0.004); c.fill();
     c.shadowColor = 'transparent'; c.fillStyle = PALETTE.encre; c.fillText(APP_NAME, W / 2, y + h * 0.68); c.restore(); return;
@@ -192,14 +199,16 @@ export function drawScene(c: Ctx, s: Scene, r: Ressources, echelle: number, couc
 }
 /** Un élément à part, droit, et son ombre : le temps d'un geste, on les déplace sans rien redessiner. Mesures en pixels de toile. `decal` : où tombe l'ombre, `marge` : ce qu'elle dépasse. */
 export type Piece = { image: HTMLCanvasElement; ombre: HTMLCanvasElement | null; decal: [number, number]; marge: number };
+/** Un vide autour de l'image : Safari ne lisse pas le bord d'un calque penché, il lisse ce qui est dedans. */
+const VIDE = 2;
 export function detacher(s: Scene, i: Element, r: Ressources, echelle: number): Piece {
-  const W = toile(s)[0] * echelle, w = i.scale * W, h = w * ratioItem(i), [image, c] = canvas(w, h), k = image.width / w;
-  if (i.kind === 'bande') c.drawImage(dessinerBande(s.strips[Number(i.id.slice(6))], s.format, s.film, r, w / FORMES[s.format].w), 0, 0, image.width, image.height);
+  const W = toile(s)[0] * echelle, w = i.scale * W, h = w * ratioItem(i), [image, c] = canvas(w + 2 * VIDE, h + 2 * VIDE), l0 = image.width - 2 * VIDE, k = l0 / w; c.translate(VIDE, VIDE);
+  if (i.kind === 'bande') c.drawImage(dessinerBande(s.strips[Number(i.id.slice(6))], s.format, s.film, r, w / FORMES[s.format].w), 0, 0, l0, image.height - 2 * VIDE);
   else { c.scale(k, k); dessinerItem(c, { ...i, x: 0.5, y: 0.5, rotation: 0 }, r, w, h, couleurAuto(s.background), w); }
   const sans = i.kind === 'sticker' ? estSilhouette(i.ref) : i.kind === 'text' ? !i.contour : s.canvas === 'alone'; if (sans) return { image, ombre: null, decal: [0, 0], marge: 0 };
   const l = OMBRES[i.kind === 'bande' ? 'bande' : 'item'], [, x0, y0] = l[l.length - 1], marge = Math.ceil(W * l[l.length - 1][0] * 1.6), [ombre, o] = canvas(w + 2 * marge, h + 2 * marge), loin = ombre.width + image.width, a = -i.rotation;
   // l'image est posée hors champ, seule son ombre tombe dans la toile
-  for (const [f, x, y, force] of l) { const dx = (x - x0) * W, dy = (y - y0) * W; ombrer(o, [f, 0, 0, force], W); o.shadowOffsetX = loin + dx * Math.cos(a) - dy * Math.sin(a); o.shadowOffsetY = dx * Math.sin(a) + dy * Math.cos(a); o.drawImage(image, marge - loin, marge); }
+  for (const [f, x, y, force] of l) { const dx = (x - x0) * W, dy = (y - y0) * W; ombrer(o, [f, 0, 0, force], W); o.shadowOffsetX = loin + dx * Math.cos(a) - dy * Math.sin(a); o.shadowOffsetY = dx * Math.sin(a) + dy * Math.cos(a); o.drawImage(image, marge - VIDE - loin, marge - VIDE); }
   return { image, ombre, decal: [x0 * W, y0 * W], marge };
 }
 /** Ordre d'affichage réel, du fond vers l'avant. */

@@ -35,7 +35,7 @@ export function Vue({ scene: s, image }: { scene: Scene; image: ImageFinie | und
 
   return (
     <div ref={boite} data-foyer className="fin-image">
-      {depart && !couches.length && <canvas ref={montrer} aria-hidden width={toile(depart)[0] / 2} height={toile(depart)[1] / 2} style={ratio(depart)} className={depart.canvas === 'alone' ? '' : OMBRE} />}
+      {depart && !couches.length && <canvas ref={montrer} aria-hidden width={derniereVue.toile?.width} height={derniereVue.toile?.height} style={ratio(depart)} className={depart.canvas === 'alone' ? '' : OMBRE} />}
       {couches.map((c, i) => { const dessus = i === couches.length - 1; return (
         // eslint-disable-next-line @next/next/no-img-element -- blob local, à garder d'un appui long
         <img key={c.url} src={c.url} alt={dessus ? t('composition') : ''} aria-hidden={!dessus || undefined} style={ratio(c.scene)} className={c.scene.canvas === 'alone' ? '' : OMBRE} data-resultat={dessus && c.scene === s ? '' : undefined} />

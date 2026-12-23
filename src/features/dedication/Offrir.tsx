@@ -18,7 +18,7 @@ export function Offrir({ tableau: depart, surFermer }: { tableau: TableauId; sur
   return (
     <Feuille titre={t('gift')} surFermer={surFermer} prudente>
       <form className="flex flex-col gap-3" onSubmit={(e) => { e.preventDefault(); if (lien) void copier(lien, e.currentTarget.closest('dialog') ?? document.body).then(() => setCopie(lien)); }}>
-        <p aria-hidden className="petite-enseigne" style={{ fontSize: `${Math.min(1.75, 34 / Math.max(1, (nom.trim() ? t('giftSign', { nom: nom.trim() }) : APP_NAME).length))}rem` }}><span>{nom.trim() ? t('giftSign', { nom: nom.trim() }) : APP_NAME}</span></p>
+        <p aria-hidden className="petite-enseigne" style={{ fontSize: `${Math.min(1.375, 30 / Math.max(1, (nom.trim() ? t('giftSign', { nom: nom.trim() }) : APP_NAME).length))}rem` }}><span>{nom.trim() ? t('giftSign', { nom: nom.trim() }) : APP_NAME}</span></p>
         <label className="ligne-cadeau">{t('giftName')}<input required maxLength={NOM_MAX} autoComplete="off" value={nom} onChange={(e) => setNom(e.target.value)} className="champ" /></label>
         <label className="ligne-cadeau">{t('giftMessage')}<textarea rows={3} maxLength={MESSAGE_MAX} value={message} onChange={(e) => setMessage(e.target.value)} className="champ resize-none" /></label>
         <fieldset className="choix-tableaux">

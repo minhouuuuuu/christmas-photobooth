@@ -79,7 +79,7 @@ export function Atelier() {
         {verso !== null ? <PanneauVerso k={verso} /> : <>
           <Pilules role="tablist" className="onglets">{ONGLETS.map(([id, Icone]) => <button key={id} type="button" role="tab" data-pilule={onglet === id ? 'oui' : ''} aria-selected={onglet === id} onClick={() => { setOnglet(id); if (!choisi || choisi.kind !== EDITE[id]) useDeco.setState({ selection: null }); }} className="onglet"><Icone aria-hidden size={18} strokeWidth={1.5} />{t(id)}</button>)}</Pilules>
           <div ref={contenu} role="tabpanel" key={onglet} className={`contenu ${large ? 'contenu-large' : 'contenu-bas'} ${large && onglet !== 'tabFilm' ? 'contenu-colonne' : ''}`}>
-            {onglet === 'tabFrame' && <PanneauCadres s={s} />}{onglet === 'tabSticker' && <PanneauStickers s={s} large={large} />}{onglet === 'tabText' && <PanneauTexte s={s} />}{onglet === 'tabFilm' && <PanneauFilm s={s} large={large} />}{onglet === 'tabBack' && <PanneauFond s={s} large={large} />}
+            {onglet === 'tabFrame' && <PanneauCadres s={s} />}{onglet === 'tabSticker' && <PanneauStickers s={s} large={large} />}{onglet === 'tabText' && <PanneauTexte s={s} />}{onglet === 'tabFilm' && <PanneauFilm s={s} />}{onglet === 'tabBack' && <PanneauFond s={s} large={large} />}
           </div>
         </>}
       </div>
