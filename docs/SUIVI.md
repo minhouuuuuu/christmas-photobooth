@@ -10,7 +10,7 @@ Le parcours est complet, de l'accueil au partage, dans les trois langues.
 
 | | Version |
 | --- | --- |
-| Dernier travail terminé et testé | lot 11 du tableau ci-dessous |
+| Dernier travail terminé et testé | lot 12 du tableau ci-dessous, pas encore en ligne |
 | En ligne et sur GitHub | lot 11, commit `f388ccf`, mis en ligne le 23 décembre 2026 |
 | À faire ensuite | essai sur un vrai iPhone (voir les points ouverts) |
 
@@ -29,6 +29,7 @@ Le parcours est complet, de l'accueil au partage, dans les trois langues.
 | 9 | Rotation sans attente, langues complètes, 3,3 s entre deux photos, préchargement de la Renaissance, documentation | `959ddf3`, `1247102`, `de57ede`, `475d62b` et suivants |
 | 10 | Premier passage fluide, clavier de l'iPhone, changement de caméra, aide agrandie, partage par usage, photo à distance, aperçu du portfolio, textes vietnamiens | `60e3c48`, `b1bc7b4`, `f0ffae8`, `49f9201`, `8391eea`, `8e46493` |
 | 11 | Netteté sur iPhone, une seule police, molette graduée, un seul style pour ce qui est choisi | `de6920d` |
+| 12 | Vidéo de la séance en accéléré | `3140e83` |
 
 ## Décisions, et pourquoi
 
@@ -41,6 +42,8 @@ Une décision reste valable jusqu'à ce que Minh en change. Quand elle contredit
 - Pas de bouton de lumière. À sa place, on change de caméra.
 - La photo à distance se fait à deux, chacun une moitié. La première personne ne voit pas l'autre en direct : elle envoie un lien, l'autre complète quand elle veut.
 - « Chụp lượt mới », sur l'écran final, ramène dans la cabine, pas à l'accueil.
+
+- Le timelapse montre la composition finie qui se remplit, pas un film plein cadre : c'est ce que donnent les vraies cabines, et il garde les stickers et le film choisis. Il est muet, la musique du site n'ayant pas à partir dans un fichier.
 
 **Décoration**
 - Stickers en silhouette d'une seule couleur. Les découpes de tableaux du début ne plaisaient pas.
@@ -67,13 +70,13 @@ Une décision reste valable jusqu'à ce que Minh en change. Quand elle contredit
 
 ## Mesures
 
-Prises le 23 décembre 2026 sur un Mac, avec le lot 11 pour les quatre premières lignes. Le premier passage date du lot 10, celui de la rotation du lot 9.
+Prises le 23 décembre 2026 sur un Mac, avec le lot 12 pour les trois premières lignes et le lot 11 pour la quatrième. Le premier passage date du lot 10, celui de la rotation du lot 9.
 
 | Mesure | Résultat | Limite |
 | --- | --- | --- |
-| Tests unitaires | 173 passent | tous |
-| Parcours Playwright | 115 passent, 8 sautés car sans objet pour l'écran testé | tous |
-| Retard maximal d'une photo en musique | 15,7 ms | 50 ms |
+| Tests unitaires | 174 passent | tous |
+| Parcours Playwright | 119 passent, 8 sautés car sans objet pour l'écran testé | tous |
+| Retard maximal d'une photo en musique | 19,3 ms | 50 ms |
 | Pixels différents entre l'écran et l'export, téléphone | 0,09 % | 1 % |
 | Requêtes contenant une photo, un prénom ou un message, hors photo à distance | 0 | 0 |
 
@@ -98,6 +101,7 @@ Prises le 23 décembre 2026 sur un Mac, avec le lot 11 pour les quatre première
 - [ ] Paroles affichées en ligne : elles ont leurs propres droits, distincts de ceux de l'enregistrement. Seul l'usage du morceau a été confirmé.
 
 **À vérifier sur de vrais appareils**
+- [ ] iPhone, lot 12 : fabriquer la vidéo, l'enregistrer dans Photos, la partager en story. Safari 16.4 au moins ; en dessous, le bouton n'apparaît pas.
 - [ ] iPhone, lot 11 : netteté de l'accueil et des stickers, molette au doigt (élan, double appui, départ près du bord de l'écran), mémoire avec les toiles à densité 3.
 - [ ] iPhone, lot 10 : fermer le clavier après avoir ajouté un texte, caméra avant et arrière, story et message Instagram depuis « Chia sẻ », photo à distance entre deux téléphones.
 - [ ] iPhone : caméra, son avec l'interrupteur silencieux, partage, enregistrement dans Photos, cases de l'onglet « Nền », bande derrière la barre de Safari, fluidité de la rotation. Les tests utilisent le moteur de Safari sur un Mac, pas un téléphone.
@@ -106,7 +110,7 @@ Prises le 23 décembre 2026 sur un Mac, avec le lot 11 pour les quatre première
 - [ ] Les pellicules sur plusieurs carnations, avec de vraies photos.
 
 **Idées prévues, pas commencées**
-- Impression en PDF, vidéo de la séance, ciseaux pour découper ses propres stickers, brouillon gardé sur l'appareil, saison du Tết.
+- Impression en PDF, ciseaux pour découper ses propres stickers, brouillon gardé sur l'appareil, saison du Tết.
 
 ## Tenir ce document à jour
 

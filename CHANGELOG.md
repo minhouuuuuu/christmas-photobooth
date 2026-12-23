@@ -2,6 +2,12 @@
 
 Du plus récent au plus ancien. Sauf date indiquée, tout date du 22 décembre 2026, version « avant Noël » du projet. L'état actuel, les mesures et les points ouverts sont dans [docs/SUIVI.md](docs/SUIVI.md).
 
+## Vidéo de la séance (23 décembre 2026)
+
+**Ajouté**
+- Un timelapse, comme dans les vraies cabines : la bande se remplit case par case, chacune rejoue les secondes avant sa photo, puis se fige. Il se choisit en haut de l'écran final, dans les trois formats, et s'enregistre ou se partage en mp4.
+- Il se fabrique dans le navigateur, sans son. Rien ne part sur le réseau. Pas de vidéo pour les photos importées ni pour les photos à distance.
+
 ## Netteté sur iPhone, police unique, molette (23 décembre 2026)
 
 **Changé**

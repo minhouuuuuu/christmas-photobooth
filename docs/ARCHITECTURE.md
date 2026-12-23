@@ -152,6 +152,8 @@ Deux personnes éloignées font la même séance, chacune une moitié de l'image
 
 La densité des toiles vient de `densite()`, dans `lib/image.ts` : 3 au plus, 2 au-delà de 4 millions de pixels. Pour réduire une image de plus de moitié, passer par `reduite()` : Safari saute des pixels et laisse des escaliers, même avec `imageSmoothingQuality = 'high'`.
 
+**Le timelapse** (`lib/timelapse/`). Pendant la séance, `clips.ts` garde dix petites images par seconde, encodées dans un worker et rangées par identifiant de photo ; une image en retard est sautée, la photo passe avant. `video.ts` dessine la composition deux fois, cases noires puis blanches (`aplat` dans `Ressources`) : la différence donne la part de photo à chaque pixel. Chaque image du film ne redessine donc que les photos. `mediabunny` l'encode en mp4 avec l'encodeur du navigateur, chargé seulement à ce moment.
+
 `components/Credit.tsx` montre une courte vidéo du portfolio quand le curseur passe sur le nom. Elle ne se charge que là où il y a un curseur, une fois la page tranquille.
 
 ## Les langues
