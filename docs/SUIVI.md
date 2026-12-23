@@ -10,8 +10,8 @@ Le parcours est complet, de l'accueil au partage, dans les trois langues.
 
 | | Version |
 | --- | --- |
-| Dernier travail terminé et testé | lot 11 du tableau ci-dessous, pas encore en ligne |
-| En ligne et sur GitHub | lot 10, commit `1f08639`, mis en ligne le 23 décembre 2026 |
+| Dernier travail terminé et testé | lot 11 du tableau ci-dessous |
+| En ligne et sur GitHub | lot 11, commit `f388ccf`, mis en ligne le 23 décembre 2026 |
 | À faire ensuite | essai sur un vrai iPhone (voir les points ouverts) |
 
 ## Ce qui a été fait
