@@ -100,7 +100,7 @@ Une composition est un objet `Scene`, décrit et validé dans `lib/scene/schema.
 - `lib/deco.ts` modifie la scène. `modifier(f, cle)` compte une étape d'annulation ; une même `cle` regroupe une rafale, comme une frappe ou un curseur.
 - `disposition.ts` place les bandes, et délimite les visages et les légendes que les stickers posés automatiquement doivent éviter.
 - `formats.ts` : quatre formats, chacun en hauteur, en largeur, et parfois en carré.
-- `ressources.ts` prépare images et polices. Ce qui manque encore est sauté au dessin, puis ajouté.
+- `ressources.ts` prépare les images. Ce qui manque encore est sauté au dessin, puis ajouté.
 
 ### Ce qui rend les gestes fluides
 
@@ -147,6 +147,10 @@ Deux personnes éloignées font la même séance, chacune une moitié de l'image
 ## Les fenêtres et les pastilles
 
 `components/Feuille.tsx` est la fenêtre commune. `components/Pilules.tsx` fait glisser deux pastilles dans une rangée ou une liste : l'une suit le curseur ou le clavier, l'autre se pose sur ce qui est choisi. Un élément y entre avec `data-pilule`, qui vaut `"oui"` s'il est choisi. Elle sert aux onglets de l'aide et de la décoration, aux questions et aux formats.
+
+`components/Molette.tsx` est le seul curseur du site : une règle qui glisse sous une aiguille fixe, avec un `input range` invisible pour le clavier et les lecteurs d'écran. L'aimant et le double appui visent `origine`, qui n'est pas toujours zéro.
+
+La densité des toiles vient de `densite()`, dans `lib/image.ts` : 3 au plus, 2 au-delà de 4 millions de pixels. Pour réduire une image de plus de moitié, passer par `reduite()` : Safari saute des pixels et laisse des escaliers, même avec `imageSmoothingQuality = 'high'`.
 
 `components/Credit.tsx` montre une courte vidéo du portfolio quand le curseur passe sur le nom. Elle ne se charge que là où il y a un curseur, une fois la page tranquille.
 

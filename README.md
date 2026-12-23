@@ -120,7 +120,7 @@ Un push sur GitHub ne publie rien : `vercel.json` coupe les déploiements automa
 
 ```
 src/
-  app/            page unique, présentation, crédits, envoi des avis, dépôt des photos à distance, polices, styles. /dev : pages de contrôle, absentes en production
+  app/            page unique, présentation, crédits, envoi des avis, dépôt des photos à distance, styles. /dev : pages de contrôle, absentes en production
   components/     boutons, feuilles, tuiles, tableau, choix du fond, préchargement
   features/
     booth/        la cabine : dessin, géométrie, zoom d'entrée
@@ -168,6 +168,6 @@ Quatre choix expliquent le reste :
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) : comment fonctionne le code, et où modifier quoi.
 - [docs/SUIVI.md](docs/SUIVI.md) : où en est le projet, les décisions prises, ce qui reste à faire ou à vérifier.
 - [CHANGELOG.md](CHANGELOG.md) : ce qui a changé, étape par étape.
-- [CREDITS.md](CREDITS.md) : tableaux, polices et bibliothèques.
+- [CREDITS.md](CREDITS.md) : tableaux et bibliothèques.
 
 Fait par [Nguyen Minh](https://nguyen-minh.dev).

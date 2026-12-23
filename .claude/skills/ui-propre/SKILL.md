@@ -13,16 +13,17 @@ Le site de référence que je n'aime pas a des lettres étirées et des boutons 
 
 ## Typographie
 
-- Old Standard TT pour les titres, Be Vietnam Pro pour l'interface, Pinyon Script pour l'enseigne, Xanh Mono pour les tampons.
-- Avant d'ajouter une police, vérifie son subset `vietnamese`. Interdites ici, car elles ne l'ont pas : Courier Prime, Instrument Sans, Instrument Serif, DM Mono, Bodoni Moda, Gloock, Italiana.
+- Une seule police partout, San Francisco, prise dans le système : `--police` dans `src/app/tokens.css`. Interface, titres, enseigne, légendes, tampon, signature, textes ajoutés. Aucun fichier de police : la licence d'Apple interdit de la servir. Android affiche Roboto, Windows Segoe UI.
+- Dans une toile, passe par `ecriture()` ou `ajuster()` de `src/lib/police.ts`, jamais par `ctx.font` directement.
+- La hiérarchie vient de la taille et de la graisse : 400 pour lire, 500 pour l'enseigne, les légendes et la signature, 600 pour les titres et les boutons. Pas de 700, pas d'italique.
 - Phrase de test, à toutes les tailles : **« Thược dược ở Đà Lạt, trời đẹp lắm. Nắng ấm, gió nhẹ. »** Un accent coupé, décalé ou d'une autre graisse est un bug bloquant.
-- Pas de police condensée, pas de `scaleX`, pas de `font-stretch`, pas d'espacement négatif sous 28 px.
+- Pas de police condensée, pas de `scaleX`, pas de `font-stretch`, pas d'espacement négatif sous 24 px à l'écran. Au-dessus : de -0,015 à -0,025em.
 - Interlignage de 1,25 au minimum sur les titres, 1,5 sur le texte.
 
 ## Boutons
 
 - Principal (dahlia), secondaire (papier et filet), discret (texte). Un seul principal par écran.
-- 48 px de haut, rayon 8 px, Be Vietnam Pro 500 à 16 px, quatre mots maximum, verbe d'action.
+- 48 px de haut, rayon 8 px, graisse 600 à 16 px, quatre mots maximum, verbe d'action.
 - Exception : posé sur le rideau rouge, le principal s'inverse, fond papier et texte encre.
 - Six états dessinés : repos, survol, focus, appuyé, occupé, désactivé. Le bouton occupé garde sa largeur.
 

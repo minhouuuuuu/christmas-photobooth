@@ -17,7 +17,7 @@ description: Matières et décors rétro de la cabine Christmas Photobooth, en C
 | `moulure(ctx, x, y, w, h)` | Panneau en creux, éclairé par la droite | `e` épaisseur, `force` |
 | `rideau(ctx, w, h)` | Velours plissé, calculé au pixel | `ouvert` 0 à 1, `couleur`, `plis`, `res` |
 | `laiton`, `vis`, `fente` | Plaque, vis, fente d'où sort la bande | `rayon` |
-| `enseigne(ctx, x, y, w, h, texte)` | Papier rétroéclairé, texte ajusté à la largeur | `police`, `taille` |
+| `enseigne(ctx, x, y, w, h, texte)` | Papier rétroéclairé, texte ajusté à la largeur | `taille` |
 | `gachBong(taille)` puis `sol(…, tuile)` | Carreau de ciment, puis sol en perspective | couleurs `a b c d`, `rang`, `fuite` |
 | `cadreMusee(ctx, w, h)` | Cadre sculpté, perles, dahlias aux angles | `e` épaisseur, `teinte` |
 | `dentelle(ctx, w, h)` | Bord de dentelle ajouré, transparent au centre | `e`, `couleur` |

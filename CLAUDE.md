@@ -48,7 +48,7 @@ Playwright démarre le site sur le port 3217, ou reprend celui qui tourne déjà
 - Le vietnamien s'écrit comme on parle. Pas de « trang » comme sujet, pas de « người ấy », pas de tournure traduite. Relire à voix haute.
 - Icônes `lucide-react`, aucun emoji ni symbole Unicode en guise d'icône. Zone tactile de 44 px au moins.
 - Couleurs, tailles et rayons dans `src/app/tokens.css`.
-- Une police doit avoir le jeu de caractères vietnamien.
+- Une seule police : San Francisco, celle du système (`--police` dans `src/app/tokens.css`, lue aussi par `src/lib/police.ts` pour les toiles). Aucun fichier de police, aucun `next/font` : la licence d’Apple interdit de l’héberger.
 - Un geste ne redessine jamais la toile : il déplace des calques en CSS. Une animation n'utilise que `transform` et `opacity`. Pas de `ctx.filter`, absent de Safari.
 - Une photo, un prénom ou un message ne part jamais sur le réseau. Deux exceptions, toujours sur un appui : un avis, et les photos du mode à distance, chiffrées dans le navigateur avec une clé que le serveur ne reçoit pas.
 - Rien n'est copié des sites de référence. Les œuvres sont en CC0 et créditées dans `CREDITS.md`.
@@ -61,6 +61,7 @@ Playwright démarre le site sur le port 3217, ou reprend celui qui tourne déjà
 - Un push ne publie rien. Le site ne change que par la commande Vercel, lancée depuis un ordinateur où se trouvent l'extrait et les paroles.
 - `src/contenu/questions.json` cite des noms de boutons entre guillemets. Si on renomme un bouton, un test échoue tant que la réponse n'est pas à jour.
 - La première ouverture d'un écran se mesure à part : la deuxième est toujours fluide, car tout est gardé. Recharger la page avant chaque mesure.
+- Safari réduit mal une image d'un seul coup : au-delà de la moitié, passer par `reduite()` de `src/lib/image.ts`. Regarder les captures à densité 3, là où les défauts se voient.
 - Sur iPhone, ne jamais calculer une taille avec `innerHeight` : le clavier la fausse (voir `src/lib/ecran.ts`).
 - React interdit de lire une `ref` pendant le rendu, et ESLint le vérifie.
 

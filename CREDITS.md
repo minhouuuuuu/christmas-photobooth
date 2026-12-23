@@ -38,7 +38,7 @@ Le morceau de la séance n'est pas distribué dans ce dépôt.
 
 ## Polices
 
-Toutes viennent de Google Fonts, sous licence SIL Open Font License 1.1 : Old Standard TT, Be Vietnam Pro, Pinyon Script, Xanh Mono, WindSong, Dancing Script, Patrick Hand, Yeseva One.
+Aucune police n’est distribuée avec le site : il utilise celle du système, San Francisco sur les appareils Apple.
 
 ## Bibliothèques
 

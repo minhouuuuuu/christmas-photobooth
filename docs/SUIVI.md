@@ -10,7 +10,7 @@ Le parcours est complet, de l'accueil au partage, dans les trois langues.
 
 | | Version |
 | --- | --- |
-| Dernier travail terminé et testé | lot 10 du tableau ci-dessous |
+| Dernier travail terminé et testé | lot 11 du tableau ci-dessous, pas encore en ligne |
 | En ligne et sur GitHub | lot 10, commit `1f08639`, mis en ligne le 23 décembre 2026 |
 | À faire ensuite | essai sur un vrai iPhone (voir les points ouverts) |
 
@@ -28,6 +28,7 @@ Le parcours est complet, de l'accueil au partage, dans les trois langues.
 | 8 | Décoration sur téléphone refaite, décompte plus rapide | `46cbcff`, `32d962c`, `cc4bf82`, `0cd0633` |
 | 9 | Rotation sans attente, langues complètes, 3,3 s entre deux photos, préchargement de la Renaissance, documentation | `959ddf3`, `1247102`, `de57ede`, `475d62b` et suivants |
 | 10 | Premier passage fluide, clavier de l'iPhone, changement de caméra, aide agrandie, partage par usage, photo à distance, aperçu du portfolio, textes vietnamiens | `60e3c48`, `b1bc7b4`, `f0ffae8`, `49f9201`, `8391eea`, `8e46493` |
+| 11 | Netteté sur iPhone, une seule police, molette graduée, un seul style pour ce qui est choisi | `de6920d` |
 
 ## Décisions, et pourquoi
 
@@ -47,6 +48,9 @@ Une décision reste valable jusqu'à ce que Minh en change. Quand elle contredit
 - Peu de grain par défaut : trop de bruit au premier essai.
 
 **Interface**
+- Une seule police, celle d'Apple, partout, enseigne et légendes comprises. Sa licence interdit de l'héberger : le site prend celle du système, donc Roboto ou Segoe UI hors des appareils Apple.
+- Les réglages passent par une molette graduée (`components/Molette.tsx`). Le trait avec un bouton rond et le point bleu ont été jugés laids. Pas de curseur natif visible.
+- Ce qui est choisi est à l'encre : anneau de 2 px autour d'une image, fond clair dans une rangée, filet sous un mot. Le bleu reste aux liens et au focus.
 - Le moins d'explications possible : pas de phrase sous les titres, deux boutons sur la planche.
 - Boutons arrondis à filet gravé, à la place du rayon de 8 px demandé par le skill `ui-propre`. Les photos et le papier gardent leurs angles droits.
 - Le vietnamien s'écrit comme on parle. Les premières versions sonnaient traduites. À éviter : « trang » comme sujet, « người ấy », « người làm », qui veut aussi dire employé de maison.
@@ -63,11 +67,11 @@ Une décision reste valable jusqu'à ce que Minh en change. Quand elle contredit
 
 ## Mesures
 
-Prises le 23 décembre 2026 sur un Mac, avec le lot 10. Le tableau de la rotation date du lot 9.
+Prises le 23 décembre 2026 sur un Mac, avec le lot 11 pour les quatre premières lignes. Le premier passage date du lot 10, celui de la rotation du lot 9.
 
 | Mesure | Résultat | Limite |
 | --- | --- | --- |
-| Tests unitaires | 172 passent | tous |
+| Tests unitaires | 173 passent | tous |
 | Parcours Playwright | 115 passent, 8 sautés car sans objet pour l'écran testé | tous |
 | Retard maximal d'une photo en musique | 15,7 ms | 50 ms |
 | Pixels différents entre l'écran et l'export, téléphone | 0,17 % | 1 % |
@@ -94,6 +98,7 @@ Prises le 23 décembre 2026 sur un Mac, avec le lot 10. Le tableau de la rotatio
 - [ ] Paroles affichées en ligne : elles ont leurs propres droits, distincts de ceux de l'enregistrement. Seul l'usage du morceau a été confirmé.
 
 **À vérifier sur de vrais appareils**
+- [ ] iPhone, lot 11 : netteté de l'accueil et des stickers, molette au doigt (élan, double appui, départ près du bord de l'écran), mémoire avec les toiles à densité 3.
 - [ ] iPhone, lot 10 : fermer le clavier après avoir ajouté un texte, caméra avant et arrière, story et message Instagram depuis « Chia sẻ », photo à distance entre deux téléphones.
 - [ ] iPhone : caméra, son avec l'interrupteur silencieux, partage, enregistrement dans Photos, cases de l'onglet « Nền », bande derrière la barre de Safari, fluidité de la rotation. Les tests utilisent le moteur de Safari sur un Mac, pas un téléphone.
 - [ ] Navigateurs intégrés de Zalo, Messenger, Instagram et TikTok, avec un lien cadeau.

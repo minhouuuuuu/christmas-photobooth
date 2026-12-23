@@ -2,6 +2,19 @@
 
 Du plus récent au plus ancien. Sauf date indiquée, tout date du 22 décembre 2026, version « avant Noël » du projet. L'état actuel, les mesures et les points ouverts sont dans [docs/SUIVI.md](docs/SUIVI.md).
 
+## Netteté sur iPhone, police unique, molette (23 décembre 2026)
+
+**Changé**
+- Les réglages de pellicule, le zoom du cadrage et l'opacité des photos modèles se font sur une molette graduée, comme sur un appareil photo. Elle a de l'élan, s'arrête sur la valeur d'origine, et un double appui y ramène.
+- Un réglage modifié affiche sa valeur sous son nom, à la place d'un point bleu.
+- « Choisi » se dit d'une seule façon sur tout le site, à l'encre. Le bleu ne sert plus qu'aux liens et au focus.
+- Une seule police, San Francisco, prise dans le système. Le choix de police des textes ajoutés disparaît. Les anciennes compositions s'ouvrent toujours.
+
+**Corrigé**
+- Stickers en escalier, à l'écran et dans l'image enregistrée : Safari les réduisait d'un seul coup.
+- Cabine, bandes et textes flous sur les écrans à densité 3, où tout était dessiné à densité 2.
+- Grain de l'accueil en pavés de trois pixels.
+
 ## Photo à distance, partage par usage, premier passage fluide (23 décembre 2026)
 
 **Ajouté**
