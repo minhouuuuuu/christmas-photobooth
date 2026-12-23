@@ -74,7 +74,7 @@ Prises le 23 décembre 2026 sur un Mac, avec le lot 11 pour les quatre première
 | Tests unitaires | 173 passent | tous |
 | Parcours Playwright | 115 passent, 8 sautés car sans objet pour l'écran testé | tous |
 | Retard maximal d'une photo en musique | 15,7 ms | 50 ms |
-| Pixels différents entre l'écran et l'export, téléphone | 0,17 % | 1 % |
+| Pixels différents entre l'écran et l'export, téléphone | 0,09 % | 1 % |
 | Requêtes contenant une photo, un prénom ou un message, hors photo à distance | 0 | 0 |
 
 | Temps perdu en images figées, premier passage | Safari avant | Safari après | Chrome avant | Chrome après |
