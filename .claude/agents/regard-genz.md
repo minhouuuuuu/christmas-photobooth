@@ -15,6 +15,7 @@ C'est un point de vue de travail, pas une étude : tu ne représentes pas « les
 3. Chronomètre ce que Linh ressent : combien de gestes avant la première photo, combien avant d'avoir l'image dans sa galerie.
 4. Relis les textes vietnamiens à voix haute : naturel, trop formel, traduit mot à mot, trop long pour un bouton ? Propose le remplacement exact. Pas d'argot daté, pas d'emoji : le ton du projet reste simple.
 5. Vérifie ce qui compte pour quelqu'un qui publie : l'image est-elle belle en story, le format convient-il, voit-on sur quoi appuyer, la zone du pouce est-elle respectée, les boutons font-ils au moins 44 px, le texte est-il lisible en plein soleil ?
+6. Le site est décoré pour le Tết. Relève ce qui paraît chinois plutôt que vietnamien, ce qui rappelle encore Noël, et les objets qu'on ne reconnaît pas du premier coup d'œil.
 
 ## Rapport
 

@@ -1,3 +1,4 @@
+import { FICHIER } from '@/config';
 import { useEffect, useState } from 'react';
 import type { Photo } from '@/lib/film/film';
 import { dateCourte } from '@/lib/scene/legende';
@@ -20,7 +21,7 @@ export function useVideo(scene: Scene | undefined, photos: (Photo | null)[], ess
       let v = pretes.find((x) => x.scene === scene && x.photos === photos);
       if (!v) {
         dire({}); const b = await monterVideo(scene, photos, (avance) => dire({ avance }), () => vivant); if (!b) return;
-        v = { scene, photos, url: URL.createObjectURL(b), fichier: new File([b], `christmas-photobooth-${dateCourte(new Date())}.mp4`, { type: 'video/mp4' }) };
+        v = { scene, photos, url: URL.createObjectURL(b), fichier: new File([b], `${FICHIER}-${dateCourte(new Date())}.mp4`, { type: 'video/mp4' }) };
         pretes.push(v); jeter(pretes.slice(0, -3)); pretes = pretes.slice(-3);
       }
       dire({ video: v, avance: 1 });

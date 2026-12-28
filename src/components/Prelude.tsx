@@ -1,8 +1,10 @@
 'use client';
 import { useTranslations } from 'next-intl';
+import { SAISON } from '@/config';
 import { useEffect, useRef, useState } from 'react';
 
-// Quatre portraits et trois anges, découpés dans des tableaux de la Renaissance par scripts/decoupes.mjs. Sources dans CREDITS.md.
+// Quatre portraits découpés dans des tableaux de la Renaissance par scripts/decoupes.mjs. Sources dans CREDITS.md.
+// Autour d'eux, trois anges musiciens à Noël ; au Tết, deux rameaux et un lampion, tirés des dessins du site par scripts/prelude-tet.mjs.
 const PORTRAITS = [['toque', '#34506A'], ['eleonore', '#2F4634'], ['voile', '#8E2C22'], ['bindo', '#C08A3A']] as const;
 const JEU = 2300, JEU_CALME = 800;               // la scène, du premier éclair au départ
 const PATIENCE = 3000, MAXIMUM = 7000;           // sans les images, on n'attend pas la scène ; sans la page, on ouvre quand même avec ce qu'on a
@@ -12,7 +14,8 @@ let vu = false;
 export const dejaVu = () => vu;
 
 const Decoupe = ({ nom }: { nom: string }) => <picture><source type="image/avif" srcSet={`/paintings/prelude/${nom}.avif`} /><img src={`/paintings/prelude/${nom}.webp`} alt="" fetchPriority="high" decoding="async" /></picture>;
-const Ange = ({ nom }: { nom: 'flute' | 'vielle' | 'luth' }) => <div className={`ange ange-${nom}`}><Decoupe nom={nom} /></div>;
+const AUTOUR = { tet: ['lampion', 'nhanh-dao', 'nhanh-mai'], noel: ['flute', 'vielle', 'luth'] }[SAISON];
+const Ange = ({ nom }: { nom: string }) => <div className={`ange ange-${nom}`}><Decoupe nom={nom} /></div>;
 
 /** Pendant que le tableau et la cabine se peignent : des personnages de la Renaissance passent au photobooth. Présent dès le HTML, avant tout script. */
 export function Prelude({ pret, surDepart }: { pret: boolean; surDepart: () => void }) {
@@ -32,9 +35,9 @@ export function Prelude({ pret, surDepart }: { pret: boolean; surDepart: () => v
     <div ref={scene} className="prelude" data-joue={joue || undefined} data-part={etat === 'part' || undefined} onClick={() => setVue(true)} onTransitionEnd={(e) => { if (e.target === e.currentTarget) setEtat('partie'); }}>
       <svg aria-hidden className="prelude-rayons" viewBox="-500 -500 1000 1000"><path d={RAYONS} /></svg>
       <div aria-hidden className="prelude-monde">
-        <Ange nom="flute" />
+        <Ange nom={AUTOUR[0]} />
         <div className="prelude-bande">{PORTRAITS.map(([nom, teinte], n) => <div key={nom} className="prelude-case" style={{ '--n': n, '--teinte': teinte } as React.CSSProperties}><Decoupe nom={nom} /></div>)}</div>
-        <Ange nom="vielle" /><Ange nom="luth" />
+        <Ange nom={AUTOUR[1]} /><Ange nom={AUTOUR[2]} />
       </div>
       <p role="status" className="sr-only">{t('preparing')}</p>
     </div>

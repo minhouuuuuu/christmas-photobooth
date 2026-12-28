@@ -13,13 +13,13 @@ import { FILM_IDS, FILMS, reglage, type ReglageFilm } from '@/lib/film/presets';
 import { CENTRE } from '@/lib/cadrage';
 import { sensDe, sensPossibles, tourner } from '@/lib/scene/formats';
 import { mini, ORDRE, TABLEAUX } from '@/lib/paintings';
-import { CADRE_IDS, CADRES, ORNEMENTS } from '@/lib/scene/cadres';
+import { CADRES, CADRES_VUS, ORNEMENTS, ORNEMENTS_VUS } from '@/lib/scene/cadres';
 import { mettreEnPage, nouvelId } from '@/lib/scene/creer';
 import { toile } from '@/lib/scene/disposition';
-import { FONDS_MATIERE, MATIERES } from '@/lib/scene/matieres';
-import { MOTIF_IDS, MOTIFS } from '@/lib/scene/motifs';
+import { MATIERES, MATIERES_VUES } from '@/lib/scene/matieres';
+import { MOTIFS, MOTIFS_VUS } from '@/lib/scene/motifs';
 import { type Fond, type Scene } from '@/lib/scene/schema';
-import { estSilhouette, GROUPES, SILHOUETTE_IDS, SILHOUETTES } from '@/lib/scene/silhouettes';
+import { estSilhouette, GROUPES_VUS, SILHOUETTES, STICKERS_VUS } from '@/lib/scene/silhouettes';
 import { clarte, couleurAuto, ratioSticker } from '@/lib/scene/stickers';
 import { LANGUES, type Langue } from '@/lib/preferences';
 import { useFonds } from '@/lib/fonds';
@@ -38,7 +38,7 @@ function Pastilles({ nom, valeur, surChoix, children }: { nom: string; valeur: s
 // ---------- téléphone : des rayons, un seul ouvert, une seule rangée de dessins ----------
 type Fonds = 'patterns' | 'textures' | 'paintings' | 'plains' | 'yourImages';
 /** Le rayon ouvert reste ouvert quand on change d'onglet. `fond` vide : celui du fond en place. */
-const useRayons = create<{ sticker: (typeof GROUPES)[number]; fond: Fonds | null; film: Reglage }>(() => ({ sticker: GROUPES[0], fond: null, film: 'strength' }));
+const useRayons = create<{ sticker: (typeof GROUPES_VUS)[number]; fond: Fonds | null; film: Reglage }>(() => ({ sticker: GROUPES_VUS[0], fond: null, film: 'strength' }));
 /** Une rangée qui défile : ce qui est choisi se place au milieu, tout de suite à l'ouverture, en glissant ensuite. */
 function useCentre(choisi: string) {
   const ref = useRef<HTMLDivElement>(null), ouvert = useRef(false);
@@ -69,7 +69,7 @@ export function PanneauCadres({ s }: { s: Scene }) {
   const photos = useStudio((x) => x.photos), t = useTranslations(), langue = LANGUES.indexOf(useLocale() as Langue), choisi = s.strips.every((b) => b.frame === s.strips[0].frame) ? s.strips[0].frame : '', ref = useCentre(choisi);
   return (
     <>
-      <div ref={ref} className="defile">{CADRE_IDS.filter((id) => CADRES[id].noel).concat('trang').map((id) => <Choix key={id} nom={CADRES[id].nom[langue]} actif={choisi === id} onClick={() => modifier((x) => ({ ...x, strips: x.strips.map((b) => ({ ...b, frame: id })) }))}><VignetteCadre scene={s} id={id} photos={photos} /></Choix>)}</div>
+      <div ref={ref} className="defile">{CADRES_VUS.map((id) => <Choix key={id} nom={CADRES[id].nom[langue]} actif={choisi === id} onClick={() => modifier((x) => ({ ...x, strips: x.strips.map((b) => ({ ...b, frame: id })) }))}><VignetteCadre scene={s} id={id} photos={photos} /></Choix>)}</div>
       <div className="ligne-legende"><Legende s={s} nom={t('caption')} /><SensBande s={s} /></div>
     </>
   );
@@ -81,21 +81,21 @@ function SensBande({ s }: { s: Scene }) {
   const t = useTranslations();
   return <Pilules className="sens" role="group" aria-label={t('sens')}>{sensPossibles(s.format).map((x) => { const [Icone, nom] = SENS[x]; return <button key={x} type="button" aria-label={t(nom)} title={t(nom)} data-pilule={sensDe(s.format) === x ? 'oui' : ''} aria-pressed={sensDe(s.format) === x} onClick={() => modifier((y) => mettreEnPage(y, { format: tourner(y.format, x) }))}><Icone aria-hidden size={20} strokeWidth={1.5} /></button>; })}</Pilules>;
 }
-const TITRES = { hoa: 'groupHoa', tim: 'groupTim', no: 'groupNo', xinh: 'groupXinh', kep: 'groupKep', noel: 'groupNoel', viet: 'groupViet' } as const;
+const TITRES = { hoa: 'groupHoa', tim: 'groupTim', no: 'groupNo', xinh: 'groupXinh', kep: 'groupKep', noel: 'groupNoel', tet: 'groupTet', viet: 'groupViet' } as const;
 export function PanneauStickers({ s, large }: { s: Scene; large: boolean }) {
   const t = useTranslations(), langue = LANGUES.indexOf(useLocale() as Langue), { selection } = useDeco(), [choix, setChoix] = useState<string | null>(null);
   const i = s.items.find((x) => x.id === selection), actuel = i?.kind === 'sticker' && estSilhouette(i.ref) ? i : null, auto = couleurAuto(s.background), couleur = actuel?.couleur ?? choix ?? auto;
-  const poser = (ref: string) => { const n = s.items.length; ajouter({ id: nouvelId(), kind: 'sticker', ref, ...(choix && estSilhouette(ref) ? { couleur: choix } : {}), x: 0.5 + ((n * 0.618) % 1 - 0.5) * 0.3, y: 0.5 + ((n * 0.382) % 1 - 0.5) * 0.3, scale: ref === 'day-den' ? 0.8 : Math.min(0.42, 0.2 / Math.sqrt(ratioSticker(ref))), rotation: 0, flip: false, behindStrip: false }); };
+  const poser = (ref: string) => { const n = s.items.length; ajouter({ id: nouvelId(), kind: 'sticker', ref, ...(choix && estSilhouette(ref) ? { couleur: choix } : {}), x: 0.5 + ((n * 0.618) % 1 - 0.5) * 0.3, y: 0.5 + ((n * 0.382) % 1 - 0.5) * 0.3, scale: ref in ORNEMENTS ? (ORNEMENTS[ref].w > 1500 ? 0.8 : 0.42) : Math.min(0.42, 0.2 / Math.sqrt(ratioSticker(ref))), rotation: 0, flip: false, behindStrip: false }); };
   const teindre = (c: string) => { setChoix(c); if (actuel) changerItem(actuel.id, (x) => (x.kind === 'sticker' ? { ...x, couleur: c } : x)); };
   // une couleur claire se montre sur une tuile sombre, sinon la tuile paraît vide
   const claire = clarte(couleur) > 0.6;
   const { sticker: ouvert } = useRayons(), pastilles = <Pastilles nom={t('stickerColour')} valeur={couleur} surChoix={teindre} />;
-  const tuiles = (g: (typeof GROUPES)[number]) => <>
-    {SILHOUETTE_IDS.filter((id) => SILHOUETTES[id].groupe === g).map((id) => <Tuile key={id} nom={SILHOUETTES[id].nom[langue]} sombre={claire} onClick={() => poser(id)}><VignetteSilhouette id={id} couleur={couleur} /></Tuile>)}
-    {g === 'noel' && Object.entries(ORNEMENTS).map(([id, o]) => <Tuile key={id} nom={o.nom[langue]} sombre={claire} onClick={() => poser(id)}><VignetteOrnement id={id} /></Tuile>)}
+  const tuiles = (g: (typeof GROUPES_VUS)[number]) => <>
+    {STICKERS_VUS[g]?.map((id) => <Tuile key={id} nom={SILHOUETTES[id].nom[langue]} sombre={claire} onClick={() => poser(id)}><VignetteSilhouette id={id} couleur={couleur} /></Tuile>)}
+    {g === GROUPES_VUS[0] && ORNEMENTS_VUS.map((id) => <Tuile key={id} nom={ORNEMENTS[id].nom[langue]} sombre={claire} onClick={() => poser(id)}><VignetteOrnement id={id} /></Tuile>)}
   </>;
-  if (!large) return <><Rayons nom={t('tabSticker')} liste={GROUPES.map((id) => ({ id, nom: t(TITRES[id]) }))} ouvert={ouvert} surChoix={(sticker) => useRayons.setState({ sticker })} /><Rang rayon={ouvert}>{tuiles(ouvert)}</Rang>{pastilles}</>;
-  return <>{pastilles}<div className="familles">{GROUPES.map((g) => <Famille key={g} titre={t(TITRES[g])}>{tuiles(g)}</Famille>)}</div></>;
+  if (!large) return <><Rayons nom={t('tabSticker')} liste={GROUPES_VUS.map((id) => ({ id, nom: t(TITRES[id]) }))} ouvert={ouvert} surChoix={(sticker) => useRayons.setState({ sticker })} /><Rang rayon={ouvert}>{tuiles(ouvert)}</Rang>{pastilles}</>;
+  return <>{pastilles}<div className="familles">{GROUPES_VUS.map((g) => <Famille key={g} titre={t(TITRES[g])}>{tuiles(g)}</Famille>)}</div></>;
 }
 type Reglage = Exclude<keyof ReglageFilm, 'id'>;
 const REGLAGES: [Reglage, number, number][] = [['strength', 0, 1], ['grain', 0, 2], ['exposure', -1, 1], ['leak', 0, 2], ['dust', 0, 2]];
@@ -124,12 +124,12 @@ export function PanneauFond({ s, large }: { s: Scene; large: boolean }) {
   const enPlace = ({ pattern: 'patterns', texture: 'textures', painting: 'paintings', color: 'plains', image: 'yourImages' } as const)[s.background.kind], miens = useFonds((x) => x.liste).length > 0;
   const { fond } = useRayons(), ouvert = (fond === 'yourImages' && !miens ? null : fond) ?? enPlace, ouvrir = (x: Fonds) => useRayons.setState({ fond: x });
   const perso = (montrer: boolean) => (
-    <FondsPerso actif={image?.id ?? null} placement={image?.cadrage ?? CENTRE} ratio={W / H} montrer={montrer} surChoix={(id, cadrage) => { poser({ kind: 'image', id, cadrage }); ouvrir('yourImages'); }} surRetirer={() => poser({ kind: 'texture', id: 'velours' })}
+    <FondsPerso actif={image?.id ?? null} placement={image?.cadrage ?? CENTRE} ratio={W / H} montrer={montrer} surChoix={(id, cadrage) => { poser({ kind: 'image', id, cadrage }); ouvrir('yourImages'); }} surRetirer={() => poser({ kind: 'texture', id: MATIERES_VUES[0] })}
       surChange={(cadrage) => modifier((x) => (x.background.kind === 'image' ? { ...x, background: { ...x.background, cadrage } } : x), 'cadrage')} />
   );
   const familles: Record<Exclude<Fonds, 'yourImages'>, () => React.ReactNode> = {
-    patterns: () => MOTIF_IDS.map((id) => tuile({ kind: 'pattern', id }, MOTIFS[id].nom[langue], <VignetteMotif id={id} />)),
-    textures: () => FONDS_MATIERE.map((id) => tuile({ kind: 'texture', id }, MATIERES[id].nom[langue], <VignetteMatiere id={id} />)),
+    patterns: () => MOTIFS_VUS.map((id) => tuile({ kind: 'pattern', id }, MOTIFS[id].nom[langue], <VignetteMotif id={id} />)),
+    textures: () => MATIERES_VUES.map((id) => tuile({ kind: 'texture', id }, MATIERES[id].nom[langue], <VignetteMatiere id={id} />)),
     // eslint-disable-next-line @next/next/no-img-element -- vignette déjà optimisée par scripts/tableaux.mjs
     paintings: () => ORDRE.map((id) => tuile({ kind: 'painting', id }, `${TABLEAUX[id].artiste}, ${TABLEAUX[id].titre}`, <img src={mini(id)} alt="" loading="lazy" decoding="async" />)),
     plains: () => FONDS_UNIS.map((id, n) => tuile({ kind: 'color', id }, t('plain', { n: n + 1 }), <span style={{ background: id }} />)),

@@ -18,7 +18,7 @@ export async function POST(req: Request) {
   try {
     const r = await fetch('https://api.resend.com/emails', {
       method: 'POST', headers: { authorization: `Bearer ${cle}`, 'content-type': 'application/json' }, signal: AbortSignal.timeout(8000),
-      body: JSON.stringify({ from: process.env.AVIS_EXPEDITEUR || 'Christmas Photobooth <onboarding@resend.dev>', to: [pour], ...lettre(avis.data) }),
+      body: JSON.stringify({ from: process.env.AVIS_EXPEDITEUR || 'Photobooth <onboarding@resend.dev>', to: [pour], ...lettre(avis.data) }),
     });
     return r.ok ? Response.json({ ok: true }) : refus(502);
   } catch { return refus(502); }

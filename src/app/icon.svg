@@ -1,4 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="-50 -50 100 100">
-  <defs><path id="p" d="M0-14C12-22 10-42 0-47C-10-42-12-22 0-14Z"/><g id="c"><use xlink:href="#p"/><use xlink:href="#p" transform="rotate(45)"/><use xlink:href="#p" transform="rotate(90)"/><use xlink:href="#p" transform="rotate(135)"/><use xlink:href="#p" transform="rotate(180)"/><use xlink:href="#p" transform="rotate(225)"/><use xlink:href="#p" transform="rotate(270)"/><use xlink:href="#p" transform="rotate(315)"/></g></defs>
-  <use xlink:href="#c" fill="#7A2118"/><use xlink:href="#c" fill="#9A2F22" transform="rotate(22.5) scale(.9)"/><use xlink:href="#c" fill="#BC4B38" transform="scale(.62)"/><use xlink:href="#c" fill="#D87358" transform="rotate(22.5) scale(.4)"/><circle r="7" fill="#E9A186"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-50 -50 100 100">
+  <defs><path id="p" d="M0-4C-9-10-22-20-21-32C-20-43-10-47 0-47C10-47 20-43 21-32C22-20 9-10 0-4Z"/><g id="c"><use href="#p"/><use href="#p" transform="rotate(72)"/><use href="#p" transform="rotate(144)"/><use href="#p" transform="rotate(216)"/><use href="#p" transform="rotate(288)"/></g></defs>
+  <g transform="translate(0 4)">
+    <use href="#c" fill="#F0B92E" stroke="#A8620F" stroke-width="3" stroke-linejoin="round"/>
+    <use href="#c" fill="#DB901F" transform="scale(.44)"/>
+    <circle r="9.5" fill="#8E2A14"/>
+  </g>
 </svg>

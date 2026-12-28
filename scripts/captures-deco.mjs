@@ -14,9 +14,10 @@ await Promise.all(TAILLES.map(async ([width, height]) => {
   await p.locator('[data-fini="true"]').waitFor(); await p.waitForTimeout(300); await cap('bac'); await p.getByRole('button', { name: 'Trang trí' }).click();
   await p.locator('[data-composition]').waitFor(); await p.waitForTimeout(1800); await cap('deco-cadres');
   for (const [o, f] of [['Sticker', 'stickers'], ['Chữ', 'texte'], ['Phim', 'film'], ['Nền', 'fond']]) { await p.getByRole('tab', { name: o }).click(); await p.waitForTimeout(1300); await cap(`deco-${f}`); }
-  await p.getByRole('tab', { name: 'Sticker' }).click(); await p.getByRole('button', { name: 'Quý cô đội mũ' }).click(); await p.waitForTimeout(400); await cap('deco-choisi');
+  await p.getByRole('tab', { name: 'Sticker' }).click(); await p.locator('.contenu .tuile').nth(2).click(); await p.waitForTimeout(400); await cap('deco-choisi');
   await p.keyboard.press('Escape');
-  await p.getByRole('button', { name: 'Viết mặt sau' }).click(); await p.locator('textarea').fill('Mùa đông đầu tiên của hai đứa mình ở Strasbourg.'); await p.waitForTimeout(500); await cap('deco-dos');
+  await p.getByRole('button', { name: 'Viết mặt sau' }).click(); await p.locator('textarea').fill('Cái Tết đầu tiên của hai đứa mình.'); await p.waitForTimeout(500); await cap('deco-dos');
+  await p.getByRole('button', { name: 'Xong' }).click();                      // le premier referme le dos, le second finit
   await p.getByRole('button', { name: 'Xong' }).click(); await p.locator('[data-resultat]').waitFor(); await p.waitForTimeout(1200); await cap('fin');
 }));
 await n.close();

@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { reglage } from '@/lib/film/presets';
-import { mettreEnPage, garnir, graineSuivante, ASSORTIMENTS } from '@/lib/scene/creer';
+import { creerScene, mettreEnPage, garnir, graineSuivante, ASSORTIMENTS } from '@/lib/scene/creer';
+import { ORNEMENTS, ORNEMENTS_VUS } from '@/lib/scene/cadres';
+import { FORME_IDS, FORMATS, formatDe, sensDe, sensPossibles } from '@/lib/scene/formats';
 import { MOTIF_IDS, MOTIFS } from '@/lib/scene/motifs';
 import { Scene, type Fond } from '@/lib/scene/schema';
-import { GROUPES, SILHOUETTE_IDS, SILHOUETTES } from '@/lib/scene/silhouettes';
+import { GROUPES, GROUPES_VUS, SILHOUETTE_IDS, SILHOUETTES, STICKERS_VUS } from '@/lib/scene/silhouettes';
 import { clarte, couleurAuto } from '@/lib/scene/stickers';
 
 const base: Scene = {
@@ -21,15 +23,31 @@ it('la couleur automatique ressort sur le fond', () => {
   for (const id of ['#F6F2E6', '#D9DCC8', '#E9DCC3', '#E5C9B4', '#E9AFB4', '#C4552F', '#9A2F22', '#D8B25A', '#B9C7CC', '#3A5C9B', '#1E2B4A', '#3F4A34', '#26281D']) { const f = { kind: 'color', id } as Fond; expect(Math.abs(clarte(couleurAuto(f)) - clarte(id))).toBeGreaterThan(0.3); }
   for (const id of MOTIF_IDS) expect(Math.abs(clarte(MOTIFS[id].encre) - clarte(MOTIFS[id].fond))).toBeGreaterThan(id === 'gach-bong' ? 0.1 : 0.3);
 });
+it('le catalogue de la saison reste court, sans doublon, en trois rayons', () => {
+  const ids = Object.values(STICKERS_VUS).flat(); expect(new Set(ids).size).toBe(ids.length); expect(GROUPES_VUS).toHaveLength(3); expect(ids.length + ORNEMENTS_VUS.length).toBeLessThanOrEqual(24); expect(ids.length).toBeGreaterThan(12);
+  for (const a of ASSORTIMENTS.tet) for (const id of a.motifs) expect(ids).toContain(id);      // ce qui est posé au départ se retrouve dans le panneau
+});
 describe('la garniture', () => {
+  it('le Tết pose peu : un ornement, deux silhouettes au plus, jamais une miette', () => {
+    for (const format of FORME_IDS.filter((f) => sensPossibles(f).includes(sensDe(f)))) for (const canvas of ['4:5', '9:16', '1:1'] as const) for (const layout of FORMATS[formatDe(format)].bandes === 2 ? (['sideBySide', 'crossed', 'fan'] as const) : (['tilted', 'straight'] as const)) for (let g = 0; g < 8; g++) {
+      const strips = base.strips.slice(0, FORMATS[formatDe(format)].bandes), l = refs(garnir({ ...base, format, canvas, layout, strips }, g, 'tet')), o = l.filter((r) => r in ORNEMENTS); expect(o.length, `${format} ${canvas} ${layout} ${g}`).toBe(1); expect(l.length - o.length).toBeLessThanOrEqual(2);
+      expect(new Set(l).size).toBe(l.length);
+    }
+    expect(refs(garnir({ ...base, canvas: 'alone' }, 1, 'tet'))).toEqual([]);
+  });
+  it('la première composition porte le cadre et le fond de la saison', () => { const s = creerScene([], 'strip4', reglage().id, ''); expect(Scene.shape.background.safeParse(s.background).success).toBe(true); expect(s.strips[0].frame).toBe('hoa-dao'); expect(s.background.id).toBe('giay-dieu'); });
   it('« Đổi kiểu » passe par les quatre assortiments, sans répéter une disposition', () => {
     let g = 0; const themes = new Set<number>(), graines = new Set<number>(); for (let i = 0; i < 40; i++) { themes.add(g % 4); graines.add(g); g = graineSuivante(g); }
     expect(themes.size).toBe(4); expect(graines.size).toBe(40);
-    for (let i = 0; i < 4; i++) expect(refs(garnir(base, i)).every((r) => r === 'day-den' || (ASSORTIMENTS[i] as string[]).includes(r))).toBe(true);
+    for (let i = 0; i < 4; i++) {
+      const tet = ASSORTIMENTS.tet[i], noel: string[] = ASSORTIMENTS.noel[i].motifs;
+      expect(refs(garnir(base, i, 'tet')).every((r) => r === tet.ornement || r === 'day-long-den' || (tet.motifs as string[]).includes(r))).toBe(true);
+      expect(refs(garnir(base, i, 'noel')).every((r) => r === 'day-den' || noel.includes(r))).toBe(true);
+    }
   });
   it('changer de format refait une garniture intacte, jamais un travail commencé', () => {
     const s = garnir(base, 8), autre = mettreEnPage(s, { canvas: '9:16' }); expect(autre.canvas).toBe('9:16'); expect(autre.items).not.toEqual(s.items);
-    const touchee = { ...s, items: s.items.map((i, k) => (k === 1 ? { ...i, x: 0.4 } : i)) }; expect(mettreEnPage(touchee, { canvas: '9:16' }).items).toBe(touchee.items);
+    const touchee = { ...s, items: s.items.map((i, k) => (k === 0 ? { ...i, x: 0.4 } : i)) }; expect(mettreEnPage(touchee, { canvas: '9:16' }).items).toBe(touchee.items);
   });
   it('garde les textes', () => { const texte = { id: 't', kind: 'text' as const, texte: 'Thương', couleur: '#26281D', contour: true, x: 0.5, y: 0.5, scale: 0.3, rotation: 0, flip: false, behindStrip: false }; expect(garnir({ ...base, items: [texte] }, 5).items).toContain(texte); });
 });

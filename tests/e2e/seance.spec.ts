@@ -24,7 +24,7 @@ test('en musique @rythme : huit poses à l’heure, puis la machine part seule',
   await expect(page.locator('[data-fini="true"]')).toBeVisible({ timeout: 15_000 });
   await expect(page.getByRole('button', { name: 'Dải để giữ' })).toBeVisible();
   const [fichier] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Lưu ảnh' }).click()]);
-  expect(fichier.suggestedFilename()).toMatch(/^christmas-photobooth-.*\.jpg$/);
+  expect(fichier.suggestedFilename()).toMatch(/^tet-photobooth-.*\.jpg$/);
   expect(sorties).toEqual([]);
 });
 

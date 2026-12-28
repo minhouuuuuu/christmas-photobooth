@@ -2,7 +2,7 @@
 
 L'état du projet, à lire en début de séance et à mettre à jour avant de la terminer. Le détail des changements est dans [CHANGELOG.md](../CHANGELOG.md), le fonctionnement du code dans [ARCHITECTURE.md](ARCHITECTURE.md).
 
-**Dernière mise à jour : 23 décembre 2026.**
+**Dernière mise à jour : 28 décembre 2026.**
 
 ## Où on en est
 
@@ -10,7 +10,7 @@ Le parcours est complet, de l'accueil au partage, dans les trois langues.
 
 | | Version |
 | --- | --- |
-| Dernier travail terminé et testé | lot 12 du tableau ci-dessous |
+| Dernier travail terminé et testé | lot 13 du tableau ci-dessous, pas encore en ligne |
 | En ligne et sur GitHub | lot 12, commit `62cd8ce`, mis en ligne le 23 décembre 2026 |
 | À faire ensuite | essai sur un vrai iPhone (voir les points ouverts) |
 
@@ -30,6 +30,7 @@ Le parcours est complet, de l'accueil au partage, dans les trois langues.
 | 10 | Premier passage fluide, clavier de l'iPhone, changement de caméra, aide agrandie, partage par usage, photo à distance, aperçu du portfolio, textes vietnamiens | `60e3c48`, `b1bc7b4`, `f0ffae8`, `49f9201`, `8391eea`, `8e46493` |
 | 11 | Netteté sur iPhone, une seule police, molette graduée, un seul style pour ce qui est choisi | `de6920d` |
 | 12 | Vidéo de la séance en accéléré | `3140e83` |
+| 13 | Le Tết : cabine, cadres, fonds, tableaux, beaucoup moins de stickers | LOT13 |
 
 ## Décisions, et pourquoi
 
@@ -46,9 +47,15 @@ Une décision reste valable jusqu'à ce que Minh en change. Quand elle contredit
 - Le timelapse montre la composition finie qui se remplit, pas un film plein cadre : c'est ce que donnent les vraies cabines, et il garde les stickers et le film choisis. Il est muet, la musique du site n'ayant pas à partir dans un fichier.
 
 **Décoration**
-- Stickers en silhouette d'une seule couleur. Les découpes de tableaux du début ne plaisaient pas.
+- Peu de stickers, demandé par Minh le 28 décembre 2026 : au départ, un ornement et deux silhouettes au plus, et une vingtaine au catalogue. Sans place pour être vu en grand, un sticker n'est pas posé.
+- Stickers en silhouette d'une seule couleur, sauf les ornements. Les découpes de tableaux du début ne plaisaient pas.
 - Sur téléphone, une seule rangée par sujet, et les réglages juste sous les pellicules.
 - Peu de grain par défaut : trop de bruit au premier essai.
+
+**Saison**
+- Le Tết remplace Noël depuis le 28 décembre 2026. Noël est gardé dans le code, pour l'an prochain.
+- Un Tết vietnamien, pas un nouvel an chinois : pêcher et abricotier, bánh chưng, lampions de Hội An, papier điều, chèvre (dê) pour Đinh Mùi. Pas de caractères chinois, pas de dragon.
+- Pas de vert sapin et de rouge ensemble en grand : c'est ce qui faisait Noël.
 
 **Interface**
 - Une seule police, celle d'Apple, partout, enseigne et légendes comprises. Sa licence interdit de l'héberger : le site prend celle du système, donc Roboto ou Segoe UI hors des appareils Apple.
@@ -100,6 +107,9 @@ Prises le 23 décembre 2026 sur un Mac, avec le lot 12 pour les trois premières
 - [ ] Avis par courriel : créer une clé Resend et définir `RESEND_API_KEY` et `AVIS_EMAIL` dans Vercel (voir le README). En attendant, le formulaire passe par Instagram.
 - [ ] Paroles affichées en ligne : elles ont leurs propres droits, distincts de ceux de l'enregistrement. Seul l'usage du morceau a été confirmé.
 
+- [ ] Musique : le morceau parle de Noël. Choisir un morceau pour le Tết, avec les droits, puis refaire l'extrait et les paroles.
+- [ ] Après les trois jours du Tết (8 février 2027), la légende redevient la date : décider de l'habillage suivant.
+
 **À vérifier sur de vrais appareils**
 - [ ] iPhone, lot 12 : fabriquer la vidéo, l'enregistrer dans Photos, la partager en story. Safari 16.4 au moins ; en dessous, le bouton n'apparaît pas.
 - [ ] iPhone, lot 11 : netteté de l'accueil et des stickers, molette au doigt (élan, double appui, départ près du bord de l'écran), mémoire avec les toiles à densité 3.
@@ -110,7 +120,7 @@ Prises le 23 décembre 2026 sur un Mac, avec le lot 12 pour les trois premières
 - [ ] Les pellicules sur plusieurs carnations, avec de vraies photos.
 
 **Idées prévues, pas commencées**
-- Impression en PDF, ciseaux pour découper ses propres stickers, brouillon gardé sur l'appareil, saison du Tết.
+- Impression en PDF, ciseaux pour découper ses propres stickers, brouillon gardé sur l'appareil.
 
 ## Tenir ce document à jour
 

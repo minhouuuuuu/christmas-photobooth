@@ -8,6 +8,7 @@ import { LARGEUR } from '@/lib/timelapse/clips';
 import { couvrir, enDirect, rendre } from '@/lib/film/film';
 import { reglage, type FilmId } from '@/lib/film/presets';
 import { cadreMusee, rideau } from '@/lib/skins/skins';
+import { TEINTES } from '@/lib/skins/tet';
 import { dessinerDevant, dessinerFond, dessinerInterieur, preparer, type Vues } from './dessin';
 import { MOITIE } from '@/lib/distance/moities';
 import type { Cote } from '@/lib/distance/paquet';
@@ -62,7 +63,7 @@ export function Cabine({ ref, flux, miroir, moitie, film, enseigne, actif, surGe
     const { g } = etat.current; if (!g || !voile.current) return;
     const c = voile.current.getContext('2d')!; etat.current.o = o;
     c.clearRect(0, 0, g.porte.w + 4, g.porte.h + 14);
-    rideau(c, g.porte.w, g.porte.h, { ouvert: o, res: Math.min(res, c.getTransform().a) });
+    rideau(c, g.porte.w, g.porte.h, { ...TEINTES.rideau, ouvert: o, res: Math.min(res, c.getTransform().a) });
   }
   function placer(z: number) {
     const { g } = etat.current; if (!g) return;

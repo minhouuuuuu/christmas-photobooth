@@ -1,5 +1,6 @@
 'use client';
 import { BringToFront, Copy, Dices, FlipHorizontal2, Frame, Image as Peinture, Layers2, LocateFixed, PenLine, Redo2, RotateCcwSquare, RotateCwSquare, SendToBack, Sticker, Trash2, Type, Undo2, Film as Pellicule, type LucideIcon } from 'lucide-react';
+import { SAISON } from '@/config';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 import { Bouton } from '@/components/Bouton';
@@ -70,7 +71,7 @@ export function Atelier() {
             {outil(BringToFront, t('forward'), () => decaler(choisi.id, 1))}{large && outil(SendToBack, t('backward'), () => decaler(choisi.id, -1))}
             {outil(Layers2, t(choisi.behindStrip ? 'inFront' : 'behind'), () => changerItem(choisi.id, (i) => ({ ...i, behindStrip: !i.behindStrip })), false, choisi.behindStrip)}{outil(Trash2, t('remove'), () => supprimer(choisi.id))}
           </> : <>
-            {outil(Undo2, t('undo'), defaire, !h.passe.length)}{outil(Redo2, t('redo'), refaire, !h.futur.length)}{verso === null && outil(Dices, t('shuffle'), melanger, false, undefined, t('shuffle'))}{outil(PenLine, t(verso === null ? 'flip' : 'front'), retourner, false, undefined, t(verso === null ? 'backShort' : 'frontShort'))}
+            {outil(Undo2, t('undo'), defaire, !h.passe.length)}{outil(Redo2, t('redo'), refaire, !h.futur.length)}{verso === null && outil(Dices, t('shuffle'), melanger, SAISON === 'tet' && s.canvas === 'alone', undefined, t('shuffle'))}{outil(PenLine, t(verso === null ? 'flip' : 'front'), retourner, false, undefined, t(verso === null ? 'backShort' : 'frontShort'))}
           </>}
           <Bouton className="!h-11 !px-4" onClick={() => { if (verso !== null) { retourner(); return; } useDeco.setState({ selection: null }); aller('finish'); }}>{t('done')}</Bouton>
         </div>

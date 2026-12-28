@@ -1,7 +1,10 @@
 // Stickers : des silhouettes d'une seule couleur, dessinées pour le projet. Les détails sont creusés, jamais ajoutés dans une seconde teinte.
 // Chaque dessin tient dans une boîte de 100 × 100 (ou w × h) ; fillStyle et strokeStyle portent déjà la couleur.
+import { SAISON, type Saison } from '@/config';
+import { ecriture } from '@/lib/police';
+
 type C = CanvasRenderingContext2D;
-export type Groupe = 'hoa' | 'tim' | 'no' | 'xinh' | 'kep' | 'noel' | 'viet';
+export type Groupe = 'hoa' | 'tim' | 'no' | 'xinh' | 'kep' | 'noel' | 'tet' | 'viet';
 export type Silhouette = { groupe: Groupe; nom: [vi: string, fr: string, en: string]; w?: number; h?: number; dessiner: (c: C) => void };
 
 // ---------- outils ----------
@@ -31,10 +34,12 @@ function marguerite(c: C, x: number, y: number, R: number, n = 13) {
 function fleurette(c: C, x: number, y: number, R: number, a = 0) { autour(c, 5, x, y, () => rond(c, 0, -R * 0.56, R * 0.4, R * 0.46), a); rond(c, x, y, R * 0.4); creux(c, () => rond(c, x, y, R * 0.17)); }
 function pecher(c: C, x: number, y: number, R: number, a = 0) {
   dans(c, x, y, a, R / 46, () => {
-    autour(c, 5, 0, 0, () => plein(c, 'M0 -3C-14 -11 -22 -25 -17 -37C-14 -44 -7 -47 -3 -45L0 -39L3 -45C7 -47 14 -44 17 -37C22 -25 14 -11 0 -3Z')); rond(c, 0, 0, 7);
+    autour(c, 5, 0, 0, () => plein(c, 'M0 -3C-14 -11 -23 -25 -17 -36C-13 -43 -5 -45 0 -48C5 -45 13 -43 17 -36C23 -25 14 -11 0 -3Z')); rond(c, 0, 0, 7);
     creux(c, () => { autour(c, 10, 0, 0, (i) => { const L = i % 2 ? 15 : 21; trait(c, `M0 -4V${-L}`, 1.3); rond(c, 0, -L, 2.1); }, Math.PI / 10); rond(c, 0, 0, 2.6); });
   });
 }
+/** Une fleur à cinq pétales, creusée dans un aplat. */
+const maiCreux = (c: C, x: number, y: number, R: number, a = 0) => { creux(c, () => autour(c, 5, x, y, () => rond(c, 0, -R * 0.6, R * 0.36, R * 0.4), a)); rond(c, x, y, R * 0.2); };
 const feuille = (c: C, x: number, y: number, a: number, e: number, nervure = true) => dans(c, x, y, a, e, () => { plein(c, FEUILLE); if (nervure) creux(c, () => trait(c, 'M0 -3V-23', 1.3)); });
 const yeuxFermes = (c: C, y: number, ecart: number, r: number) => { for (const s of [-1, 1]) trait(c, `M${50 + s * ecart - r} ${y}Q${50 + s * ecart} ${y + r * 1.1} ${50 + s * ecart + r} ${y}`, 2.6); };
 const boucle = 'M48 41C36 24 17 15 9 21C3 27 4 53 11 59C20 62 37 55 48 48Z';
@@ -143,17 +148,94 @@ const S = {
 
   // ---------- việt nam ----------
   'non-la': { groupe: 'viet', nom: ['Nón lá', 'Chapeau conique', 'Conical hat'], h: 74, dessiner: (c) => { trait(c, 'M22 44C24 66 38 72 50 71C62 72 76 66 78 44', 2.4); doux(c, 'M50 6C60 20 78 36 95 46C82 54 66 56 50 56C34 56 18 54 5 46C22 36 40 20 50 6Z', 1.8); creux(c, () => { trait(c, 'M42 18Q50 21 58 18M32 28.5Q50 34.5 68 28.5M20 38.5Q50 48.5 80 38.5', 1.7); trait(c, 'M50 10V54M48 12C42 28 34 42 26 53M52 12C58 28 66 42 74 53', 1); }); } },
-  'den-long': { groupe: 'viet', nom: ['Đèn lồng', 'Lampion', 'Lantern'], dessiner: (c) => { trait(c, 'M50 3V14', 2.6); doux(c, 'M40 14H60V18H40Z', 1.6); plein(c, 'M36 21H64C82 27 88 36 88 43C88 51 82 59 64 66H36C18 59 12 51 12 43C12 36 18 27 36 21Z'); creux(c, () => trait(c, 'M50 20V67M42 20C30 30 30 57 42 67M58 20C70 30 70 57 58 67M34 21C18 32 18 55 34 66M66 21C82 32 82 55 66 66', 1.7)); doux(c, 'M40 69.4H60V72H40Z', 1.6); trait(c, 'M50 72V80', 2.6); rond(c, 50, 80, 3.6); trait(c, 'M50 82V98M46.6 83L45 97M53.4 83L55 97', 2.2); } },
+  'den-long': { groupe: 'viet', nom: ['Đèn lồng', 'Lampion', 'Lantern'], w: 84, dessiner: (c) => { trait(c, 'M42 3V12', 2.4); doux(c, 'M32 12H52V16H32Z', 1.6); plein(c, 'M31 19.5H53C72 24 80 34 78 45C76 56 60 63 54 72H30C24 63 8 56 6 45C4 34 12 24 31 19.5Z'); creux(c, () => trait(c, 'M42 18V73M37 18C26 30 25 48 37 73M47 18C58 30 59 48 47 73M31 19C12 30 14 48 32 73M53 19C72 30 70 48 52 73', 1.6)); doux(c, 'M32 75.4H52V78H32Z', 1.5); trait(c, 'M34 81V90M39.3 81V94M44.7 81V94M50 81V90', 2); } },
   'chuon-chuon': { groupe: 'viet', nom: ['Chuồn chuồn', 'Libellule', 'Dragonfly'], dessiner: (c) => dans(c, 49, 47, 0.42, 0.9, () => { for (const s of [-1, 1]) { c.save(); c.scale(s, 1); plein(c, 'M3 -20C16 -36 38 -40 47 -32C48 -24 26 -14 3 -14Z'); plein(c, 'M3 -11C20 -10 40 -4 43 5C39 12 16 2 3 -6Z'); creux(c, () => trait(c, 'M8 -19C20 -28 32 -31 41 -30M8 -9C20 -6 30 -2 37 4', 1.5)); c.restore(); } creux(c, () => trait(c, 'M0 -30V44', 8)); rond(c, 0, -29, 6.4, 5.4); rond(c, 0, -15, 4.2, 9.6); trait(c, 'M0 -6V44', 3.6); creux(c, () => { for (let y = 3; y < 42; y += 8) trait(c, `M-4 ${y}H4`, 1.2); }); }) },
   'to-pho': { groupe: 'viet', nom: ['Tô phở', 'Bol de phở', 'Bowl of phở'], dessiner: (c) => { trait(c, 'M44 30C37 23 49 17 43 8M58 30C51 23 63 17 57 8', 3.2); trait(c, 'M68 46L90 16M74 48L96 21', 3); creux(c, () => trait(c, 'M6 49H94', 6)); doux(c, 'M8 46C22 38 78 38 92 46Z', 1); creux(c, () => trait(c, 'M4 49.4H96', 2)); doux(c, 'M8 53H92C91 70 81 82 67 87H33C19 82 9 70 8 53Z', 1.6); doux(c, 'M36 91H64V94H36Z', 1.8); creux(c, () => { trait(c, 'M14 62C24 68 32 58 42 64C52 70 58 58 68 64C76 68 82 60 88 62', 2.2); }); } },
   'xe-dap': { groupe: 'viet', nom: ['Xe đạp chở hoa', 'Vélo fleuri', 'Flower bicycle'], h: 74, dessiner: (c) => dans(c, 6, 5, 0, 0.93, () => { for (const x of [21, 78]) { c.lineWidth = 3; c.beginPath(); c.arc(x, 53, 17, 0, 7); c.stroke(); autour(c, 8, x, 53, () => trait(c, 'M0 -2V-16', 0.8)); rond(c, x, 53, 3); } trait(c, 'M21 53L36 30H68L49 54H21M36 30L49 54M66 22L78 53M60 20H70', 3); trait(c, 'M34 24L37 32', 3); doux(c, 'M27 22H41V24H30Z', 1.6); rond(c, 49, 54, 4.4); doux(c, 'M4 27H24L21 36H7Z', 1.4); for (const [x, y, r] of [[5, 18, 6], [15, 12, 7], [24, 19, 6]]) { creux(c, () => rond(c, x, y, r + 0.6)); fleurette(c, x, y, r + 1.4, x); } }) },
+  // ---------- tết ----------
+  'li-xi': { groupe: 'tet', nom: ['Bao lì xì', 'Enveloppe de vœux', 'Lucky envelope'], w: 74, dessiner: (c) => dans(c, 37, 53, 0.09, 1, () => {
+    for (const [a, x, y] of [[0.13, 6, -46], [-0.1, -5, -43]]) dans(c, x, y, a, 1, () => { pose(c, 'M-19 0H19V34H-19Z', 1.3); creux(c, () => { trait(c, 'M-15 26V4H15V26', 1.2); rond(c, 0, 12, 5); }); });
+    creux(c, () => doux(c, 'M-28 -25H28V40H-28Z', 4.6)); doux(c, 'M-28 -25H28V40H-28Z', 3); creux(c, () => { trait(c, 'M-31 -25C-20 -9 -9 -3 0 -3C9 -3 20 -9 31 -25', 1.8); rond(c, 0, -4, 8.4); }); rond(c, 0, -4, 6.8);
+    maiCreux(c, 0, 21, 14); creux(c, () => { rond(c, 0, -4, 2.2); for (const s of [-1, 1]) for (const [x, y] of [[21, 9], [21, 33]]) rond(c, s * x, y, 1.7); });
+  }) },
+  'banh-chung': { groupe: 'tet', nom: ['Bánh chưng', 'Gâteau de riz', 'Rice cake'], h: 94, dessiner: (c) => {
+    // toujours par paire, comme on les offre : seul et à plat, un carré ficelé se lit comme une fenêtre
+    const lat = [-11, 11].flatMap((k) => [`M${k} -33V33`, `M-33 ${k}H33`]).join(''), brins = [-12.5, -9.5, 9.5, 12.5].flatMap((k) => [`M${k} -36V36`, `M-36 ${k}H36`]).join('');
+    const gateau = (x: number, y: number, a: number, noeud: boolean) => dans(c, x, y, a, 1, () => {
+      creux(c, () => doux(c, 'M-27 -27H27V27H-27Z', 6)); doux(c, 'M-27 -27H27V27H-27Z', 4); trait(c, lat, 4.4);
+      creux(c, () => trait(c, brins, 1.3));
+      if (noeud) { const d = 'M11 -11C15 -22 25 -23 23 -17C21 -12 15 -11 11 -11C4 -10 0 -4 2 0M11 -11C16 -6 18 -2 17 3'; creux(c, () => trait(c, d, 6)); trait(c, d, 2.8); }
+    });
+    dans(c, 2.5, 5, 0, 0.94, () => { gateau(62, 35, 0.3, false); gateau(38, 54, -0.1, true); });
+  } },
+  de: { groupe: 'tet', nom: ['Dê con', 'Chevreau', 'Baby goat'], dessiner: (c) => {
+    plein(c, 'M80 56C80 45 87 39 95 42C95 50 91 57 84 61Z'); for (const x of [51, 71]) doux(c, `M${x} 68H${x + 6}L${x + 5} 93H${x + 1}Z`, 1.6);
+    pose(c, 'M38 56C50 49 72 47 82 54C89 60 88 70 85 77L84 95H75L73 79C65 82 56 82 50 80L48 95H39L37 74Z', 1.2); creux(c, () => { trait(c, 'M38 90H50M74 90H86', 1.5); });
+    maiCreux(c, 69, 64, 8);
+    pose(c, 'M29 57C28 66 31 73 34 77C37 73 40 66 39 57Z', 1.4);
+    miroir(c, () => { pose(c, 'M22 29C12 26 3 34 2 47C11 50 21 43 25 35Z', 1.4); creux(c, () => trait(c, 'M18 34C13 35 9 39 7 43', 1.7)); pose(c, 'M25 22C20 16 19 9 23 3C29 7 32 13 32 20Z', 1.2); creux(c, () => trait(c, 'M21 13L28 10M23 18L31 15', 1.2)); }, 34);
+    pose(c, 'M34 16C46 16 52 24 51 34C50 43 44 46 43 53C42 60 39 63 34 63C29 63 26 60 25 53C24 46 18 43 17 34C16 24 22 16 34 16Z', 1.5);
+    creux(c, () => { for (const s of [-1, 1]) { rond(c, 34 + s * 9, 36, 3.6, 4.2); rond(c, 34 + s * 2.6, 52, 1.1, 1.5, s * 0.5); } trait(c, 'M34 54.5V56.5M34 56.5Q31.5 59.5 29.5 57.5M34 56.5Q36.5 59.5 38.5 57.5M30 18Q31 25 34 26Q37 25 38 18', 1.5); });
+    for (const s of [-1, 1]) rond(c, 34 + s * 8.4, 36.6, 2.2, 2.8);
+  } },
+  'dua-hau': { groupe: 'tet', nom: ['Dưa hấu', 'Pastèque', 'Watermelon'], dessiner: (c) => {
+    trait(c, 'M38 13C37 7 41 3 46 4', 3.2); rond(c, 40, 47, 38, 36);
+    creux(c, () => { for (const k of [-0.86, -0.46, 0, 0.46, 0.86]) { let d = ''; for (let i = 0; i <= 90; i++) { const t = i / 90, y = 12 + t * 70, x = 40 + k * 37 * Math.sin(Math.PI * Math.min(0.97, 0.05 + t * 0.93)) + Math.sin(t * 40) * 1.7; d += `${i ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`; } trait(c, d, 3); } });
+    dans(c, 63, 59, -0.2, 1, () => { pose(c, 'M-34 0H34A34 34 0 0 1 -34 0Z', 2.2); creux(c, () => { trait(c, 'M-27.5 0A27.5 27.5 0 0 0 27.5 0', 2); for (const [x, y, a] of [[-16, 6, 0.5], [-5.5, 7, 0.15], [5.5, 7, -0.15], [16, 6, -0.5], [-10, 16, 0.4], [0, 18, 0], [10, 16, -0.4]]) dans(c, x, y, a, 1, () => plein(c, 'M0 -3.4C2.6 0 2.4 3 0 3C-2.4 3 -2.6 0 0 -3.4Z')); }); });
+  } },
+  'mam-qua': { groupe: 'tet', nom: ['Mâm ngũ quả', 'Cinq fruits', 'Five-fruit tray'], dessiner: (c) => {
+    // le buồng chuối tient les autres fruits dans sa main ouverte
+    miroir(c, () => { for (const [d, n] of [['M48 80C21 80 4 64 3 43L2 37L8 36L10 42C15 55 30 65 50 67Z', 'M7 46C12 62 26 72 42 74'], ['M49 73C28 71 13 53 13 34L12 28L18 27L20 33C23 47 34 57 50 60Z', 'M17 38C20 52 29 62 40 66'], ['M50 64C34 60 25 45 26 26L25.5 20L31 20L32.5 26C33 38 40 47 50 53Z', '']]) { pose(c, d, 1.1); if (n) creux(c, () => trait(c, n, 1.2)); } creux(c, () => trait(c, 'M0 42.5L12 40.5M10 33.5L22 31.5M23 25.5H34', 1.3)); });
+    creux(c, () => rond(c, 50, 40, 18.6)); rond(c, 50, 40, 17.2); pose(c, 'M50 23C50 13 60 8 71 10C70 19 61 25 50 23Z', 1.2); creux(c, () => { trait(c, 'M54 20Q60 15 66 13', 1.2); trait(c, 'M39 39C40 33 43 30 47 29', 2.2); });
+    for (const [x, y, r] of [[29, 69, 10], [71, 69, 10], [50, 67, 12.5]]) { creux(c, () => rond(c, x, y, r + 1.4)); rond(c, x, y, r); }
+    creux(c, () => { autour(c, 4, 50, 60, () => plein(c, 'M0 0C-3 -2 -3 -5 0 -7C3 -5 3 -2 0 0Z'), Math.PI / 4); for (const x of [29, 71]) { rond(c, x, 63, 1.4); trait(c, `M${x - 6} 70Q${x - 6} 66 ${x - 3} 64.5`, 1.5); } trait(c, 'M4 78H96', 3); });
+    doux(c, 'M10 79H90C86 85 74 87 62 87L66 95H34L38 87C26 87 14 85 10 79Z', 1.6); creux(c, () => trait(c, 'M22 83H78', 1.3));
+  } },
+  'cau-doi': { groupe: 'tet', nom: ['Câu đối', 'Vœux calligraphiés', 'Couplets'], w: 84, dessiner: (c) => {
+    for (const [x, mot] of [[21, 'PHÚC'], [63, 'LỘC']] as const) {
+      trait(c, `M${x - 11} 9L${x} 2L${x + 11} 9`, 1.4); c.fillRect(x - 14, 9, 28, 82); trait(c, `M${x - 17} 10H${x + 17}M${x - 17} 91H${x + 17}`, 4);
+      creux(c, () => { trait(c, `M${x - 14} 14H${x + 14}M${x - 14} 87H${x + 14}`, 1.2); ecriture(c, 18, 700); c.textAlign = 'center'; c.textBaseline = 'alphabetic'; [...mot].forEach((l, i) => c.fillText(l, x, 50.5 + 6.4 + (i - (mot.length - 1) / 2) * (mot.length > 3 ? 17.4 : 21))); });
+    }
+  } },
+  quat: { groupe: 'tet', nom: ['Quạt giấy', 'Éventail', 'Paper fan'], h: 68, dessiner: (c) => {
+    const n = 14, A = 1.36, p = (i: number, r: number) => `${(50 + Math.sin(-A + (2 * A * i) / n) * r).toFixed(1)} ${(57 - Math.cos(-A + (2 * A * i) / n) * r).toFixed(1)}`, l = Array.from({ length: n + 1 }, (_, i) => i);
+    trait(c, l.filter((i) => i % 2 === 0).map((i) => `M50 57L${p(i, 24)}`).join(''), 2.1); trait(c, `M50 57L${p(0, 50)}M50 57L${p(n, 50)}`, 3.4);
+    plein(c, `M${l.map((i) => p(i, i % 2 ? 48.6 : 52)).join('L')}L${l.toReversed().map((i) => p(i, i % 2 ? 20 : 22)).join('L')}Z`);
+    creux(c, () => { trait(c, l.slice(1, -1).map((i) => `M${p(i, 23)}L${p(i, 50)}`).join(''), 0.9); trait(c, 'M17 45C24 38 28 28 42 25C56 22 70 24 82 41', 2.1); trait(c, 'M44 25C46 20 49 17 54 15', 1.6); });
+    for (const [x, y, r, a] of [[34, 28, 9, 0.2], [64, 24.5, 8, 0.8], [81, 40, 5.6, 0.4]]) { creux(c, () => rond(c, x, y, r * 0.5)); maiCreux(c, x, y, r, a); } creux(c, () => { for (const [x, y] of [[54.5, 14.5], [18, 43], [50, 28]]) rond(c, x, y, 1.9); });
+    creux(c, () => rond(c, 50, 57, 5)); rond(c, 50, 57, 3.8); trait(c, 'M50 60V66', 1.6);
+  } },
+  phao: { groupe: 'tet', nom: ['Dây pháo', 'Pétards', 'Firecrackers'], w: 58, dessiner: (c) => {
+    c.lineWidth = 2; c.beginPath(); c.arc(29, 6, 4, 0, 7); c.stroke(); trait(c, 'M29 10V80', 2);
+    for (let i = 0; i < 5; i++) for (const s of [-1, 1]) dans(c, 29 + s * 2, 15 + i * 13.4 + (s > 0 ? 3 : 0), s * -1.02, 1, () => { creux(c, () => doux(c, 'M-4.2 1H4.2V22H-4.2Z', 2.4)); doux(c, 'M-4.2 1H4.2V22H-4.2Z', 1.1); creux(c, () => trait(c, 'M-6 5.4H6M-6 18H6', 1.4)); });
+    dans(c, 29, 88, 0.2, 0.24, () => { c.translate(-50, -50); creux(c, () => doux(c, etoile(50, 22, 8), 7)); plein(c, etoile(50, 22, 8)); });
+  } },
+  'ao-dai': { groupe: 'tet', nom: ['Áo dài', 'Tunique ao dai', 'Ao dai'], w: 62, dessiner: (c) => {
+    plein(c, 'M23 62L17 97Q24 100 31 97L32 80L35 97Q42 100 50 97L41 62Z'); trait(c, 'M20 40C15 47 12 55 11 65M42 40C47 47 50 55 51 64', 4.6); dans(c, 10.6, 68.8, 0.1, 1, () => rond(c, 0, 0, 1.7, 2.6)); dans(c, 51.4, 67.8, -0.1, 1, () => rond(c, 0, 0, 1.7, 2.6));
+    pose(c, 'M27 33C21 34 17 36 18 42C19 49 24 51 24.5 56C23 64 18 72 15 87C25 92 35 84 56 89C53 78 43 69 38 57C38 51 43 49 44 42C45 36 41 34 35 33Z', 1.2);
+    maiCreux(c, 25, 78, 5.4); maiCreux(c, 44, 81, 3.8, 0.3); creux(c, () => { rond(c, 34.5, 74, 1.2); rond(c, 34, 82, 1); });
+    pose(c, 'M24.5 20C23 30 24 39 26.5 46C28.5 53 32 58 36.5 61C36 55 38 48 38.5 41C39 33 38.8 26 37.5 20Z', 1.1); creux(c, () => trait(c, 'M29 27C28.5 38 30 47 33 53M34 27C34 36 34.5 43 34.5 49', 0.9));
+    pose(c, 'M31 2C35 9 44 16 53 21C45 25.5 17 25.5 9 21C18 16 27 9 31 2Z', 1.2); creux(c, () => trait(c, 'M23.5 13Q31 16 38.5 13M16 18Q31 22.5 46 18', 1.1));
+  } },
+  'phao-hoa': { groupe: 'tet', nom: ['Pháo hoa', 'Feu d’artifice', 'Fireworks'], dessiner: (c) => {
+    const gerbe = (x: number, y: number, e: number, n: number) => dans(c, x, y, 0, e, () => autour(c, n, 0, 0, (i) => { const L = i % 2 ? 26 : 36; plein(c, `M0 -9L-1.5 ${-L}Q0 ${-L - 3} 1.5 ${-L}Z`); rond(c, 0, -L - (i % 2 ? 7 : 8.5), i % 2 ? 1.7 : 2.4); }));
+    gerbe(40, 42, 0.86, 20); gerbe(84, 73, 0.34, 12); gerbe(55, 90, 0.2, 10);
+  } },
 } satisfies Record<string, Silhouette>;
 
 export type SilhouetteId = keyof typeof S;
 export const SILHOUETTES: Record<SilhouetteId, Silhouette> = S;
 export const SILHOUETTE_IDS = Object.keys(S) as SilhouetteId[];
 export const estSilhouette = (id: string): id is SilhouetteId => id in S;
-export const GROUPES: Groupe[] = ['noel', 'hoa', 'tim', 'no', 'xinh', 'kep', 'viet'];
+export const GROUPES: Groupe[] = ['noel', 'tet', 'hoa', 'tim', 'no', 'xinh', 'kep', 'viet'];
+const tous = (g: Groupe) => SILHOUETTE_IDS.filter((id) => S[id].groupe === g);
+/** Ce que la saison propose, rayon par rayon. Peu de stickers, choisis : un rayon peut en emprunter à un autre groupe. */
+const RAYONS: Record<Saison, Partial<Record<Groupe, SilhouetteId[]>>> = {
+  tet: { tet: ['li-xi', 'banh-chung', 'de', 'dua-hau', 'mam-qua', 'cau-doi', 'quat', 'phao', 'phao-hoa', 'den-long'], hoa: ['hoa-dao', 'hoa-mai', 'thuoc-duoc', 'sen'], xinh: ['tim', 'lap-lanh', 'non-la', 'meo'] },
+  noel: Object.fromEntries((['noel', 'hoa', 'tim', 'no', 'xinh', 'kep', 'viet'] as const).map((g) => [g, tous(g)])),
+};
+export const STICKERS_VUS = RAYONS[SAISON];
+export const GROUPES_VUS = Object.keys(STICKERS_VUS) as Groupe[];
 
 /** Dessine une silhouette dans une boîte de `large` pixels. La toile doit être vide : les creux effacent ce qu'il y a dessous. */
 export function silhouette(c: C, id: SilhouetteId, large: number, couleur: string) {

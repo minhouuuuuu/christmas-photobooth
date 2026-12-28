@@ -11,7 +11,7 @@ const passages = (page: Page) => page.evaluate(() => (window as never as { passa
 
 test('préchargement : il attend que tout soit peint, puis s’efface', async ({ page }) => {
   await page.addInitScript(() => { new MutationObserver((_, o) => { if (!document.querySelector('.prelude[data-part]')) return; o.disconnect(); const i = document.querySelector<HTMLImageElement>('main picture img')!; (window as never as { vu: unknown }).vu = { tableau: i.complete && i.naturalWidth > 0, cabine: document.querySelector<HTMLElement>('[data-cabine]')!.style.opacity, bouton: !!document.querySelector('.bouton-inverse') }; }).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-part'] }); });
-  await page.route(/paintings\/opt\/bg-3-\d+\./, async (r) => { await new Promise((ok) => setTimeout(ok, 1800)); await r.continue(); });
+  await page.route(/paintings\/opt\/bg-14-\d+\./, async (r) => { await new Promise((ok) => setTimeout(ok, 1800)); await r.continue(); });
   await page.goto('/', { waitUntil: 'commit' }); const p = page.locator('.prelude'); await expect(p).toBeVisible(); await page.waitForTimeout(1300); await expect(p).toBeVisible(); await expect(p).not.toHaveAttribute('data-part');
   await expect(p).toHaveCount(0, { timeout: 8000 }); expect(await page.evaluate(() => (window as never as { vu: unknown }).vu)).toEqual({ tableau: true, cabine: '1', bouton: true });
 });

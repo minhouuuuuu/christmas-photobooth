@@ -1,17 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import { dateCadeau, decoder, encoder, LIEN_MAX, type Cadeau } from '@/lib/cadeau';
 
-const base: Cadeau = { nom: 'Thùy Dương', message: 'Thược dược ở Đà Lạt, trời đẹp lắm.\nNắng ấm, gió nhẹ.', tableau: 'bg-4', date: '2026-12-25' };
+const base: Cadeau = { nom: 'Thùy Dương', message: 'Thược dược ở Đà Lạt, trời đẹp lắm.\nNắng ấm, gió nhẹ.', tableau: 'bg-4', date: '2027-02-06' };
 const brut = (x: unknown) => `#t=${Buffer.from(typeof x === 'string' ? x : JSON.stringify(x)).toString('base64url')}`;
-const bon = { v: 1, n: 'Linh', m: 'Chào', p: 'bg-1', d: '2026-12-25' };
+const bon = { v: 1, n: 'Linh', m: 'Chào', p: 'bg-1', d: '2027-02-06' };
 
 describe('aller-retour', () => {
-  it('accents, lignes, emoji', () => { expect(decoder(encoder(base)!)).toEqual(base); const e = { ...base, message: 'Yêu 🎄❤️ "toi" <b>\\' }; expect(decoder(encoder(e)!)).toEqual(e); });
+  it('accents, lignes, emoji', () => { expect(decoder(encoder(base)!)).toEqual(base); const e = { ...base, message: 'Yêu 🌸❤️ "toi" <b>\\' }; expect(decoder(encoder(e)!)).toEqual(e); });
   it('le lien ne contient que des caractères sûrs', () => { for (let i = 0; i < 60; i++) expect(encoder({ ...base, message: 'ế?>~ '.repeat(i % 50) })).toMatch(/^#t=[\w-]+$/); });
   it('sans date ni message', () => { const c = { ...base, message: '', date: null }; expect(decoder(encoder(c)!)).toEqual(c); });
   it('le plus long message accepté tient dans la limite du lien', () => { const l = encoder({ ...base, nom: 'ễ'.repeat(24), message: 'ễ'.repeat(280) })!; expect(l.length).toBeLessThan(LIEN_MAX); expect(decoder(l)?.message).toHaveLength(280); });
   it('recompose les accents saisis en deux caractères', () => { expect(decoder(encoder({ ...base, nom: 'Thùy'.normalize('NFD') })!)?.nom).toBe('Thùy'); });
-  it('date du tampon', () => { expect(dateCadeau(base)).toBe('25.12.2026'); expect(dateCadeau(null)).toBeNull(); });
+  it('date du tampon', () => { expect(dateCadeau(base)).toBe('06.02.2027'); expect(dateCadeau(null)).toBeNull(); });
 });
 
 describe('ce que l’encodeur refuse', () => {

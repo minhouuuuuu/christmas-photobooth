@@ -20,7 +20,7 @@ test('décorer : sticker, geste, annuler, dos, export identique à l’écran, a
   page.on('request', (r) => { if (r.method() !== 'GET' || !/^(http:\/\/localhost:3217|blob:|data:)/.test(r.url())) sorties.push(r.url()); }); page.on('pageerror', (e) => erreurs.push(e.message));
   await imprimer(page); await nomme(page, 'Trang trí').click();
   const c = page.locator('[data-composition]'); await expect(c).toBeVisible();
-  await page.getByRole('tab', { name: 'Sticker' }).click(); if (isMobile) await nomme(page, 'Nơ và ren').click(); await nomme(page, 'Nơ dây dài').click();
+  await page.getByRole('tab', { name: 'Sticker' }).click(); if (isMobile) await nomme(page, 'Hoa lá').click(); await nomme(page, 'Hoa sen').click();
   const poignee = nomme(page, 'Xoay và phóng to'); await expect(poignee).toBeVisible();
   // glisser : le sticker suit, et une seule annulation le ramène
   const avant = (await poignee.boundingBox())!;
@@ -30,13 +30,13 @@ test('décorer : sticker, geste, annuler, dos, export identique à l’écran, a
   await page.keyboard.press('ControlOrMeta+z'); await expect.poll(async () => Math.round((await poignee.boundingBox())!.x - avant.x)).toBe(0);
   await page.keyboard.press('ControlOrMeta+z'); await expect(poignee).toBeHidden();
   await page.keyboard.press('ControlOrMeta+Shift+z');
-  await page.getByRole('tab', { name: 'Khung' }).click(); await nomme(page, 'Len đan').click(); await page.waitForTimeout(700);
+  await page.getByRole('tab', { name: 'Khung' }).click(); await nomme(page, 'Bao lì xì').click(); await page.waitForTimeout(700);
   // l'écran, relu à la taille d'une vignette, pour le comparer à l'export
   const ecran = await c.evaluate((x: HTMLCanvasElement) => { const v = document.createElement('canvas'); v.width = 216; v.height = 270; const g = v.getContext('2d')!; g.imageSmoothingQuality = 'high'; g.drawImage(x, 0, 0, 216, 270); return [...g.getImageData(0, 0, 216, 270).data]; });
   await nomme(page, 'Viết mặt sau').click(); await page.locator('textarea').fill('Thương nhau nhé'); await nomme(page, 'Xem mặt trước').click();
   await nomme(page, 'Xong').click(); await expect(page.locator(etape('finish'))).toBeVisible();
   const fichiers: string[] = []; page.on('download', async (d) => { fichiers.push(d.suggestedFilename()); });
-  const [f] = await Promise.all([page.waitForEvent('download'), nomme(page, 'Lưu ảnh').click()]); expect(f.suggestedFilename()).toMatch(/^christmas-photobooth-.*\.jpg$/);
+  const [f] = await Promise.all([page.waitForEvent('download'), nomme(page, 'Lưu ảnh').click()]); expect(f.suggestedFilename()).toMatch(/^tet-photobooth-.*\.jpg$/);
   const url = `data:image/jpeg;base64,${(await readFile((await f.path())!)).toString('base64')}`;
   const [ecart, l, h] = await page.evaluate(async ([u, e]) => {
     const i = new Image(); i.src = u as string; await i.decode(); let s: HTMLCanvasElement | HTMLImageElement = i, w = i.width;

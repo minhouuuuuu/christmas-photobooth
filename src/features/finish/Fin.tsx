@@ -2,6 +2,7 @@
 import { Check } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import { useTranslations } from 'next-intl';
+import { APP_NAME } from '@/config';
 import { useEffect, useMemo, useState } from 'react';
 import { Bouton } from '@/components/Bouton';
 import { Decor } from '@/components/Decor';
@@ -58,7 +59,7 @@ export function Fin() {
         <Vue scene={s} image={image} video={enVideo ? video : null} />
         <div className="panneau panneau-fin">
           <Pilules className="segments" role="group" aria-label={t('size')}>{FORMATS_FIN.map(([c, nom]) => <button key={c} type="button" data-pilule={s.canvas === c ? 'oui' : ''} aria-pressed={s.canvas === c} onClick={() => modifier((x) => soeur(x, c))}>{t(nom)}</button>)}</Pilules>
-          <div className="grid w-full"><label className="bascule"><input type="checkbox" checked={s.signature} onChange={(e) => { const v = e.target.checked; modifier((x) => soeur(x, x.canvas, v)); }} />{t('signature')}</label><label className="bascule" data-inerte={enVideo || undefined}><input type="checkbox" disabled={enVideo} checked={dos} onChange={(e) => setDos(e.target.checked)} />{t('withBack')}</label></div>
+          <div className="grid w-full"><label className="bascule"><input type="checkbox" checked={s.signature} onChange={(e) => { const v = e.target.checked; modifier((x) => soeur(x, x.canvas, v)); }} />{t('signature', { site: APP_NAME })}</label><label className="bascule" data-inerte={enVideo || undefined}><input type="checkbox" disabled={enVideo} checked={dos} onChange={(e) => setDos(e.target.checked)} />{t('withBack')}</label></div>
           {(rate || etat === 'appui') && <p role="alert" className="text-center">{t(enVideo && rate ? 'videoFailed' : rate ? 'exportFailed' : 'holdToSave')}</p>}
           <div className="deux-boutons">
             {rate ? <Bouton onClick={() => { setEtat(null); setEssai((n) => n + 1); }}>{t('retry')}</Bouton> : <Bouton className={enVideo && attente ? 'bouton-jauge bouton-montage' : ''} onClick={() => void garder()} occupe={attente}>{enVideo && attente ? <><i aria-hidden className="montage" style={{ transform: `scaleX(${avance})` }} />{t('videoMaking')}</> : etat === 'garde' ? <><Check aria-hidden size={20} strokeWidth={2} />{t(enVideo ? 'videoSaved' : 'saved')}</> : t(enVideo ? 'videoSave' : 'save')}</Bouton>}

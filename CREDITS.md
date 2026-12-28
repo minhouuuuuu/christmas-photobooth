@@ -2,7 +2,7 @@
 
 ## Tableaux
 
-Les douze œuvres des fonds et les cinq du préchargement sont en libre usage, sous licence CC0. Les fonds, les vignettes et les personnages découpés en sont tirés.
+Les quinze œuvres des fonds et les cinq du préchargement sont en libre usage, sous licence CC0. Les fonds, les vignettes et les personnages découpés en sont tirés.
 
 [National Gallery of Art](https://www.nga.gov), Washington :
 
@@ -10,6 +10,7 @@ Les douze œuvres des fonds et les cinq du préchargement sont en libre usage, s
 - Auguste Renoir, *Oarsmen at Chatou*, 1879
 - Claude Monet, *Argenteuil*, vers 1872
 - Claude Monet, *The Artist's Garden in Argenteuil (A Corner of the Garden with Dahlias)*, 1873
+- Camille Pissarro, *Orchard in Bloom, Louveciennes*, 1872
 
 [The Metropolitan Museum of Art](https://www.metmuseum.org), New York, programme Open Access :
 
@@ -21,6 +22,8 @@ Les douze œuvres des fonds et les cinq du préchargement sont en libre usage, s
 - Vincent van Gogh, *Roses*, 1890
 - Vincent van Gogh, *Oleanders*, 1888
 - Katsushika Hokusai, *Under the Wave off Kanagawa*, vers 1830-1832
+- John William Hill, *Peach Blossoms*, 1874
+- Vincent van Gogh, *The Flowering Orchard*, 1888
 
 Les personnages du préchargement, National Gallery of Art, découpés par `scripts/decoupes.mjs` :
 

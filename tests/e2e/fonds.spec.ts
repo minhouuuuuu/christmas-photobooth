@@ -16,7 +16,7 @@ test('accueil : choisir un tableau, puis sa propre image', async ({ page }) => {
   await d.getByRole('button', { name: /Irises/ }).click(); await expect(d.getByRole('button', { name: /Irises/ })).toHaveAttribute('aria-pressed', 'true'); await expect(page.getByRole('img', { name: /Irises/ }).last()).toBeVisible();
   await d.getByLabel('Tải ảnh nền').setInputFiles(MIEN); await regler(page); await expect(d.getByRole('button', { name: 'Căn chỉnh' })).toHaveAttribute('aria-pressed', 'true');
   await d.getByRole('button', { name: 'Đóng' }).click(); await expect(d).toBeHidden(); await expect.poll(() => page.evaluate(() => [...document.images].some((i) => i.src.startsWith('blob:') && Math.max(i.naturalWidth, i.naturalHeight) > 800))).toBe(true);
-  await page.reload(); await page.locator('footer').waitFor(); await expect(page.getByRole('img', { name: /Argenteuil/ }).last()).toBeVisible();      // rien n'est gardé d'une visite à l'autre
+  await page.reload(); await page.locator('footer').waitFor(); await expect(page.getByRole('img', { name: /Louveciennes/ }).last()).toBeVisible();      // rien n'est gardé d'une visite à l'autre
   expect(await page.evaluate(() => JSON.stringify(localStorage))).not.toMatch(/blob:|bg-/); expect(sorties).toEqual([]);
 });
 
@@ -29,7 +29,7 @@ test('déco : motif, image à soi, couleur de sticker', async ({ page, isMobile 
   await page.getByLabel('Tải ảnh nền').last().setInputFiles({ name: 'x.png', mimeType: 'image/png', buffer: Buffer.from('non') }); await expect(page.getByText('Không mở được ảnh này').first()).toBeVisible();
   await page.getByLabel('Tải ảnh nền').last().setInputFiles(MIEN); await expect.poll(coin).not.toBe(vichy); const pose = await coin(); await regler(page); await expect.poll(coin).not.toBe(pose); await expect(nomme(page, 'Căn chỉnh')).toHaveAttribute('aria-pressed', 'true');
   if (!isMobile) { expect(await page.locator('.contenu').evaluate((x) => [x, ...x.querySelectorAll('.rangee, .puces')].every((e) => e.scrollWidth <= e.clientWidth))).toBe(true); await expect(nomme(page, 'Chỉ dải ảnh')).toBeInViewport({ ratio: 1 }); }      // sur ordinateur, rien ne défile de côté
-  await page.getByRole('tab', { name: 'Sticker' }).click(); if (isMobile) await nomme(page, 'Nơ và ren').click(); await nomme(page, 'Nơ dây dài').click(); await expect(nomme(page, 'Xoay và phóng to')).toBeVisible();
+  await page.getByRole('tab', { name: 'Sticker' }).click(); if (isMobile) await nomme(page, 'Hoa lá').click(); await nomme(page, 'Hoa sen').click(); await expect(nomme(page, 'Xoay và phóng to')).toBeVisible();
   const pastilles = page.locator('.pastille'); await pastilles.nth(3).click(); await expect(pastilles.nth(3)).toHaveAttribute('aria-pressed', 'true');
   await nomme(page, 'Xong').click(); await expect(nomme(page, 'Chia sẻ')).toBeEnabled({ timeout: 15_000 }); expect(sorties).toEqual([]);
 });

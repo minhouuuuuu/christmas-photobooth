@@ -1,3 +1,4 @@
+import { FICHIER } from '@/config';
 import { create } from 'zustand';
 import { auRepos, derouler } from '@/lib/avance';
 import { enBlob } from '@/lib/encoder';
@@ -41,7 +42,7 @@ export function fabriquer(s: Scene, photos: Photos): Promise<void> {
   const p = enCours.get(s) ?? (async () => {
     await preparer(s); await auRepos(); const transparent = s.canvas === 'alone', c = await derouler(exporterParPas(s, ressources(photos)), () => ecran.ouvert); if (!c) return;
     const b = await enBlob(c, transparent ? 'image/png' : 'image/jpeg', 0.93), url = URL.createObjectURL(b), image = new Image(); image.src = url; await image.decode().catch(() => {});
-    const l = [...usePretes.getState().l, { scene: s, photos, url, image, fichier: new File([b], `christmas-photobooth-${dateCourte(new Date())}.${transparent ? 'png' : 'jpg'}`, { type: b.type }) }]; jeter(l.slice(0, -GARDEES)); usePretes.setState({ l: l.slice(-GARDEES) });
+    const l = [...usePretes.getState().l, { scene: s, photos, url, image, fichier: new File([b], `${FICHIER}-${dateCourte(new Date())}.${transparent ? 'png' : 'jpg'}`, { type: b.type }) }]; jeter(l.slice(0, -GARDEES)); usePretes.setState({ l: l.slice(-GARDEES) });
   })().finally(() => enCours.delete(s));
   enCours.set(s, p); return p;
 }
@@ -54,7 +55,7 @@ export async function fabriquerDos(s: Scene, tampon: string, suffixe: string) {
   await preparer(s); await auRepos();
   for (const [i, b] of s.strips.entries()) {
     if (ecrits && !b.back.message) continue; const v = await enBlob(dessinerVerso(b, s.format, tampon, 1), 'image/jpeg', 0.9); if (!ecran.ouvert) return;
-    fichiers.push(new File([v], `christmas-photobooth-${dateCourte(new Date())}-${suffixe}-${i + 1}.jpg`, { type: v.type }));
+    fichiers.push(new File([v], `${FICHIER}-${dateCourte(new Date())}-${suffixe}-${i + 1}.jpg`, { type: v.type }));
   }
   usePretes.setState({ dos: { cle, fichiers } });
 }

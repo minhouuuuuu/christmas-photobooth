@@ -1,6 +1,6 @@
-# Christmas Photobooth
+# Tết Photobooth
 
-Un photobooth gratuit dans le navigateur, installé dans douze tableaux, de Monet à Hokusai. On tire le rideau, on prend huit poses en musique, deux bandes tombent de la machine, puis on les décore. Pensé d'abord pour le téléphone, en vietnamien, français et anglais.
+Un photobooth gratuit dans le navigateur, installé dans quinze tableaux, de Monet à Hokusai. On tire le rideau, on prend huit poses en musique, deux bandes tombent de la machine, puis on les décore. Pensé d'abord pour le téléphone, en vietnamien, français et anglais. En ce moment, il est décoré pour le Tết, le nouvel an vietnamien.
 
 Il n'y a ni compte ni base de données : **les photos restent sur l'appareil**. Une seule exception, choisie par la personne : la photo à deux, à distance. Ses photos passent alors par un lien, chiffrées, et s'effacent au bout de sept jours. Le serveur ne peut pas les lire. Il ne reçoit rien d'autre, sauf un avis quand quelqu'un en écrit un et appuie sur envoyer.
 
@@ -14,7 +14,7 @@ Il n'y a ni compte ni base de données : **les photos restent sur l'appareil**. 
 2. **Séance** : huit poses calées sur la musique, une toutes les 3,3 secondes, ou sans musique (trois formats, minuteur réglable). Dix pellicules au choix, visibles en direct. Si on arrête en cours de route, ou si on revient à l'accueil, les photos prises restent. On peut importer une photo modèle par pose : elle apparaît en transparence dans le viseur, jamais sur la photo.
 3. **Planche** : les photos sont déjà dans leurs bandes. On les glisse pour changer l'ordre, on touche une photo pour la refaire ou la recadrer.
 4. **Impression** : les deux bandes sortent de la machine, une pour soi, une pour l'autre.
-5. **Décoration** : cadres de Noël, 65 stickers en silhouette dont on choisit la couleur, textes, message au dos. Les photos se rangent en hauteur, en largeur ou en carré, et la bande elle-même se déplace et se tourne. Côté fonds : 22 motifs, 9 matières, 12 tableaux, des couleurs unies, ou sa propre image, qu'on recadre, zoome et tourne.
+5. **Décoration** : cadres du Tết, une vingtaine de stickers choisis dont on choisit la couleur, textes, message au dos. Les photos se rangent en hauteur, en largeur ou en carré, et la bande elle-même se déplace et se tourne. Côté fonds : 12 motifs, 6 matières, 15 tableaux, des couleurs unies, ou sa propre image, qu'on recadre, zoome et tourne.
 6. **Fin** : enregistrer l'image ou la partager. Sur iPhone, « Lưu ảnh » passe par le menu du système, pour que l'image arrive dans Photos. « Chia sẻ » propose story, message ou publication, et donne à l'image le format qui convient. Sur téléphone, le menu de partage l'envoie à Instagram, Zalo, Messenger ou TikTok. Sur ordinateur, elle est copiée, et il reste à la coller sur le réseau choisi.
 
 ### À deux, à distance
@@ -41,6 +41,12 @@ pnpm dev
 ```
 
 La caméra ne fonctionne qu'en HTTPS ou sur `localhost`. Pour essayer sur un téléphone, il faut donc une adresse en HTTPS.
+
+### La saison
+
+`SAISON`, dans `src/config.ts`, vaut `'tet'` ou `'noel'`. Ce mot change le nom du site, la cabine, la légende imprimée, et ce qui est proposé en cadres, stickers et fonds. Les deux habillages restent dans le code. Le nom du site est aussi écrit en toutes lettres dans `src/contenu/questions.json`, `src/app/opengraph-image.alt.txt` et l'image de partage : un test signale l'oubli pour les questions.
+
+En saison du Tết, la légende compte les soixante derniers jours, puis les trois premiers de l'année lunaire. Les dates sont dans `src/lib/scene/legende.ts`, jusqu'en 2036.
 
 ### La musique
 

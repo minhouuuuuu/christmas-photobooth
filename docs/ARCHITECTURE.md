@@ -1,6 +1,6 @@
 # Comment fonctionne le code
 
-À lire avant de modifier le site. Ce document décrit l'état du 23 décembre 2026. Pour ce qui est fait, décidé ou à faire, voir [SUIVI.md](SUIVI.md).
+À lire avant de modifier le site. Ce document décrit l'état du 28 décembre 2026. Pour ce qui est fait, décidé ou à faire, voir [SUIVI.md](SUIVI.md).
 
 ## En bref
 
@@ -12,22 +12,36 @@ Next.js 16 (App Router), React 19, TypeScript strict, Tailwind 4, Zustand, zod, 
 | --- | --- |
 | un texte de l'interface | `src/messages/{vi,fr,en}.json`, mêmes clés dans les trois |
 | les questions fréquentes, la présentation de l'auteur | `src/contenu/questions.json`, `auteur.json` |
-| le nom du site, les liens, l'habillage de Noël | `src/config.ts` |
+| le nom du site, les liens, la saison (`SAISON`) | `src/config.ts` |
+| ce que la saison propose : stickers, motifs, matières | `RAYONS` dans `silhouettes.ts`, `CHOIX` dans `motifs.ts` et `matieres.ts` |
+| les teintes de la cabine et de la machine | `TEINTES` dans `src/lib/skins/tet.ts` |
+| les fleurs de pêcher et d'abricotier | `src/lib/skins/fleurs.ts` |
+| les dates du Tết | `TET` dans `src/lib/scene/legende.ts` |
 | couleurs, tailles, rayons | `src/app/tokens.css` |
 | boutons, panneaux, passages, préchargement | `src/app/globals.css` |
 | l'écart entre deux photos | `RYTHME` dans `src/lib/audio/tempo.ts` |
 | le passage de la chanson | `src/lib/audio/carte.json`, puis `pnpm extrait` |
 | une pellicule | `src/lib/film/presets.json` |
-| un cadre de bande | `src/lib/scene/cadres.ts` |
+| un cadre de bande | `src/lib/scene/cadres-tet.ts` ; ceux de Noël dans `cadres.ts` |
 | un sticker | `src/lib/scene/silhouettes.ts` |
 | un motif, une matière de fond | `src/lib/scene/motifs.ts`, `matieres.ts` |
-| la composition proposée au départ | `creerScene` et `garnir` dans `src/lib/scene/creer.ts` |
+| la composition proposée au départ | `creerScene`, `ASSORTIMENTS` et `garnir` dans `src/lib/scene/creer.ts` |
 | les poses proposées | `src/features/capture/poses.ts` |
 | un tableau | `src/lib/paintings/index.ts`, `scripts/tableaux.mjs`, `CREDITS.md` |
 | la durée du préchargement | les constantes en haut de `src/components/Prelude.tsx` |
 | les réseaux proposés au partage, le format de chacun | `USAGES` dans `src/features/finish/Partager.tsx` |
 | la durée de vie d'un lien à distance | `JOURS` dans `src/lib/distance/lien.ts` |
 | la vidéo montrée au survol du crédit | `public/credit/portfolio.mp4` et `portfolio.webp` |
+
+## Les saisons
+
+`SAISON`, dans `src/config.ts`, vaut `'tet'` ou `'noel'`. Un seul mot change le nom du site, la cabine, les cadres, les stickers, les fonds, la légende, le tableau de l'accueil, les pétales et le préchargement.
+
+- Tout le catalogue reste dans le code, et le schéma accepte les identifiants des deux saisons. Les listes en `_VUS` ou `_VUES` disent ce que les panneaux montrent.
+- Une donnée sans `saison` sert toute l'année.
+- Au Tết, `garnirTet` pose un ornement et deux silhouettes au plus. Une silhouette qui n'a pas la place d'être vue en grand n'est pas posée. Si un rameau est redessiné, mettre à jour la table `RAMEAUX`, qui dit où sont ses fleurs.
+- `/dev/catalogue?quoi=cadres|compositions|ornements|stickers|motifs|matieres` montre tout en grand.
+- Après un changement de saison : régénérer l'image de partage (`scripts/partage.mjs`). `icon.svg` est fixe, et des tests citent des noms du Tết.
 
 ## Les étapes
 
@@ -65,7 +79,7 @@ Ajouter un élément à une composition ne demande rien de plus : il passe par `
 
 ## Le préchargement
 
-`src/components/Prelude.tsx`, présent dans le HTML avant tout script. Quatre portraits sortent des cases d'une bande photo et trois anges musiciens arrivent de derrière, en CSS pur.
+`src/components/Prelude.tsx`, présent dans le HTML avant tout script. Quatre portraits sortent des cases d'une bande photo, en CSS pur. Autour, deux rameaux et un lampion au Tết, trois anges musiciens à Noël.
 
 Il s'efface quand le tableau et la cabine sont peints **et** que la scène a joué (2,3 s, ou 0,8 s si la personne a réduit les animations). Si les personnages ne chargent pas, il cesse de les attendre après 3 s. Quoi qu'il arrive, il part au bout de 7 s. Un appui l'écourte dès que la page est prête. Il ne se montre qu'une fois par chargement du site.
 
@@ -185,6 +199,7 @@ Les tests s'appuient sur des attributs du HTML : `data-etape`, `data-composition
 | `tableaux.mjs` | télécharge et décline les tableaux |
 | `decoupes.mjs`, `detoure.swift` | personnages du préchargement |
 | `extrait.mjs` | extrait musical (macOS) |
+| `prelude-tet.mjs` | rameaux et lampion du préchargement, tirés des dessins du site |
 | `partage.mjs` | image d'aperçu du site dans les messageries |
 
 Les pages `/dev`, `/dev/film` et `/dev/tempo` montrent les boutons, les pellicules sur dix tons de peau, et l'outil de tempo. Elles n'existent pas en production.

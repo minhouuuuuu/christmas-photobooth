@@ -43,6 +43,16 @@ export function aimanter<T extends Pose>(item: T, W: number, H: number, seuil = 
 }
 
 export type Rect = { x: number; y: number; w: number; h: number };
+/** Le rectangle droit qui contient un élément incliné, de 0 à 1. */
+export function boite(p: Pose, ratio: number, aspect: number): Rect {
+  const c = Math.abs(Math.cos(p.rotation)), n = Math.abs(Math.sin(p.rotation)), w = p.scale * (c + ratio * n), h = p.scale * (n + ratio * c) * aspect; return { x: p.x - w / 2, y: p.y - h / 2, w, h };
+}
+/** L'écart entre deux rectangles, négatif s'ils se chevauchent. */
+export const ecartees = (a: Rect, b: Rect) => Math.max(a.x - b.x - b.w, b.x - a.x - a.w, a.y - b.y - b.h, b.y - a.y - a.h);
+/** Le point est-il dans ce rectangle incliné, rogné de `marge` (agrandi si elle est négative) ? En pixels. */
+export function dansBoite(g: { x: number; y: number; w: number; h: number; a: number }, x: number, y: number, marge = 0) {
+  const dx = x - g.x, dy = y - g.y, c = Math.cos(g.a), n = Math.sin(g.a); return Math.abs(dx * c + dy * n) < g.w / 2 - marge && Math.abs(dy * c - dx * n) < g.h / 2 - marge;
+}
 /** Deux coins opposés plus chargés, trois tailles, ±18°. Jamais sur une zone protégée. `aspect` : largeur / hauteur de la toile. */
 export function semer(ids: string[], ratios: Record<string, number>, { graine = 1, nombre = 9, protegees = [] as Rect[], aspect = 1, occupes = [] as Pose[], tailles = [0.24, 0.16, 0.1], debord = 0.5 } = {}) {
   let s = Math.abs(graine) % 233280; s = (s * 9301 + 49297) % 233280; const r = () => (s = (s * 9301 + 49297) % 233280) / 233280;

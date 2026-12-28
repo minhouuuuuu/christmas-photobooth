@@ -1,4 +1,4 @@
-# Christmas Photobooth
+# Tết Photobooth (Christmas Photobooth à Noël)
 
 Photobooth gratuit dans le navigateur, posé dans des tableaux : on entre dans la cabine, on prend huit poses en musique, deux bandes sortent de la machine, on les décore, on partage. Pensé d'abord pour le téléphone, en vietnamien (par défaut), français et anglais. En ligne : https://mon-amour-tay-mo.vercel.app
 

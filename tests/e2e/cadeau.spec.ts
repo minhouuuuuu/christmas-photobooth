@@ -45,7 +45,7 @@ test('recevoir : prénom, tableau, mot au dos, et rien ne sort de l’appareil',
 test('lien abîmé : la cabine normale, sans erreur', async ({ page }) => {
   const erreurs: string[] = []; page.on('pageerror', (e) => erreurs.push(e.message)); page.on('console', (m) => { if (m.type() === 'error') erreurs.push(m.text()); });
   for (const u of ['/#t=abc', '/#t=%F0%9F', lien({ ...bon, p: 'x' }), lien({ ...bon, n: '<img src=x onerror=alert(1)>' }), lien(bon).slice(0, -20)]) {
-    await page.goto('about:blank'); await page.goto(u); await expect(bouton(page, 'Vào chụp')).toBeVisible(); await expect(page.getByRole('heading', { level: 1 })).toHaveText('Christmas Photobooth'); await expect(page.getByRole('alert').filter({ hasText: /./ })).toHaveCount(0);
+    await page.goto('about:blank'); await page.goto(u); await expect(bouton(page, 'Vào chụp')).toBeVisible(); await expect(page.getByRole('heading', { level: 1 })).toHaveText('Tết Photobooth'); await expect(page.getByRole('alert').filter({ hasText: /./ })).toHaveCount(0);
   }
   expect(erreurs).toEqual([]);
 });
@@ -53,7 +53,7 @@ test('lien abîmé : la cabine normale, sans erreur', async ({ page }) => {
 test('coller un autre lien dans le même onglet change l’enseigne', async ({ page }) => {
   await page.goto('/'); await expect(bouton(page, 'Vào chụp')).toBeVisible(); await page.evaluate((u) => { location.hash = u.slice(1); }, lien(bon)); await expect(page.getByRole('heading', { level: 1 })).toHaveText(`Photobooth của ${NOM}`);
   await page.evaluate((u) => { location.hash = u.slice(1); }, lien({ ...bon, n: '<b>Linh</b>' })); await expect(page.getByRole('heading', { level: 1 })).toHaveText('Photobooth của <b>Linh</b>');      // du texte, jamais du HTML
-  await page.evaluate(() => { location.hash = '#t=casse'; }); await expect(page.getByRole('heading', { level: 1 })).toHaveText('Christmas Photobooth');
+  await page.evaluate(() => { location.hash = '#t=casse'; }); await expect(page.getByRole('heading', { level: 1 })).toHaveText('Tết Photobooth');
 });
 
 test('le détecteur de fuite voit bien une fuite', async ({ page }) => {

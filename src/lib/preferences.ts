@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import type { TableauId } from './paintings';
+import { ACCUEIL, type TableauId } from './paintings';
 
 export const LANGUES = ['vi', 'fr', 'en'] as const;
 export type Langue = (typeof LANGUES)[number];
@@ -13,7 +13,7 @@ type Preferences = {
 
 // skipHydration : la page est statique, on relit le stockage après le premier rendu (voir Langues)
 export const usePreferences = create<Preferences>()(
-  persist((set) => ({ langue: 'vi', muet: false, tableau: 'bg-3', choisi: false, changer: (p) => set(p) }), {
+  persist((set) => ({ langue: 'vi', muet: false, tableau: ACCUEIL, choisi: false, changer: (p) => set(p) }), {
     name: 'photobooth',
     skipHydration: true,
     partialize: ({ langue, muet }) => ({ langue, muet }),

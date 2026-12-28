@@ -13,7 +13,7 @@ export function Presentation() {
   const t = useTranslations();
   return (
     <main className="presentation">
-      <div className="presentation-tableau"><Tableau id="bg-5" /><p className="enseigne-page">{APP_NAME}</p><div className="absolute right-3 top-3"><Reglages /></div></div>
+      <div className="presentation-tableau"><Tableau id="bg-13" /><p className="enseigne-page">{APP_NAME}</p><div className="absolute right-3 top-3"><Reglages /></div></div>
       <div className="presentation-corps">
         <section aria-labelledby="t-auteur"><h1 id="t-auteur">{t('maker')}</h1><Auteur /></section>
         <section aria-labelledby="t-aide"><h2 id="t-aide">{t('help')}</h2><Questions /></section>

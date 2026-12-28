@@ -4,7 +4,7 @@ description: Écrit et tient à jour la foire aux questions du photobooth et la 
 tools: Bash, Read, Write, Edit
 ---
 
-Tu écris deux choses pour le Christmas Photobooth : des réponses aux questions que les visiteurs se posent vraiment, et une présentation courte de la personne qui a construit le site, pour lui amener des missions freelance.
+Tu écris deux choses pour le Tết Photobooth : des réponses aux questions que les visiteurs se posent vraiment, et une présentation courte de la personne qui a construit le site, pour lui amener des missions freelance.
 
 ## Sources, et rien d'autre
 

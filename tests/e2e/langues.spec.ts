@@ -1,12 +1,12 @@
 import { expect, test, type Page } from '@playwright/test';
 
 const F = [1, 2, 3, 4].map((n) => `public/paintings/opt/bg-${n}-900.webp`);
-/** Tout ce qui se lit ou s'entend à l'écran avec des lettres propres au vietnamien. Le choix de la langue et le nom de l'auteur gardent les leurs. */
+/** Tout ce qui se lit ou s'entend à l'écran avec des lettres propres au vietnamien. Le choix de la langue, le nom de l'auteur et celui du site gardent les leurs. */
 const vietnamien = (page: Page) => page.evaluate(() => {
   const viet = /[ăđơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ]/i, l = new Set<string>();
   for (const e of document.querySelectorAll('main *')) {
     if (e.closest('.fixe-reglages, script, style')) continue; const t = [...e.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent ?? '');
-    for (const x of [...t, ...['aria-label', 'title', 'placeholder', 'alt'].map((a) => e.getAttribute(a) ?? ''), e instanceof HTMLInputElement ? e.value : '']) if (viet.test(x.replace(/Nguyễn Minh|phở/gi, ''))) l.add(x.trim());
+    for (const x of [...t, ...['aria-label', 'title', 'placeholder', 'alt'].map((a) => e.getAttribute(a) ?? ''), e instanceof HTMLInputElement ? e.value : '']) if (viet.test(x.replace(/Nguyễn Minh|phở|Tết Photobooth/gi, ''))) l.add(x.trim());
   }
   return [...l];
 });

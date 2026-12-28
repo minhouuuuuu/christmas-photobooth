@@ -3,12 +3,12 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { quandParti } from '@/lib/etapes';
 import { tirer, type Photo } from '@/lib/film/film';
 import { FILM_IDS, reglage, type FilmId } from '@/lib/film/presets';
-import { CADRE_IDS, type CadreId } from '@/lib/scene/cadres';
+import { CADRES_VUS, type CadreId } from '@/lib/scene/cadres';
 import { dessinerBande } from '@/lib/scene/dessiner';
 import { formatDe, FORMES } from '@/lib/scene/formats';
 import { images } from '@/lib/scene/images';
-import { FONDS_MATIERE, MATIERES, type MatiereId } from '@/lib/scene/matieres';
-import { cleSilhouette, dessinerMotif, MOTIF_IDS, MOTIFS, type MotifId } from '@/lib/scene/motifs';
+import { MATIERES_VUES, MATIERES, type MatiereId } from '@/lib/scene/matieres';
+import { cleSilhouette, dessinerMotif, MOTIFS_VUS, MOTIFS, type MotifId } from '@/lib/scene/motifs';
 import { preparer, ressources, sticker } from '@/lib/scene/ressources';
 import type { Scene } from '@/lib/scene/schema';
 import { silhouette, type SilhouetteId } from '@/lib/scene/silhouettes';
@@ -59,7 +59,7 @@ const bas = (s: Scene, id: CadreId, photos: (Photo | null)[], legende: string): 
   },
 });
 export const VignetteCadre = ({ scene: s, id, photos }: { scene: Scene; id: CadreId; photos: (Photo | null)[] }) => <Dessin {...bas(s, id, photos, useCalme(s.strips[0].caption))} />;
-export const prevoirCadres = (s: Scene, photos: (Photo | null)[]) => prevoirVignettes(CADRE_IDS.map((id) => bas(s, id, photos, s.strips[0].caption)));
+export const prevoirCadres = (s: Scene, photos: (Photo | null)[]) => prevoirVignettes(CADRES_VUS.map((id) => bas(s, id, photos, s.strips[0].caption)));
 const COTE = 68;
 /** La silhouette tient dans un carré à marges ; le creux efface la toile, donc une toile par dessin. */
 export const VignetteSilhouette = ({ id, couleur }: { id: SilhouetteId; couleur: string }) => (
@@ -76,4 +76,4 @@ const motif = (id: MotifId): Vignette => ({
 });
 export const VignetteMotif = ({ id }: { id: MotifId }) => <Dessin {...motif(id)} />;
 /** Les onglets pas encore ouverts : pellicules, matières, motifs. */
-export const prevoirOnglets = (photo: Photo) => prevoirVignettes([...FILM_IDS.map((id) => film(photo, id)), ...FONDS_MATIERE.map(matiere), ...MOTIF_IDS.map(motif)]);
+export const prevoirOnglets = (photo: Photo) => prevoirVignettes([...FILM_IDS.map((id) => film(photo, id)), ...MATIERES_VUES.map(matiere), ...MOTIFS_VUS.map(motif)]);

@@ -2,6 +2,19 @@
 
 Du plus récent au plus ancien. Sauf date indiquée, tout date du 22 décembre 2026, version « avant Noël » du projet. L'état actuel, les mesures et les points ouverts sont dans [docs/SUIVI.md](docs/SUIVI.md).
 
+## Le Tết (28 décembre 2026)
+
+**Changé**
+- Le site passe de Noël au Tết et s'appelle « Tết Photobooth ». Les bandes comptent les jours jusqu'au 6 février 2027, puis disent « Mùng 1 Tết Đinh Mùi ».
+- Cabine en laque brune, rideau rouge, branche de pêcher, lampions de Hội An, panneau d'abricotier. L'accueil s'ouvre sur un verger en fleurs de Pissarro, avec quelques pétales qui tombent.
+- Bien moins de stickers : un ornement et deux silhouettes au plus au départ, au lieu d'une guirlande et huit stickers. Le catalogue passe de 65 à une vingtaine, en trois rayons.
+- Le préchargement remplace les anges par des rameaux et un lampion.
+
+**Ajouté**
+- Six cadres : cành đào, cành mai, bánh chưng, bao lì xì, tranh Đông Hồ, câu đối đỏ.
+- Quatre matières, six motifs, trois tableaux de fleurs en CC0, trois ornements en couleur, dix silhouettes.
+- Noël reste dans le code : un mot à changer dans `src/config.ts`.
+
 ## Vidéo de la séance (23 décembre 2026)
 
 **Ajouté**

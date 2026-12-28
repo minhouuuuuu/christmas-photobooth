@@ -1,6 +1,7 @@
+import { SAISON } from '@/config';
 import flous from './flous.json';
 
-export const ORDRE = ['bg-3', 'bg-4', 'bg-1', 'bg-2', 'bg-5', 'bg-6', 'bg-7', 'bg-8', 'bg-9', 'bg-10', 'bg-11', 'bg-12'] as const;
+export const ORDRE = ['bg-14', 'bg-13', 'bg-15', 'bg-3', 'bg-4', 'bg-1', 'bg-2', 'bg-5', 'bg-6', 'bg-7', 'bg-8', 'bg-9', 'bg-10', 'bg-11', 'bg-12'] as const;
 export type TableauId = (typeof ORDRE)[number];
 export type Tableau = {
   id: TableauId; artiste: string; titre: string; date: string; musee: 'nga' | 'met';
@@ -22,7 +23,13 @@ export const TABLEAUX: Record<TableauId, Tableau> = {
   'bg-10': { id: 'bg-10', artiste: 'Vincent van Gogh', titre: 'Roses', date: '1890', musee: 'met', mobile: '50% 40%', bureau: '50% 30%', accent: '#2F6B4E' },
   'bg-11': { id: 'bg-11', artiste: 'Vincent van Gogh', titre: 'Oleanders', date: '1888', musee: 'met', mobile: '50% 50%', bureau: '50% 35%', accent: '#5A6512' },
   'bg-12': { id: 'bg-12', artiste: 'Katsushika Hokusai', titre: 'Under the Wave off Kanagawa', date: 'c. 1830-32', musee: 'met', mobile: '28% 50%', bureau: '50% 60%', accent: '#1F4B7A' },
+  // pour le Tết : une vraie branche de pêcher, puis deux vergers en fleurs. Le verger de Pissarro est à l'accueil : la cabine y est posée sur la terre, et la branche de pêcher s'y détache du ciel
+  'bg-13': { id: 'bg-13', artiste: 'John William Hill', titre: 'Peach Blossoms', date: '1874', musee: 'met', mobile: '0% 50%', bureau: '50% 22%', accent: '#96304A' },
+  'bg-14': { id: 'bg-14', artiste: 'Camille Pissarro', titre: 'Orchard in Bloom, Louveciennes', date: '1872', musee: 'nga', mobile: '30% 50%', bureau: '50% 60%', accent: '#2C5F8C' },
+  'bg-15': { id: 'bg-15', artiste: 'Vincent van Gogh', titre: 'The Flowering Orchard', date: '1888', musee: 'met', mobile: '60% 50%', bureau: '50% 12%', accent: '#3F6230' },
 };
+/** Le tableau de l'accueil tant que la personne n'en a pas choisi un. Il suit la saison. */
+export const ACCUEIL: TableauId = SAISON === 'tet' ? 'bg-14' : 'bg-3';
 /** Les œuvres d'où viennent les personnages du préchargement, découpés par scripts/decoupes.mjs. National Gallery of Art. */
 export const PRELUDE = [
   ['Master of the Saint Lucy Legend', 'Mary, Queen of Heaven', 'c. 1485-1500'],

@@ -1,4 +1,5 @@
 'use client';
+import { FICHIER } from '@/config';
 import { useLocale, useTranslations } from 'next-intl';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Bouton } from '@/components/Bouton';
@@ -18,7 +19,8 @@ import { ressources } from '@/lib/scene/ressources';
 import { FORMATS } from '@/lib/scene/formats';
 import { dateCourte } from '@/lib/scene/legende';
 import { useLegende } from '@/lib/scene/useLegende';
-import { fente, laque, moulure, PALETTE, rng, vis } from '@/lib/skins/skins';
+import { fente, laque, moulure, rng, vis } from '@/lib/skins/skins';
+import { TEINTES } from '@/lib/skins/tet';
 import { useStudio } from '@/lib/studio';
 import { usePrevoirAtelier } from '../decorate/prevoir';
 import { useRecommencer } from '../finish/Recommencer';
@@ -62,9 +64,9 @@ export function Machine() {
 
   useEffect(() => {
     const m = preparer(mur.current!, L, T), k = 1;
-    laque(m, L, T, { seed: 4 }); moulure(m, 0, 0, L, T, { e: 8 * k }); moulure(m, 16, 16, L - 32, T - 32, { e: 5 });
+    laque(m, L, T, { reflet: TEINTES.reflet, base: TEINTES.caisse, seed: 4 }); moulure(m, 0, 0, L, T, { reflet: TEINTES.reflet, e: 8 * k }); moulure(m, 16, 16, L - 32, T - 32, { reflet: TEINTES.reflet, e: 5 });
     const fw = w + 26; fente(m, (L - fw) / 2, yFente - Y - 6, fw, 11); for (const x of [30, L - 30]) for (const y of [30, T - 30]) vis(m, x, y, 3.4, x + y);
-    const bw = L - 56, b = preparer(bac.current!, bw, bacH); laque(b, bw, bacH, { base: PALETTE.bois, seed: 9 }); moulure(b, 0, 0, bw, bacH, { e: 7 }); moulure(b, 18, 18, bw - 36, bacH - 36, { e: 4 });
+    const bw = L - 56, b = preparer(bac.current!, bw, bacH); laque(b, bw, bacH, { reflet: TEINTES.reflet, base: TEINTES.bac, seed: 9 }); moulure(b, 0, 0, bw, bacH, { reflet: TEINTES.reflet, e: 7 }); moulure(b, 18, 18, bw - 36, bacH - 36, { reflet: TEINTES.reflet, e: 4 });
   }, [L, T, Y, w, bacH, yFente]);
 
   // ---------- la scène ----------
@@ -118,7 +120,7 @@ export function Machine() {
   async function telecharger(k: number | null, verso = false) {
     const l = verso ? [rendreDos(1)] : k === null ? fins.map((_, j) => rendreBande(j, 1)) : [rendreBande(k, 1)], c = document.createElement('canvas');
     c.width = l.reduce((s, x) => s + x.width, 0); c.height = l[0].height; const x = c.getContext('2d')!; l.reduce((s, b) => { x.drawImage(b, s, 0); return s + b.width; }, 0);
-    const b = await enBlob(c, 'image/jpeg', 0.93), nom = `christmas-photobooth-${dateCourte(new Date())}${k === null ? '' : `-${k + 1}`}${verso ? '-dos' : ''}.jpg`;
+    const b = await enBlob(c, 'image/jpeg', 0.93), nom = `${FICHIER}-${dateCourte(new Date())}${k === null ? '' : `-${k + 1}`}${verso ? '-dos' : ''}.jpg`;
     const ok = await garderFichiers([new File([b], nom, { type: b.type })]); if (ok) { setGarde(true); useStudio.setState({ sauvee: true }); } return ok;
   }
   // eslint-disable-next-line react-hooks/exhaustive-deps -- la bande ne change pas tant qu'on la tient

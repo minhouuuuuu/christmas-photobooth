@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { empilement, legendes, places, toile, visages } from '@/lib/scene/disposition';
 import { emplacements, formatDe, FORMATS, FORME_IDS, FORMES, nombre, sensDe, sensPossibles, tourner, type FormatId, type FormeId } from '@/lib/scene/formats';
-import { geste, placerPoignee, poignee, semer, toucher } from '@/lib/scene/gestes';
+import { boite, dansBoite, geste, placerPoignee, poignee, semer, toucher } from '@/lib/scene/gestes';
 import { annuler, debuter, pousser, retablir } from '@/lib/scene/historique';
 import { Scene } from '@/lib/scene/schema';
 import { garnir, mettreEnPage } from '@/lib/scene/creer';
 import { changerPose, defaire, ouvrirScene, quartDeTour, replacer, scene as presente } from '@/lib/deco';
+import { estSilhouette } from '@/lib/scene/silhouettes';
 import { ratioSticker } from '@/lib/scene/stickers';
 import { reglage } from '@/lib/film/presets';
 
@@ -26,10 +27,24 @@ describe('scène', () => {
     }
   });
 });
-it('la composition par défaut ne cache ni la légende ni la signature', () => {
-  for (const f of FORME_IDS) for (let graine = 1; graine < 60; graine++) {
-    const s = garnir(scene(f), graine), [W, H] = toile(s), z = [...legendes(s), { x: 0.36, y: 0.955, w: 0.28, h: 0.045 }];
-    for (const p of s.items) if (p.kind === 'sticker' && p.ref !== 'day-den') { const h = p.scale * ratioSticker(p.ref) * (W / H); expect(z.some((q) => p.x + p.scale / 2 > q.x && p.x - p.scale / 2 < q.x + q.w && p.y + h / 2 > q.y && p.y - h / 2 < q.y + q.h)).toBe(false); }
+describe.each(['tet', 'noel'] as const)('garniture %s', (saison) => {
+  it('ne cache ni un visage, ni la légende, ni la signature', () => {
+    for (const f of FORME_IDS) for (const canvas of ['4:5', '9:16', '1:1'] as const) for (let graine = 1; graine < 24; graine++) {
+      const s = garnir(scene(f, { canvas }), graine, saison), [W, H] = toile(s), signature = { x: 0.36, y: 0.955, w: 0.28, h: 0.045 };
+      for (const p of s.items) if (p.kind === 'sticker' && p.ref !== 'day-den') {
+        // derrière une bande, un élément ne peut cacher ni visage ni légende ; à Noël il les évite quand même
+        const h = p.scale * ratioSticker(p.ref) * (W / H), z = p.behindStrip && saison === 'tet' ? [signature] : [...visages(s), ...legendes(s), signature]; expect(z.some((q) => p.x + p.scale / 2 > q.x && p.x - p.scale / 2 < q.x + q.w && p.y + h / 2 > q.y && p.y - h / 2 < q.y + q.h)).toBe(false);
+      }
+    }
+  });
+});
+it('au Tết, seul l’ornement passe derrière les bandes ; les silhouettes restent entières et ne touchent aucune bande', () => {
+  for (const f of FORME_IDS) for (const canvas of ['4:5', '9:16', '1:1'] as const) for (let graine = 0; graine < 24; graine++) {
+    const s = garnir(scene(f, { canvas }), graine, 'tet'), [W, H] = toile(s);
+    for (const p of s.items) if (p.kind === 'sticker') {
+      expect(p.behindStrip).toBe(!estSilhouette(p.ref)); if (p.behindStrip) continue; const b = boite(p, ratioSticker(p.ref), W / H); expect(Math.min(b.x, b.y, 1 - b.x - b.w, 1 - b.y - b.h)).toBeGreaterThan(0);
+      for (let u = 0; u <= 1; u += 0.125) for (let v = 0; v <= 1; v += 0.125) for (const g of places(s)) expect(dansBoite(g, (b.x + b.w * u) * W, (b.y + b.h * v) * H)).toBe(false);
+    }
   }
 });
 describe('gestes', () => {
@@ -51,13 +66,13 @@ it('les stickers semés évitent les visages', () => {
     for (const p of l) { const h = p.scale * (W / H); expect(z.some((q) => p.x + p.scale / 2 > q.x && p.x - p.scale / 2 < q.x + q.w && p.y + h / 2 > q.y && p.y - h / 2 < q.y + q.h)).toBe(false); }
   }
 });
-it('les stickers semés ne se chevauchent pas, et il en reste assez', () => {
+it.each(['tet', 'noel'] as const)('%s : les stickers ne se chevauchent pas, et il en reste assez', (saison) => {
   let total = 0, compositions = 0;
   for (const f of formats) for (let graine = 0; graine < 40; graine++) {
-    const s = garnir(scene(f), graine), [W, H] = toile(s), l = s.items.filter((p) => p.kind === 'sticker' && p.ref !== 'day-den'); total += l.length; compositions++;
+    const s = garnir(scene(f), graine, saison), [W, H] = toile(s), l = s.items.filter((p) => p.kind === 'sticker' && estSilhouette(p.ref)); total += l.length; compositions++;
     for (const [i, p] of l.entries()) for (const q of l.slice(i + 1)) expect(Math.hypot(p.x - q.x, ((p.y - q.y) * H) / W)).toBeGreaterThan((p.scale + q.scale) / 2);
   }
-  expect(total / compositions).toBeGreaterThan(5);
+  expect(total / compositions).toBeGreaterThan(saison === 'noel' ? 5 : 0.8);
 });
 describe('sens et place des bandes', () => {
   it('le sens change la forme, jamais les photos ni leurs proportions', () => {

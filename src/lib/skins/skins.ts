@@ -49,48 +49,48 @@ export function tuileGrain(size = 256, seed = 7, force = 56) {
 }
 
 // ---------- bois laqué (sơn mài) ----------
-export function laque(ctx: Ctx, w: number, h: number, { base = PALETTE.feuillage, seed = 3, lumiere = 'droite' } = {}) {
+export function laque(ctx: Ctx, w: number, h: number, { base = PALETTE.feuillage, seed = 3, lumiere = 'droite', reflet = '#FFFFFF' } = {}) {
   const r = rng(seed);
   const g = ctx.createLinearGradient(lumiere === 'droite' ? w : 0, 0, lumiere === 'droite' ? 0 : w, h);
-  g.addColorStop(0, mix(base, '#FFFFFF', .16)); g.addColorStop(.45, base); g.addColorStop(1, mix(base, '#15170F', .42));
+  g.addColorStop(0, mix(base, reflet, .16)); g.addColorStop(.45, base); g.addColorStop(1, mix(base, '#15170F', .42));
   ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
   // veines : longs traits verticaux presque invisibles
   for (let i = 0; i < w * 1.1; i++) {
     const x = r() * w, y = r() * h, l = h * (.1 + r() * .5);
-    ctx.strokeStyle = r() > .5 ? alpha('#FFFFFF', .012 + r() * .03) : alpha('#10120B', .02 + r() * .06);
+    ctx.strokeStyle = r() > .5 ? alpha(reflet, .012 + r() * .03) : alpha('#10120B', .02 + r() * .06);
     ctx.lineWidth = .5 + r() * 1.1;
     ctx.beginPath(); ctx.moveTo(x, y); ctx.bezierCurveTo(x + (r() - .5) * 3, y + l * .3, x + (r() - .5) * 3, y + l * .6, x, y + l); ctx.stroke();
   }
   // reflet du vernis
   const v = ctx.createLinearGradient(0, 0, w, h * .55);
-  v.addColorStop(0, alpha('#FFFFFF', 0)); v.addColorStop(.48, alpha('#FFFFFF', 0));
-  v.addColorStop(.56, alpha('#FFFFFF', .075)); v.addColorStop(.62, alpha('#FFFFFF', .02)); v.addColorStop(1, alpha('#FFFFFF', 0));
+  v.addColorStop(0, alpha(reflet, 0)); v.addColorStop(.48, alpha(reflet, 0));
+  v.addColorStop(.56, alpha(reflet, .075)); v.addColorStop(.62, alpha(reflet, .02)); v.addColorStop(1, alpha(reflet, 0));
   ctx.fillStyle = v; ctx.fillRect(0, 0, w, h);
 }
 
 // Panneau mouluré : creux éclairé par la droite et le haut
-export function moulure(ctx: Ctx, x: number, y: number, w: number, h: number, { e = 7, force = 1 } = {}) {
+export function moulure(ctx: Ctx, x: number, y: number, w: number, h: number, { e = 7, force = 1, reflet = '#FFFFFF' } = {}) {
   const cote = (pts: number[][], c: string) => { ctx.fillStyle = c; ctx.beginPath(); pts.forEach(([a, b], i) => (i ? ctx.lineTo(a, b) : ctx.moveTo(a, b))); ctx.fill(); };
   cote([[x, y], [x + w, y], [x + w - e, y + e], [x + e, y + e]], alpha('#0E100A', .42 * force));
   cote([[x + w, y], [x + w, y + h], [x + w - e, y + h - e], [x + w - e, y + e]], alpha('#0E100A', .28 * force));
-  cote([[x, y + h], [x + w, y + h], [x + w - e, y + h - e], [x + e, y + h - e]], alpha('#FFFFFF', .15 * force));
-  cote([[x, y], [x + e, y + e], [x + e, y + h - e], [x, y + h]], alpha('#FFFFFF', .10 * force));
+  cote([[x, y + h], [x + w, y + h], [x + w - e, y + h - e], [x + e, y + h - e]], alpha(reflet, .15 * force));
+  cote([[x, y], [x + e, y + e], [x + e, y + h - e], [x, y + h]], alpha(reflet, .10 * force));
 }
 
 // ---------- rideau de velours ----------
 // ouvert : 0 (fermé) à 1. Les plis se TASSENT sur les côtés, leur nombre ne change pas.
 // Calculé pixel par pixel. res : points par unité. La densité de l'écran au repos, moins pendant l'animation.
 type Tampon = { c?: HTMLCanvasElement; x?: Ctx; im?: ImageData };
-type Velours = { ouvert?: number; couleur?: string; plis?: number; seed?: number; res?: number };
+type Velours = { ouvert?: number; couleur?: string; ombre?: number[]; feu?: number[]; plis?: number; seed?: number; res?: number };
 const commun: Tampon = {};
 export function rideau(ctx: Ctx, w: number, h: number, o: Velours = {}) { const pas = tisser(ctx, w, h, o, commun); while (!pas.next().done); }
 /** Le même velours, par tranches : deux millions de points pour une story, trop pour une seule image. `_r` : la toile de travail, à soi si on s'arrête en route. */
-export function* tisser(ctx: Ctx, w: number, h: number, { ouvert = 0, couleur = PALETTE.dahlia, plis = 5.5, seed = 5, res = 1 }: Velours = {}, _r: Tampon = {}): Generator<void, void> {
+export function* tisser(ctx: Ctx, w: number, h: number, { ouvert = 0, couleur = PALETTE.dahlia, ombre = [34, 8, 5], feu = [246, 150, 122], plis = 5.5, seed = 5, res = 1 }: Velours = {}, _r: Tampon = {}): Generator<void, void> {
   const W = Math.round(w * res), H = Math.round((h + 10) * res), h1 = h * res, demi = W / 2, larg = demi * (1 - ouvert * .78);
   if (!_r.c || _r.c.width !== W || _r.c.height !== H) { _r.c = document.createElement('canvas'); _r.c.width = W; _r.c.height = H; _r.x = _r.c.getContext('2d')!; _r.im = _r.x.createImageData(W, H); }
   // ce qui ne dépend que de la hauteur est calculé une fois par ligne, pas une fois par point
   const lignes = Array.from({ length: H }, (_, y) => { const v = y / h1; return { v, souple: .25 + .75 * v, s1: Math.sin(1.7 * v), c1: Math.cos(1.7 * v), s2: Math.sin(4.3 * v), c2: Math.cos(4.3 * v), haut: .50 * Math.exp(-v * 9) + .20 * v * v }; });
-  const D = _r.im!.data; D.fill(0); const base = hex(couleur), ombre = [34, 8, 5], feu = [246, 150, 122], grain = rng(seed + 9);
+  const D = _r.im!.data; D.fill(0); const base = hex(couleur), grain = rng(seed + 9);
   for (let cote = 0; cote < 2; cote++) {
     const r = rng(seed + cote * 7), p1 = r() * 6, p2 = r() * 6, p3 = r() * 6, p4 = r() * 6, sp = Math.sin(p2), cp = Math.cos(p2);
     for (let x = 0; x < larg; x++) {
@@ -140,13 +140,13 @@ export function fente(ctx: Ctx, x: number, y: number, w: number, h = 9) {       
 }
 
 // ---------- enseigne en papier rétroéclairé ----------
-export function enseigne(ctx: Ctx, x: number, y: number, w: number, h: number, texte: string, { taille = h * .345 } = {}) {
+export function enseigne(ctx: Ctx, x: number, y: number, w: number, h: number, texte: string, { taille = h * .345, cadre = PALETTE.feuillage, encre = PALETTE.encre } = {}) {
   ctx.save(); ctx.shadowColor = alpha(PALETTE.ampoule, .75); ctx.shadowBlur = flou(ctx, 34); ctx.fillStyle = PALETTE.ampoule; ctx.fillRect(x, y, w, h); ctx.restore();
-  ctx.fillStyle = mix(PALETTE.feuillage, '#15170F', .55); ctx.fillRect(x - 7, y - 7, w + 14, h + 14); moulure(ctx, x - 7, y - 7, w + 14, h + 14, { e: 5 });
+  ctx.fillStyle = mix(cadre, '#15170F', .55); ctx.fillRect(x - 7, y - 7, w + 14, h + 14); moulure(ctx, x - 7, y - 7, w + 14, h + 14, { e: 5 });
   const g = ctx.createRadialGradient(x + w / 2, y + h / 2, h * .1, x + w / 2, y + h / 2, w * .62);
   g.addColorStop(0, '#FFFBEF'); g.addColorStop(.55, '#FFF1CF'); g.addColorStop(1, '#EBCB8C');
   ctx.fillStyle = g; ctx.fillRect(x, y, w, h);
-  ctx.fillStyle = PALETTE.encre; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = encre; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ajuster(ctx, texte, w * .84, taille);
   ctx.fillText(texte, x + w / 2, y + h * .51);
 }

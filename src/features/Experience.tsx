@@ -8,6 +8,7 @@ import { ChoisirFond } from '@/components/ChoisirFond';
 import { Credit } from '@/components/Credit';
 import { FondImporte } from '@/components/Decor';
 import { Grain } from '@/components/Grain';
+import { Petales } from '@/components/Petales';
 import { dejaVu, Prelude } from '@/components/Prelude';
 import { Reglages } from '@/components/Reglages';
 import { Tableau } from '@/components/Tableau';
@@ -122,9 +123,11 @@ export function Experience() {
     <main data-etape={etape} className="relative h-svh overflow-hidden bg-encre" style={{ '--accent': art.accent } as React.CSSProperties}>
       <h1 className="sr-only">{enseigne}</h1>
       {couches.map((c, i) => { const entre = i ? 'fondu-tableau' : ''; return c.url ? <FondImporte key={c.cle} url={c.url} className={entre} /> : <Tableau key={c.cle} id={c.cle as TableauId} className={entre} surPret={c.cle === decor.cle ? tableauPeint : undefined} />; })}
+      {(etape === 'home' || etape === 'booth') && <Petales plan="fond" actif={accueil && ouvert} />}
       <Cabine ref={cabine} flux={camera?.flux ?? null} miroir={face === 'user'} moitie={duo && duo.role !== 'fini' ? duo.cote : null} film={film} enseigne={enseigne} actif={etape === 'home' || etape === 'booth'} surGeometrie={setGeo} surPret={cabinePeinte} />
       <Grain trou={etape === 'booth' && !enMouvement && geo ? { x: geo.cible.x + geo.cible.e, y: geo.cible.y + geo.cible.e, w: geo.cible.w - 2 * geo.cible.e, h: geo.cible.h - 2 * geo.cible.e } : undefined} />
 
+      {(etape === 'home' || etape === 'booth') && <Petales plan="devant" actif={accueil && ouvert} />}
       {accueil && geo && (
         <div data-foyer className={`absolute flex -translate-x-1/2 flex-col items-center gap-2 ${douce}`} style={{ left: geo.bouton.x, top: geo.bouton.y }}>
           <div className="grid gap-2"><Bouton variante="inverse" occupe={occupe !== null} onClick={seul}>{t('enter')}</Bouton><Bouton variante="papier" className="!px-5" onClick={() => setDistance('choix')}>{t(attendu ? 'apartPending' : 'apart')}</Bouton></div>
@@ -154,12 +157,12 @@ export function Experience() {
 
       {accueil && (
         <footer className={`absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-3 pb-[max(12px,env(safe-area-inset-bottom))] sm:p-4 ${douce}`}>
-          <div className="flex items-end gap-2 max-sm:w-full max-sm:items-center max-sm:justify-between">
+          <div className="flex shrink-0 items-end gap-2 max-sm:w-full max-sm:items-center max-sm:justify-between">
             <Credit className="flex min-h-11 items-center gap-1 whitespace-nowrap" />
             <button type="button" onClick={() => setFeuille('aide')} aria-label={t('help')} title={t('help')} className="etiquette etiquette-action !px-0 sm:!px-4"><CircleQuestionMark aria-hidden size={18} strokeWidth={1.5} /><span className="max-sm:hidden">{t('help')}</span></button>
             <button type="button" onClick={() => setFeuille('fond')} className="etiquette etiquette-action whitespace-nowrap"><Peinture aria-hidden size={16} strokeWidth={1.5} />{t('swapPainting')}</button>
           </div>
-          {!perso && <p className="etiquette flex min-h-11 max-w-88 items-center max-sm:hidden"><span>{art.artiste}, <i>{art.titre}</i>, {art.date}</span></p>}
+          {!perso && <p className="etiquette flex min-h-11 max-w-80 items-center lg:max-w-100 max-sm:hidden"><span>{art.artiste}, <i>{art.titre}</i>, {art.date}</span></p>}
         </footer>
       )}
 

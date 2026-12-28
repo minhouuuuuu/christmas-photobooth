@@ -59,7 +59,7 @@ function* bandeParPas(b: Bande, format: FormeId, film: ReglageFilm, r: Ressource
   }
   if (C.dessus) poser('dessus');
   if (b.caption) {
-    const L = C.legende, large = f.w - 2 * f.marge - (b.frame === 'banh-gung' || b.frame === 'thiep-cu' || b.frame === 'vong-la-thong' ? 330 : 40); c.fillStyle = L.couleur; c.textAlign = 'center'; c.textBaseline = 'middle';
+    const L = C.legende, large = f.w - 2 * f.marge - (L.retrait ?? 40); c.fillStyle = L.couleur; c.textAlign = 'center'; c.textBaseline = 'middle';
     ajuster(c, b.caption, large, L.taille ?? 52, L.graisse, 0.01, 20);
     c.fillText(b.caption, f.w * (L.x ?? 0.5), f.h - f.bas * (1 - (L.y ?? 0.5)));
   }
