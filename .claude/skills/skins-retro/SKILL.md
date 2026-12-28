@@ -37,3 +37,16 @@ description: Matières et décors rétro de la cabine Christmas Photobooth, en C
 - Le déclencheur garde une taille tactile fixe (anneau de laiton de 72 px au moins) : seule la fleur se referme à l'intérieur.
 - Pour une nouvelle matière : même signature, même graine reproductible, même direction de lumière, et une capture à côté des autres avant de l'accepter.
 - Noël reste élégant : guirlande chaude, couronne de sapin, dahlias rouges. Pas de rouge et vert criards, pas de père Noël, pas de flocons en emoji. L'habillage se retire avec un seul réglage `SAISON`.
+
+## Le Tết (`SAISON = 'tet'`, l'habillage en cours)
+
+`references/accueil.html` et la règle ci-dessus décrivent la cabine de Noël. Au Tết, partir de :
+
+- `src/lib/skins/tet.ts` : `TEINTES` (les couleurs de la cabine), `lampion`, `panneauMai`.
+- `src/lib/skins/fleurs.ts` : `fleur`, `bouton`, `feuille`, `petale`, `branche` (`seed`, `fleurs`, `ampleur`, `taille`, `epais`).
+- Palette : son `#B3321F`, hồng điều `#A3281E`, đào `#E58A9B`, mai `#F0B92E`, papier điệp `#F4EBD6`, laque cánh gián `#4A241A`, lá dong `#4F6B3A`, chàm `#2C4460`.
+- Vietnamien, pas chinois : aucun caractère chinois, aucun dragon, aucun nœud chinois. Lampions de Hội An, papiers du nord, laque.
+- Pétales sans encoche : une encoche au bout en fait une fleur de cerisier japonais.
+- Pas de vert sapin avec du rouge en grandes surfaces : on retombe sur Noël.
+- Peu d'éléments. Le vide autour fait partie du dessin.
+- Regarder chaque dessin sur `/dev/catalogue`.

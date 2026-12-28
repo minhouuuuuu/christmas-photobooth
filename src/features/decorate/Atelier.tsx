@@ -1,6 +1,5 @@
 'use client';
 import { BringToFront, Copy, Dices, FlipHorizontal2, Frame, Image as Peinture, Layers2, LocateFixed, PenLine, Redo2, RotateCcwSquare, RotateCwSquare, SendToBack, Sticker, Trash2, Type, Undo2, Film as Pellicule, type LucideIcon } from 'lucide-react';
-import { SAISON } from '@/config';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 import { Bouton } from '@/components/Bouton';
@@ -12,7 +11,7 @@ import { changerItem, decaler, defaire, dupliquer, modifier, ouvrirScene, quartD
 import { useEcran } from '@/lib/ecran';
 import { aller } from '@/lib/etapes';
 import type { Photo } from '@/lib/film/film';
-import { garnir, graineSuivante } from '@/lib/scene/creer';
+import { changerStyle } from '@/lib/scene/creer';
 import { formatDe } from '@/lib/scene/formats';
 import { useCadeau } from '@/lib/cadeau';
 import { useLegende } from '@/lib/scene/useLegende';
@@ -56,7 +55,7 @@ export function Atelier() {
 
   const outil = (Icone: LucideIcon, nom: string, onClick: () => void, inactif = false, appuye?: boolean, court?: string) => <button key={nom} type="button" aria-label={nom} title={nom} aria-pressed={appuye} disabled={inactif} onClick={onClick} className={`outil ${court ? 'outil-nomme' : ''}`}><Icone aria-hidden size={20} strokeWidth={1.5} />{court && <span aria-hidden>{court}</span>}</button>;
   function retourner() { const a = audio(); if (a) sonPapier(a.ctx, a.bruitages, a.ctx.currentTime + 0.01); useDeco.setState({ verso: verso === null ? 0 : null, selection: null }); }
-  const melanger = () => modifier((x) => garnir(x, graineSuivante(x.seed)));
+  const melanger = () => modifier((x) => changerStyle(x));
 
   return (
     <Decor id="bg-1">
@@ -71,7 +70,7 @@ export function Atelier() {
             {outil(BringToFront, t('forward'), () => decaler(choisi.id, 1))}{large && outil(SendToBack, t('backward'), () => decaler(choisi.id, -1))}
             {outil(Layers2, t(choisi.behindStrip ? 'inFront' : 'behind'), () => changerItem(choisi.id, (i) => ({ ...i, behindStrip: !i.behindStrip })), false, choisi.behindStrip)}{outil(Trash2, t('remove'), () => supprimer(choisi.id))}
           </> : <>
-            {outil(Undo2, t('undo'), defaire, !h.passe.length)}{outil(Redo2, t('redo'), refaire, !h.futur.length)}{verso === null && outil(Dices, t('shuffle'), melanger, SAISON === 'tet' && s.canvas === 'alone', undefined, t('shuffle'))}{outil(PenLine, t(verso === null ? 'flip' : 'front'), retourner, false, undefined, t(verso === null ? 'backShort' : 'frontShort'))}
+            {outil(Undo2, t('undo'), defaire, !h.passe.length)}{outil(Redo2, t('redo'), refaire, !h.futur.length)}{verso === null && outil(Dices, t('shuffle'), melanger, false, undefined, t('shuffle'))}{outil(PenLine, t(verso === null ? 'flip' : 'front'), retourner, false, undefined, t(verso === null ? 'backShort' : 'frontShort'))}
           </>}
           <Bouton className="!h-11 !px-4" onClick={() => { if (verso !== null) { retourner(); return; } useDeco.setState({ selection: null }); aller('finish'); }}>{t('done')}</Bouton>
         </div>

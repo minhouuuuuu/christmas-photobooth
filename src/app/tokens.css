@@ -3,7 +3,10 @@
   --papier: #F3F5EC;     /* surfaces */
   --nuage: #D9DCC8;      /* surfaces secondaires, séparateurs */
   --feuillage: #3F4A34;  /* bois laqué */
-  --laque: #4A241A;      /* laque cánh gián, l'enseigne du Tết */
+  /* ce qui suit la saison, voir SAISON dans src/config.ts */
+  --enseigne: #4A241A;   /* laque cánh gián */
+  --tuile-sombre: #6B3A2E;
+  --fond-prelude: radial-gradient(circle at 50% 46%, #7E1D14, #4A241A 50%, #2E130D 85%);
   --dahlia: #9A2F22;     /* action principale, rideau */
   --seine: #326384;      /* liens, sélection, focus */
   --canot: #C4552F;      /* rare, jamais en petit texte */
@@ -24,4 +27,5 @@
   --courbe: cubic-bezier(.2, .7, .2, 1);
   --rapide: 220ms; --fort: 900ms;
 }
+:root[data-saison="noel"] { --enseigne: var(--feuillage); --tuile-sombre: #55604A; --fond-prelude: radial-gradient(circle at 50% 46%, #54402C, #2A2016 46%, #17120C 82%); }
 @media (prefers-reduced-motion: reduce) { :root { --rapide: 150ms; --fort: 150ms; } }

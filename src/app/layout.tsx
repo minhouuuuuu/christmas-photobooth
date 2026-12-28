@@ -3,7 +3,7 @@ import { APP_NAME, CREDIT, SAISON } from '@/config';
 import { Langues } from '@/lib/i18n/Langues';
 import './globals.css';
 
-const DESCRIPTION = { tet: 'Chụp ảnh Tết ngay trong tranh Monet.', noel: 'Một chiếc photobooth trong tranh Monet.' }[SAISON];
+const DESCRIPTION = { tet: 'Chụp ảnh Tết giữa vườn hoa trong tranh Pissarro.', noel: 'Một chiếc photobooth trong tranh Monet.' }[SAISON];
 export const metadata: Metadata = {
   // l'adresse publique du projet, fournie par Vercel : sans elle, l'image de partage pointerait vers localhost
   metadataBase: new URL(process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : 'http://localhost:3000'),
@@ -18,7 +18,7 @@ export const viewport: Viewport = { width: 'device-width', initialScale: 1, view
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="vi">
+    <html lang="vi" data-saison={SAISON}>
       <body>
         <Langues>{children}</Langues>
       </body>

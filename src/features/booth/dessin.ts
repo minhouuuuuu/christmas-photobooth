@@ -38,6 +38,7 @@ export function dessinerFond(c: Ctx, g: Geometrie) {
   c.fillStyle = o; c.fillRect(i.x, i.y, i.w, i.h);
   const hautSol = i.y + i.h, solH = Y + 30 * k + T - 44 * k - hautSol;
   S.sol(c, p.x, hautSol, p.w, solH, S.gachBong(96, D.carreaux), { rang: 4.4 });
+  c.fillStyle = 'rgb(14,10,7)'; c.fillRect(p.x + p.w - 1.5, p.y, 2, hautSol + solH - p.y);      // selon la largeur, un filet de carrelage passait entre le rideau et l'encadrement
 }
 
 /** Devant le rideau : encadrement, vitrine, fente, enseigne, Noël. */

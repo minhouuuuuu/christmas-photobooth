@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { SAISON } from '@/config';
 import { reglage } from '@/lib/film/presets';
-import { creerScene, mettreEnPage, garnir, graineSuivante, ASSORTIMENTS } from '@/lib/scene/creer';
+import { changerStyle, creerScene, DEPART, mettreEnPage, garnir, graineSuivante, ASSORTIMENTS } from '@/lib/scene/creer';
 import { ORNEMENTS, ORNEMENTS_VUS } from '@/lib/scene/cadres';
 import { FORME_IDS, FORMATS, formatDe, sensDe, sensPossibles } from '@/lib/scene/formats';
 import { MOTIF_IDS, MOTIFS } from '@/lib/scene/motifs';
@@ -23,7 +24,7 @@ it('la couleur automatique ressort sur le fond', () => {
   for (const id of ['#F6F2E6', '#D9DCC8', '#E9DCC3', '#E5C9B4', '#E9AFB4', '#C4552F', '#9A2F22', '#D8B25A', '#B9C7CC', '#3A5C9B', '#1E2B4A', '#3F4A34', '#26281D']) { const f = { kind: 'color', id } as Fond; expect(Math.abs(clarte(couleurAuto(f)) - clarte(id))).toBeGreaterThan(0.3); }
   for (const id of MOTIF_IDS) expect(Math.abs(clarte(MOTIFS[id].encre) - clarte(MOTIFS[id].fond))).toBeGreaterThan(id === 'gach-bong' ? 0.1 : 0.3);
 });
-it('le catalogue de la saison reste court, sans doublon, en trois rayons', () => {
+it.runIf(SAISON === 'tet')('le catalogue de la saison reste court, sans doublon, en trois rayons', () => {
   const ids = Object.values(STICKERS_VUS).flat(); expect(new Set(ids).size).toBe(ids.length); expect(GROUPES_VUS).toHaveLength(3); expect(ids.length + ORNEMENTS_VUS.length).toBeLessThanOrEqual(24); expect(ids.length).toBeGreaterThan(12);
   for (const a of ASSORTIMENTS.tet) for (const id of a.motifs) expect(ids).toContain(id);      // ce qui est posé au départ se retrouve dans le panneau
 });
@@ -35,7 +36,7 @@ describe('la garniture', () => {
     }
     expect(refs(garnir({ ...base, canvas: 'alone' }, 1, 'tet'))).toEqual([]);
   });
-  it('la première composition porte le cadre et le fond de la saison', () => { const s = creerScene([], 'strip4', reglage().id, ''); expect(Scene.shape.background.safeParse(s.background).success).toBe(true); expect(s.strips[0].frame).toBe('hoa-dao'); expect(s.background.id).toBe('giay-dieu'); });
+  it('la première composition porte le cadre et le fond de la saison', () => { const s = creerScene([], 'strip4', reglage().id, ''); expect(Scene.shape.background.safeParse(s.background).success).toBe(true); expect(s.strips[0].frame).toBe(DEPART[SAISON].cadre); expect(s.background).toEqual(DEPART[SAISON].fond); });
   it('« Đổi kiểu » passe par les quatre assortiments, sans répéter une disposition', () => {
     let g = 0; const themes = new Set<number>(), graines = new Set<number>(); for (let i = 0; i < 40; i++) { themes.add(g % 4); graines.add(g); g = graineSuivante(g); }
     expect(themes.size).toBe(4); expect(graines.size).toBe(40);
@@ -49,6 +50,14 @@ describe('la garniture', () => {
     const s = garnir(base, 8), autre = mettreEnPage(s, { canvas: '9:16' }); expect(autre.canvas).toBe('9:16'); expect(autre.items).not.toEqual(s.items);
     const touchee = { ...s, items: s.items.map((i, k) => (k === 0 ? { ...i, x: 0.4 } : i)) }; expect(mettreEnPage(touchee, { canvas: '9:16' }).items).toBe(touchee.items);
   });
+  it('un sticker retiré ne revient pas, une bande seule retrouve sa garniture', () => {
+    const s = garnir(base, 9, 'noel'), moins = { ...s, items: s.items.slice(1) }; expect(mettreEnPage(moins, { canvas: '9:16' }).items).toBe(moins.items); expect(mettreEnPage({ ...s, items: [] }, { canvas: '9:16' }).items).toEqual([]);
+    const t = garnir(base, 8, 'tet'), vide = { ...t, items: t.items.filter((i) => i.kind === 'text') }; expect(mettreEnPage(vide, { canvas: '1:1' }).items).toEqual([]);
+  });
+  it.runIf(SAISON === 'tet')('au départ, quatre appuis sur « Đổi kiểu » donnent quatre images différentes, puis la cinquième reprend la première', () => {
+    let s = creerScene([], 'pair4', reglage().id, ''); const vues: string[] = [], une = () => `${s.background.id} ${s.strips.map((b) => b.frame)}`; for (let i = 0; i < 4; i++) { vues.push(une()); s = changerStyle(s); } expect(new Set(vues).size).toBe(4); expect(une()).toBe(vues[0]); expect(vues.join()).toContain('dong-ho');
+  });
+  it('« Đổi kiểu » garde le fond et le cadre choisis à la main', () => { const s = changerStyle({ ...creerScene([], 'pair4', reglage().id, ''), background: { kind: 'color', id: '#F6F2E6' } as Fond }); expect(s.background.id).toBe('#F6F2E6'); const c = creerScene([], 'pair4', reglage().id, ''); c.strips[1].frame = 'trang'; expect(changerStyle(c).strips[1].frame).toBe('trang'); });
   it('garde les textes', () => { const texte = { id: 't', kind: 'text' as const, texte: 'Thương', couleur: '#26281D', contour: true, x: 0.5, y: 0.5, scale: 0.3, rotation: 0, flip: false, behindStrip: false }; expect(garnir({ ...base, items: [texte] }, 5).items).toContain(texte); });
 });
 it('la scène accepte un sticker coloré et un fond personnel, pas une couleur inventée', () => {

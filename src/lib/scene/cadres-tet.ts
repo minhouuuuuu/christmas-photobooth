@@ -2,6 +2,7 @@
 import { branche, petale } from '@/lib/skins/fleurs';
 import { alpha, laque, mix, rng, toile, type Ctx } from '@/lib/skins/skins';
 import { lampion } from '@/lib/skins/tet';
+import { ecriture } from '@/lib/police';
 import type { Cadre, Ornement, Zone } from './cadres';
 
 const SON = '#B3321F', DIEU = '#A3281E', HOE = '#D9A033', DIEP = '#F4EBD6', CHAM = '#2C4460', THAN = '#2A1D17', OR = '#DDB062';
@@ -27,10 +28,12 @@ function giayDieu(c: Ctx, x: number, y: number, w: number, h: number, { teinte =
   for (let i = 0; i < ((w * h) / 2600) * vang; i++) { const u = x + r() * w, v = y + r() * h, q = 1.6 + r() ** 3 * 7; c.save(); c.translate(u, v); c.rotate(r() * 3); c.fillStyle = mix(OR, r() < 0.5 ? '#FBE3A8' : '#9A6A22', r() * 0.6); c.fillRect(-q, -q * 0.6, q * 2, q * (0.8 + r() * 0.6)); c.restore(); }
   c.restore();
 }
-/** Fleur de mai au trait, comme dorée à chaud. */
+/** Fleur de mai au trait, comme dorée à chaud : cinq pétales ronds et pleins. Une encoche au bout en ferait une fleur de cerisier. */
 function fleurDoree(c: Ctx, R: number, e: number, tour = 0) {
   c.save(); c.rotate(tour); c.strokeStyle = c.fillStyle = OR; c.lineWidth = e; c.lineJoin = c.lineCap = 'round';
-  for (let i = 0; i < 5; i++) { c.beginPath(); c.moveTo(-R * 0.07, -R * 0.2); c.bezierCurveTo(-R * 0.55, -R * 0.42, -R * 0.52, -R * 0.96, -R * 0.12, -R * 0.98); c.quadraticCurveTo(0, -R * 0.97, 0, -R * 0.88); c.quadraticCurveTo(0, -R * 0.97, R * 0.12, -R * 0.98); c.bezierCurveTo(R * 0.52, -R * 0.96, R * 0.55, -R * 0.42, R * 0.07, -R * 0.2); c.stroke(); c.save(); c.rotate(Math.PI / 5); c.beginPath(); c.moveTo(0, -R * 0.14); c.lineTo(0, -R * 0.4); c.stroke(); c.beginPath(); c.arc(0, -R * 0.46, e * 0.95, 0, 7); c.fill(); c.restore(); c.rotate((2 * Math.PI) / 5); }
+  for (let i = 0; i < 5; i++) { c.beginPath(); c.moveTo(-R * 0.08, -R * 0.24); c.bezierCurveTo(-R * 0.62, -R * 0.42, -R * 0.62, -R, 0, -R); c.bezierCurveTo(R * 0.62, -R, R * 0.62, -R * 0.42, R * 0.08, -R * 0.24); c.stroke(); c.rotate((2 * Math.PI) / 5); }
+  const n = R > 45 ? 15 : 5; c.lineWidth = n > 5 ? e * 0.55 : e;
+  for (let i = 0; i < n; i++) { const a = (i * 2 * Math.PI) / n + Math.PI / 10, l = R * (n > 5 && i % 2 ? 0.36 : 0.48), x = Math.cos(a), y = Math.sin(a); c.beginPath(); c.moveTo(x * R * 0.14, y * R * 0.14); c.lineTo(x * l, y * l); c.stroke(); c.beginPath(); c.arc(x * l, y * l, e * 0.8, 0, 7); c.fill(); }
   c.beginPath(); c.arc(0, 0, R * 0.09, 0, 7); c.fill(); c.restore();
 }
 
@@ -94,7 +97,7 @@ export const CADRES_TET = {
     papier(c, z) { laque(c, z.w, z.h, { base: '#4A241A', seed: 14 }); const r = rng(9); for (let i = 0; i < (z.w * z.h) / 9000; i++) { c.fillStyle = alpha(OR, 0.12 + r() * 0.5); c.fillRect(r() * z.w, r() * z.h, 1.5 + r() * 3.5, 1.5 + r() * 3); } },
     dessus(c, z) {
       filet(c, z, OR, 4, 6);
-      if (couche(z)) relief(c, 0, z.h - z.bas - 180, 1900, z.bas + 180, (k) => poser(k, -40, z.h - z.bas * 0.62, -0.02, () => branche(k, 'mai', 1300, { seed: 5, fleurs: 9, ampleur: 0.4, taille: 0.7, epais: 0.7 })));
+      if (couche(z)) relief(c, 0, z.h - z.bas - 180, 1900, z.bas + 180, (k) => poser(k, -40, z.h - z.bas * 0.62, -0.02, () => branche(k, 'mai', Math.min(1300, z.w * 0.3), { seed: 5, fleurs: 9, ampleur: 0.4, taille: 0.7, epais: 0.7 })));
       else relief(c, 0, z.h - 1750, 330, 1750, (k) => poser(k, 40, z.h + 40, -Math.PI / 2 + 0.03, () => branche(k, 'mai', 1500, { seed: 5, fleurs: 10, ampleur: 0.3, taille: 0.62, epais: 0.6 })));
       const r = rng(31); relief(c, z.w - 300, 0, 300, z.h, (k) => { for (let i = 0; i < 7; i++) poser(k, z.w - 26 - r() * 90, 70 + ((z.h - 200) * (i + r() * 0.7)) / 7, r() * 6.3, () => petale(k, 'mai', 42 + r() * 16, { seed: i + 3 })); });      // des pétales qui tombent, le long du bord opposé
     },
@@ -111,9 +114,10 @@ export const CADRES_TET = {
     legende: { couleur: '#F6EFCF', graisse: 600, x: 0.57, y: 0.6, retrait: 270 },
   },
   'li-xi': {
-    nom: ['Bao lì xì', 'Enveloppe rouge', 'Red envelope'], saison: 'tet', papier: (c, z) => giayDieu(c, 0, 0, z.w, z.h),
+    nom: ['Bao lì xì', 'Enveloppe rouge', 'Red envelope'], saison: 'tet', papier: (c, z) => giayDieu(c, 0, 0, z.w, z.h, { teinte: '#7E1D14' }),
     dessus(c, z) {
-      filet(c, z, OR, 4, 5); const haut = z.h - z.bas - 104, creux = z.h - z.bas + 34, bord = (d: number) => { const p = new Path2D(); p.moveTo(-20, haut + d); p.bezierCurveTo(z.w * 0.2, haut + 16 + d, z.w * 0.3, creux + d, z.w / 2, creux + d); p.bezierCurveTo(z.w * 0.7, creux + d, z.w * 0.8, haut + 16 + d, z.w + 20, haut + d); return p; };
+      // plus sombre que le giấy điều, et bordé d'or : la bande s'en détache
+      c.strokeStyle = OR; c.lineWidth = 6; c.strokeRect(16, 16, z.w - 32, z.h - 32); filet(c, z, OR, 4, 5); const haut = z.h - z.bas - 104, creux = z.h - z.bas + 34, bord = (d: number) => { const p = new Path2D(); p.moveTo(-20, haut + d); p.bezierCurveTo(z.w * 0.2, haut + 16 + d, z.w * 0.3, creux + d, z.w / 2, creux + d); p.bezierCurveTo(z.w * 0.7, creux + d, z.w * 0.8, haut + 16 + d, z.w + 20, haut + d); return p; };
       const poche = bord(0); poche.lineTo(z.w + 20, z.h + 20); poche.lineTo(-20, z.h + 20); poche.closePath();
       relief(c, 0, haut - 60, z.w, z.bas + 164, (k) => { k.save(); k.clip(poche); giayDieu(k, 0, haut, z.w, z.h - haut, { teinte: SON, seed: 8 }); k.restore(); k.strokeStyle = OR; k.lineWidth = 7; k.stroke(bord(3)); k.lineWidth = 2.5; k.stroke(bord(20)); });      // la poche, dont la bande sort
       const q = z.bas / 252; for (const s of [-1, 1]) { const x = s < 0 ? 0 : z.w; poser(c, x - s * 104, z.h - 104 * q, s * 0.3, () => fleurDoree(c, 68 * q, 4.5)); poser(c, x - s * 206, z.h - 54 * q, s * 0.9, () => fleurDoree(c, 32 * q, 3.6)); poser(c, x - s * 48, z.h - 208 * q, s * 0.5, () => fleurDoree(c, 30 * q, 3.6)); }
@@ -130,13 +134,19 @@ export const CADRES_TET = {
     legende: { couleur: THAN, graisse: 600, x: 0.61, retrait: 360 },
   },
   'cau-doi': {
-    nom: ['Câu đối đỏ', 'Papier rouge', 'Red paper'], saison: 'tet',
-    papier(c, z) { laque(c, z.w, z.h, { base: '#253A52', seed: 6 }); },
+    nom: ['Câu đối đỏ', 'Sentences parallèles', 'Red couplets'], saison: 'tet',
+    papier(c, z) { laque(c, z.w, z.h, { base: '#241A15', seed: 6 }); },
     dessus(c, z) {
-      filet(c, z, alpha('#0F1A28', 0.6), 4);
-      const bande = (x: number, y: number, w: number, h: number, seed: number, vang = 1) => relief(c, x - 20, y - 20, w + 40, h + 40, (k) => { giayDieu(k, x, y, w, h, { teinte: '#AE2D20', seed, vang }); k.strokeStyle = OR; k.lineWidth = 2.5; k.strokeRect(x + 6, y + 6, w - 12, h - 12); });
-      const l = 52, m = (z.marge - l) / 2, fin = z.h - z.bas + 12;
-      for (const x of [m, z.w - z.marge + m]) { bande(x, 40, l, fin - 40, x + 2); const n = Math.round((fin - 200) / 330); for (let i = 0; i <= n; i++) poser(c, x + l / 2, 130 + ((fin - 220) * i) / n, 0, () => fleurDoree(c, 19, 3));  for (const y of [40, fin]) { c.fillStyle = THAN; c.beginPath(); c.roundRect(x - 7, y - 9, l + 14, 18, 9); c.fill(); c.fillStyle = OR; c.fillRect(x - 7, y - 9, 6, 18); c.fillRect(x + l + 1, y - 9, 6, 18); } }
+      filet(c, z, alpha('#0F0A08', 0.6), 4);
+      const bande = (x: number, y: number, w: number, h: number, seed: number, vang = 1) => relief(c, x - 20, y - 20, w + 40, h + 40, (k) => { giayDieu(k, x, y, w, h, { teinte: '#B3301F', seed, vang }); k.strokeStyle = OR; k.lineWidth = 2.5; k.strokeRect(x + 4, y + 4, w - 8, h - 8); });
+      const l = 62, m = (z.marge - l) / 2, haut = 34, fin = z.h - z.bas + 12;
+      // un vœu en deux moitiés, une lettre sous l'autre : c'est à cela qu'on reconnaît des câu đối
+      for (const [x, mots] of [[m, ['AN', 'KHANG']], [z.w - z.marge + m, ['THỊNH', 'VƯỢNG']]] as [number, string[]][]) {
+        bande(x, haut, l, fin - haut, x + 2, 0.4); for (const y of [haut, fin]) { c.fillStyle = THAN; c.beginPath(); c.roundRect(x - 5, y - 9, l + 10, 18, 9); c.fill(); c.fillStyle = OR; c.fillRect(x - 5, y - 9, 6, 18); c.fillRect(x + l - 1, y - 9, 6, 18); }
+        const lettres = mots.join(' ').split(''), pas = Math.min(124, (fin - haut - 260) / lettres.length), y0 = (haut + fin) / 2 - ((lettres.length - 1) * pas) / 2; ecriture(c, 50, 700); c.fillStyle = '#F2CD7E'; c.textAlign = 'center'; c.textBaseline = 'alphabetic';
+        lettres.forEach((k, i) => (k === ' ' ? poser(c, x + l / 2, y0 + i * pas, 0, () => fleurDoree(c, 21, 3)) : c.fillText(k, x + l / 2, y0 + i * pas + 18)));
+        for (const y of [haut + 66, fin - 66]) poser(c, x + l / 2, y, 0, () => fleurDoree(c, 23, 3));
+      }
       bande(m + 20, z.h - z.bas + 50, z.w - 2 * m - 40, z.bas - 84, 9, 0); for (const x of [m + 92, z.w - m - 92]) poser(c, x, z.h - z.bas / 2 + 8, 0, () => fleurDoree(c, (z.bas - 84) * 0.26, 3.6));      // sans paillettes : sous la légende, elles se lisent comme des accents
     },
     legende: { couleur: '#FBE6B4', graisse: 600, y: 0.532, retrait: 190 },

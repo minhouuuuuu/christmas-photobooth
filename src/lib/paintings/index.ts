@@ -1,7 +1,9 @@
 import { SAISON } from '@/config';
 import flous from './flous.json';
 
-export const ORDRE = ['bg-14', 'bg-13', 'bg-15', 'bg-3', 'bg-4', 'bg-1', 'bg-2', 'bg-5', 'bg-6', 'bg-7', 'bg-8', 'bg-9', 'bg-10', 'bg-11', 'bg-12'] as const;
+/** Les vergers en fleurs ouvrent la liste au Tết, les deux rues d'hiver la ferment. À Noël, c'est l'inverse. */
+const HIVER = ['bg-5', 'bg-6'] as const, VERGERS = ['bg-14', 'bg-13', 'bg-15'] as const, TOUJOURS = ['bg-7', 'bg-8', 'bg-9', 'bg-10', 'bg-11', 'bg-12'] as const, DEBUT = ['bg-3', 'bg-4', 'bg-1', 'bg-2'] as const;
+export const ORDRE = SAISON === 'tet' ? ([...VERGERS, ...DEBUT, ...TOUJOURS, ...HIVER] as const) : ([...DEBUT, ...HIVER, ...TOUJOURS, ...VERGERS] as const);
 export type TableauId = (typeof ORDRE)[number];
 export type Tableau = {
   id: TableauId; artiste: string; titre: string; date: string; musee: 'nga' | 'met';

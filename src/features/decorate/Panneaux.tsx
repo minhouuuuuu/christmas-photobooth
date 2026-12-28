@@ -91,8 +91,8 @@ export function PanneauStickers({ s, large }: { s: Scene; large: boolean }) {
   const claire = clarte(couleur) > 0.6;
   const { sticker: ouvert } = useRayons(), pastilles = <Pastilles nom={t('stickerColour')} valeur={couleur} surChoix={teindre} />;
   const tuiles = (g: (typeof GROUPES_VUS)[number]) => <>
-    {STICKERS_VUS[g]?.map((id) => <Tuile key={id} nom={SILHOUETTES[id].nom[langue]} sombre={claire} onClick={() => poser(id)}><VignetteSilhouette id={id} couleur={couleur} /></Tuile>)}
     {g === GROUPES_VUS[0] && ORNEMENTS_VUS.map((id) => <Tuile key={id} nom={ORNEMENTS[id].nom[langue]} sombre={claire} onClick={() => poser(id)}><VignetteOrnement id={id} /></Tuile>)}
+    {STICKERS_VUS[g]?.map((id) => <Tuile key={id} nom={SILHOUETTES[id].nom[langue]} sombre={claire} onClick={() => poser(id)}><VignetteSilhouette id={id} couleur={couleur} /></Tuile>)}
   </>;
   if (!large) return <><Rayons nom={t('tabSticker')} liste={GROUPES_VUS.map((id) => ({ id, nom: t(TITRES[id]) }))} ouvert={ouvert} surChoix={(sticker) => useRayons.setState({ sticker })} /><Rang rayon={ouvert}>{tuiles(ouvert)}</Rang>{pastilles}</>;
   return <>{pastilles}<div className="familles">{GROUPES_VUS.map((g) => <Famille key={g} titre={t(TITRES[g])}>{tuiles(g)}</Famille>)}</div></>;

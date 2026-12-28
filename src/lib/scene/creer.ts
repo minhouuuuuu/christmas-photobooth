@@ -4,24 +4,25 @@ import { graineDe, reglage, type FilmId } from '@/lib/film/presets';
 import { rng } from '@/lib/skins/skins';
 import { places, toile, visages, legendes } from './disposition';
 import { FORMATS, type FormatId } from './formats';
+import type { CadreId } from './cadres';
 import { boite, dansBoite, ecartees, semer, type Pose, type Rect } from './gestes';
-import type { Item, Scene } from './schema';
+import type { Fond, Item, Scene } from './schema';
 import type { SilhouetteId } from './silhouettes';
 import { ratioSticker, STICKER_IDS } from './stickers';
 
 let n = 0;
 export const nouvelId = () => `i${Date.now().toString(36)}${(n++).toString(36)}`;
 
-/** Au Tết, un ornement en couleur et une ou deux silhouettes, pas plus. Le vide autour fait partie du dessin. */
-export type Assortiment = { ornement?: 'nhanh-dao' | 'nhanh-mai' | 'day-long-den'; motifs: SilhouetteId[] };
+/** Au Tết, un ornement en couleur et une ou deux silhouettes, pas plus. Le vide autour fait partie du dessin. Le fond et le cadre vont avec : entre deux bandes serrées, c'est surtout eux qu'on voit changer. */
+export type Assortiment = { ornement?: 'nhanh-dao' | 'nhanh-mai' | 'day-long-den'; motifs: SilhouetteId[]; fond?: Fond; cadre?: CadreId };
 /** Quatre assortiments par saison. « Đổi kiểu » passe de l'un à l'autre. */
 export const ASSORTIMENTS: Record<Saison, Assortiment[]> = {
   tet: [
     // jamais deux fois de suite le même ornement : c'est parfois tout ce qui se voit autour de deux bandes
-    { ornement: 'nhanh-dao', motifs: ['cau-doi'] },                          // miền Bắc
-    { ornement: 'day-long-den', motifs: ['mam-qua', 'banh-chung'] },         // la table du mùng 1
-    { ornement: 'nhanh-mai', motifs: ['dua-hau'] },                          // miền Nam
-    { ornement: 'day-long-den', motifs: ['de', 'li-xi'] },                   // l'année de la chèvre
+    { ornement: 'nhanh-dao', motifs: ['cau-doi'], fond: { kind: 'texture', id: 'giay-dieu' }, cadre: 'hoa-dao' },               // miền Bắc
+    { ornement: 'day-long-den', motifs: ['mam-qua'], fond: { kind: 'texture', id: 'canh-gian' }, cadre: 'banh-chung' },           // la table du mùng 1
+    { ornement: 'nhanh-mai', motifs: ['dua-hau'], fond: { kind: 'texture', id: 'giay-diep' }, cadre: 'li-xi' },                   // miền Nam
+    { ornement: 'day-long-den', motifs: ['de', 'li-xi'], fond: { kind: 'color', id: '#1E2B4A' }, cadre: 'dong-ho' },           // l'année de la chèvre : elle est aussi sur le cadre
   ],
   noel: [
     { motifs: ['no', 'cay-thong', 'bong-tuyet', 'nhua-ruoi', 'lap-lanh', 'keo-gay', 'qua'] },
@@ -31,13 +32,16 @@ export const ASSORTIMENTS: Record<Saison, Assortiment[]> = {
   ],
 };
 
-const T = 4, garniture = new WeakSet<Item>();
+const T = 4;
+/** Ce que le site a posé lui-même, et combien d'éléments à la fois : un de moins, et la personne a commencé son travail. */
+const garniture = new WeakMap<Item, number>(), intactes = new WeakSet<Item[]>();
+const intacte = (l: Item[]) => { const s = l.filter((i) => i.kind !== 'text'); return intactes.has(l) || (s.length > 0 && s.every((i) => garniture.get(i) === s.length)); };
 /** La graine suivante : autre disposition, assortiment suivant. */
 export const graineSuivante = (seed: number) => ((seed * 31 + 7919) % 25000) * T + ((seed + 1) % T);
-/** Autre format, autre sens, autre disposition : les bandes reprennent leur place. Tant qu'aucun sticker n'a été touché, la garniture est refaite ; sinon on garde le travail de la personne. */
+/** Autre format, autre sens, autre disposition : les bandes reprennent leur place. Tant qu'aucun sticker n'a été touché ni retiré, la garniture est refaite ; sinon on garde le travail de la personne. */
 export function mettreEnPage(s: Scene, p: Partial<Pick<Scene, 'canvas' | 'format' | 'layout'>>): Scene {
   const x = { ...s, ...p, devant: undefined, strips: s.strips.map((b) => ({ ...b, pose: undefined })) };
-  return s.items.every((i) => i.kind === 'text' || garniture.has(i)) ? garnir(x, s.seed) : x;
+  return intacte(s.items) ? garnir(x, s.seed) : x;
 }
 
 const sticker = (ref: string, p: Pose, flip = false, behindStrip = false): Item => ({ id: nouvelId(), kind: 'sticker', ref, x: p.x, y: p.y, scale: p.scale, rotation: p.rotation, flip, behindStrip });
@@ -59,19 +63,24 @@ const RAMEAUX: Record<'nhanh-dao' | 'nhanh-mai', { pied: [number, number]; fleur
   'nhanh-mai': { pied: [0.95, 0.76], fleurs: [[0.12, 0.5], [0.24, 0.42], [0.49, 0.36], [0.41, 0.17], [0.62, 0.43], [0.51, 0.63], [0.45, 0.75], [0.73, 0.74], [0.07, 0.31], [0.56, 0.88], [0.2, 0.3], [0.03, 0.46]] },
 };
 /** Un rameau sort de derrière la bande, en haut d'un côté, ou entre par le bord de l'image : la place et l'inclinaison qui montrent le plus de fleurs, sans rien laisser dépasser de l'autre côté. `cote` : 1 à droite, -1 à gauche. */
-function rameau(s: Scene, ref: keyof typeof RAMEAUX, cote: number): { pose: Pose; flip: boolean; occupe: Rect[] } | null {
-  const [W, H] = toile(s), bandes = places(s), q = ratioSticker(ref), { pied, fleurs: F } = RAMEAUX[ref], envers = pied[0] > 0.5;        // calculé pied à gauche, sorti à droite ; le reste est un miroir
-  let mieux: { pose: Pose; flip: boolean; occupe: Rect[] } | null = null, note = -Infinity, montre = 0;
-  for (const scale of [0.5, 0.6, 0.72, 0.86]) for (const rotation of [-1.25, -0.9, -0.6, -0.3, 0, 0.3]) for (let i = 0; i <= 18; i++) for (let j = 0; j <= 12; j++) {
-    const w = scale * W, x = W * (0.6 + i * 0.04), y = H * (j * 0.04), c = Math.cos(rotation), t = Math.sin(rotation), r = w * 0.065;
+type Rameau = { pose: Pose; flip: boolean; occupe: Rect[] } | null;
+const dejaCherches = new Map<string, Rameau>();
+function rameau(s: Scene, ref: keyof typeof RAMEAUX, cote: number): Rameau {
+  const [W, H] = toile(s), bandes = places(s), cle = JSON.stringify([ref, cote, W, H, bandes]), connu = dejaCherches.get(cle); if (connu !== undefined) return connu;
+  const q = ratioSticker(ref), { pied, fleurs: F } = RAMEAUX[ref], envers = pied[0] > 0.5;        // calculé pied à gauche, sorti à droite ; le reste est un miroir
+  let mieux: Rameau = null, note = -Infinity, montre = 0;
+  for (const scale of [0.36, 0.43, 0.5, 0.6, 0.72, 0.86]) for (const rotation of [-1.25, -0.9, -0.6, -0.3, 0, 0.3]) for (let i = 0; i <= 18; i++) for (let j = 0; j <= 12; j++) {
+    const w = scale * W, x = W * (0.6 + i * 0.04), y = H * (j * 0.04), c = Math.cos(rotation), t = Math.sin(rotation), r = w * 0.085;
     const reel = ([u, v]: [number, number]) => { const a = (envers ? 0.5 - u : u - 0.5) * w, b = (v - 0.5) * w * q; return [cote > 0 ? x + a * c - b * t : W - (x + a * c - b * t), y + a * t + b * c]; };
-    const vue = (X: number, Y: number, m: number) => X > m && X < W - m && Y > m && Y < H - m && !bandes.some((p) => dansBoite(p, X, Y, m));
+    const vue = (X: number, Y: number, m: number) => X > m && X < W - m && Y > m && Y < H - m && !bandes.some((p) => dansBoite(p, X, Y, -m));
     const bord = Math.max(...bandes.map((p) => (cote > 0 ? p.x : W - p.x))), cache = (X: number, Y: number) => X < 0 || X > W || Y < 0 || Y > H || bandes.some((p) => dansBoite(p, X, Y, W * 0.02));
-    const fleurs = F.map(reel), vues = fleurs.filter(([X, Y]) => vue(X, Y, r)), coupees = fleurs.filter(([X, Y]) => !vue(X, Y, r) && vue(X, Y, 0)), [px, py] = reel(pied);
-    const k = (vues.length + coupees.length * 0.45) * scale - (cache(px, py) ? 0 : 3) - fleurs.filter(([X, Y]) => (cote > 0 ? X : W - X) < bord && !cache(X, Y)).length * 0.6 - (y / H) * 1.2 - Math.abs(rotation) * 0.2;
-    if (k > note) { note = k; montre = vues.length + coupees.length * 0.45; mieux = { pose: { x: (cote > 0 ? x : W - x) / W, y: y / H, scale, rotation: rotation * cote }, flip: envers === cote > 0, occupe: [...vues, ...coupees].map(([X, Y]) => ({ x: (X - 1.5 * r) / W, y: (Y - 1.5 * r) / H, w: (3 * r) / W, h: (3 * r) / H })) }; }
+    const [px, py] = reel(pied); if (!cache(px, py)) continue;      // un pied en pleine vue ne convient jamais
+    const fleurs = F.map(reel), vues = fleurs.filter(([X, Y]) => vue(X, Y, r)), coupees = fleurs.filter(([X, Y]) => !vue(X, Y, r) && vue(X, Y, 0));
+    const k = (vues.length - coupees.length * 0.5) * scale - fleurs.filter(([X, Y]) => (cote > 0 ? X : W - X) < bord && !cache(X, Y)).length * 0.6 - (y / H) * 1.2 - Math.abs(rotation) * 0.2;
+    if (k > note) { note = k; montre = vues.length; mieux = { pose: { x: (cote > 0 ? x : W - x) / W, y: y / H, scale, rotation: rotation * cote }, flip: envers === cote > 0, occupe: [...vues, ...coupees].map(([X, Y]) => ({ x: (X - 1.15 * r) / W, y: (Y - 1.15 * r) / H, w: (2.3 * r) / W, h: (2.3 * r) / H })) }; }
   }
-  return montre > 2.8 ? mieux : null;      // quelques pétales coupés dans une marge étroite font une tache : le cadre fleuri suffit
+  if (dejaCherches.size > 60) dejaCherches.clear();
+  const trouve = montre >= 3 ? mieux : null; dejaCherches.set(cle, trouve); return trouve;      // sans trois fleurs entières, il ne reste que des taches le long de la bande
 }
 
 /** Le Tết : chaque élément a sa place. Le rameau en haut d'un côté, les silhouettes dans le vide qui reste, entières, jamais sur une bande. */
@@ -106,14 +115,19 @@ function touche(g: { x: number; y: number; w: number; h: number; a: number }, b:
 export const GARNITURES: Record<Saison, (s: Scene, seed: number) => Item[]> = { tet: garnirTet, noel: garnirNoel };
 /** La graine donne la disposition et l'assortiment. Les textes restent. */
 export function garnir(s: Scene, seed: number, saison = SAISON): Scene {
-  const poses = GARNITURES[saison](s, seed); for (const i of poses) garniture.add(i);
-  return { ...s, seed, items: [...s.items.filter((i) => i.kind === 'text'), ...poses] };
+  const poses = GARNITURES[saison](s, seed), items = [...s.items.filter((i) => i.kind === 'text'), ...poses]; for (const i of poses) garniture.set(i, poses.length); intactes.add(items);
+  return { ...s, seed, items };
 }
-const DEPART = { tet: { fond: 'giay-dieu', cadre: 'hoa-dao' }, noel: { fond: 'velours', cadre: 'vong-la-thong' } } as const;
+/** « Đổi kiểu » : l'assortiment suivant. Le fond et le cadre suivent tant que la personne n'en a pas choisi d'autres. */
+export function changerStyle(s: Scene, saison = SAISON): Scene {
+  const seed = graineSuivante(s.seed), ici = ASSORTIMENTS[saison][s.seed % T], la = ASSORTIMENTS[saison][seed % T], f = s.background;
+  return garnir({ ...s, background: ici.fond?.kind === f.kind && ici.fond.id === f.id ? la.fond ?? f : f, strips: s.strips.map((b) => (b.frame === ici.cadre ? { ...b, frame: la.cadre ?? b.frame } : b)) }, seed, saison);
+}
+export const DEPART: Record<Saison, { fond: Fond; cadre: CadreId }> = { tet: { fond: ASSORTIMENTS.tet[0].fond!, cadre: ASSORTIMENTS.tet[0].cadre! }, noel: { fond: { kind: 'texture', id: 'velours' }, cadre: 'vong-la-thong' } };
 export function creerScene(photos: Photo[], format: FormatId, film: FilmId, legende: string, message = ''): Scene {
   const f = FORMATS[format], seed = (graineDe(photos[0]?.id ?? 'x') % 25000) * T, { fond, cadre } = DEPART[SAISON];
   return garnir({
-    v: 1, format, canvas: '4:5', layout: f.bandes === 2 ? 'sideBySide' : 'tilted', film: reglage(film), background: { kind: 'texture', id: fond },
+    v: 1, format, canvas: '4:5', layout: f.bandes === 2 ? 'sideBySide' : 'tilted', film: reglage(film), background: fond,
     strips: Array.from({ length: f.bandes }, (_, i) => ({ photoIds: photos.slice(i * f.parBande, (i + 1) * f.parBande).map((p) => p.id), frame: cadre, caption: legende, back: { message: i ? '' : message } })),
     items: [], signature: true, seed,
   }, seed);

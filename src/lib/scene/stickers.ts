@@ -13,7 +13,7 @@ export const clarte = (hex: string) => { const [r, v, b] = [1, 3, 5].map((i) => 
 /** Couleur d'un sticker qui n'en a pas choisi : celle qui ressort sur ce fond. */
 export function couleurAuto(f: Fond): string {
   if (f.kind === 'pattern') return MOTIFS[f.id].encre;
-  if (f.kind === 'texture') return MATIERES[f.id].clair ? BLEU : CREME;
+  if (f.kind === 'texture') return f.id === 'giay-diep' ? ROUGE : MATIERES[f.id].clair ? BLEU : CREME;      // le rouge des estampes, sur leur papier
   if (f.kind === 'color') return clarte(f.id) < 0.6 ? CREME : f.id === '#E9AFB4' ? ROUGE : BLEU;
   return CREME;
 }

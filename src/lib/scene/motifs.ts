@@ -32,7 +32,7 @@ const P = (d: string) => () => (P.vus[d] ??= new Path2D(d)); P.vus = {} as Recor
 /** Répète une maille de `nx` par largeur ; `dy` : hauteur sur largeur. Déborde d'une maille, pour que rien ne soit coupé net. */
 const mailles = (c: C, W: number, H: number, nx: number, dy: number, f: (i: number, j: number) => void) => { const p = W / nx, n = H / (p * dy); for (let j = -1; j < n + 1; j++) for (let i = -1; i <= nx; i++) { c.save(); c.translate(i * p, j * p * dy); c.scale(p / 100, p / 100); f(i, j); c.restore(); } };
 
-const PETALE_MAI = P('M0 -1C-10 -7 -17 -17 -15 -29C-13 -39 -5 -42 0 -40C5 -42 13 -39 15 -29C17 -17 10 -7 0 -1Z'), PETALE_DAO = P('M0 -1C-9 -8 -17 -18 -15 -29C-13 -38 -5 -42 -1.5 -41L0 -38L1.5 -41C5 -42 13 -38 15 -29C17 -18 9 -8 0 -1Z'), FEUILLE = P('M0 0C-6 -9 -6 -22 0 -33C6 -22 6 -9 0 0Z'), GOUTTE = P('M0 6C-7 4 -9 -5 0 -13C9 -5 7 4 0 6Z');
+const PETALE_MAI = P('M0 -1C-10 -7 -17 -17 -15 -29C-13 -39 -5 -42 0 -40C5 -42 13 -39 15 -29C17 -17 10 -7 0 -1Z'), PETALE_DAO = P('M0 -1C-9 -8 -17 -18 -15 -29C-13 -37 -5 -40 0 -42C5 -40 13 -37 15 -29C17 -18 9 -8 0 -1Z'), FEUILLE = P('M0 0C-6 -9 -6 -22 0 -33C6 -22 6 -9 0 0Z'), GOUTTE = P('M0 6C-7 4 -9 -5 0 -13C9 -5 7 4 0 6Z');
 /** Fleur à cinq pétales, rayon 42. Un filet sépare les pétales ; le cœur est fait d'étamines fines. */
 function fleurImprimee(c: C, petale: () => Path2D, couleur: string, coeur: string, filet: string) {
   c.lineJoin = c.lineCap = 'round';

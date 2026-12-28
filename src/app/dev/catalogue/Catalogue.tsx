@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { Photo } from '@/lib/film/film';
 import { reglage } from '@/lib/film/presets';
 import { CADRES_VUS, ORNEMENTS, ORNEMENTS_VUS } from '@/lib/scene/cadres';
-import { creerScene, garnir } from '@/lib/scene/creer';
+import { changerStyle, creerScene } from '@/lib/scene/creer';
 import { dessinerBande, exporter } from '@/lib/scene/dessiner';
 import { FORMES, type FormeId } from '@/lib/scene/formats';
 import { MATIERES, MATIERES_VUES } from '@/lib/scene/matieres';
@@ -38,7 +38,7 @@ export function Catalogue() {
     } else if (quoi === 'compositions') {
       // ce qu'on voit en arrivant à la décoration : quatre assortiments
       const photos = await photosFactices(), w = large || 330;
-      r = [0, 1, 2, 3].flatMap((i) => (['strip4', 'pair4'] as const).map((f) => ({ nom: `${f} ${i}`, w, h: w * 1.25, faire: async (c: CanvasRenderingContext2D) => { const s = garnir(creerScene(photos, f, reglage().id, 'Còn 40 ngày nữa là tới Tết'), 400 + i); await preparer(s); c.imageSmoothingQuality = 'high'; c.drawImage(exporter(s, ressources(photos)), 0, 0, w, w * 1.25); } })));
+      r = [0, 1, 2, 3].flatMap((i) => (['strip4', 'pair4'] as const).map((f) => ({ nom: `${f} ${i}`, w, h: w * 1.25, faire: async (c: CanvasRenderingContext2D) => { let s = creerScene(photos, f, reglage().id, 'Còn 40 ngày nữa là tới Tết'); for (let k = 0; k < i; k++) s = changerStyle(s); await preparer(s); c.imageSmoothingQuality = 'high'; c.drawImage(exporter(s, ressources(photos)), 0, 0, w, w * 1.25); } })));
     } else if (quoi === 'ornements') r = ORNEMENTS_VUS.filter(garde).map((id) => { const o = ORNEMENTS[id], w = large || 480; return { nom: id, w, h: (w * o.h) / o.w, faire: (c) => { c.scale(w / o.w, w / o.w); o.dessiner(c); } }; });
     else if (quoi === 'prelude') r = [...(['nhanh-dao', 'nhanh-mai'] as const).map((id) => ({ nom: id, w: 480, h: 384, faire: (c: CanvasRenderingContext2D) => { c.scale(0.48, 0.48); ORNEMENTS[id].dessiner(c); } })), { nom: 'lampion', w: 360, h: 430, faire: (c) => { c.translate(180, 70); lampion(c, 88); } }];      // lu par scripts/prelude-tet.mjs
     else if (quoi === 'stickers') r = Object.values(STICKERS_VUS).flat().filter(garde).map((id) => { const w = large || 150; return { nom: id, w, h: w * ratioSticker(id), faire: (c) => silhouette(c, id, w, q.get('couleur') ? `#${q.get('couleur')}` : '#9A2F22') }; });

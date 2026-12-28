@@ -159,14 +159,12 @@ const S = {
     maiCreux(c, 0, 21, 14); creux(c, () => { rond(c, 0, -4, 2.2); for (const s of [-1, 1]) for (const [x, y] of [[21, 9], [21, 33]]) rond(c, s * x, y, 1.7); });
   }) },
   'banh-chung': { groupe: 'tet', nom: ['Bánh chưng', 'Gâteau de riz', 'Rice cake'], h: 94, dessiner: (c) => {
-    // toujours par paire, comme on les offre : seul et à plat, un carré ficelé se lit comme une fenêtre
-    const lat = [-11, 11].flatMap((k) => [`M${k} -33V33`, `M-33 ${k}H33`]).join(''), brins = [-12.5, -9.5, 9.5, 12.5].flatMap((k) => [`M${k} -36V36`, `M-36 ${k}H36`]).join('');
-    const gateau = (x: number, y: number, a: number, noeud: boolean) => dans(c, x, y, a, 1, () => {
-      creux(c, () => doux(c, 'M-27 -27H27V27H-27Z', 6)); doux(c, 'M-27 -27H27V27H-27Z', 4); trait(c, lat, 4.4);
-      creux(c, () => trait(c, brins, 1.3));
-      if (noeud) { const d = 'M11 -11C15 -22 25 -23 23 -17C21 -12 15 -11 11 -11C4 -10 0 -4 2 0M11 -11C16 -6 18 -2 17 3'; creux(c, () => trait(c, d, 6)); trait(c, d, 2.8); }
+    // le gâteau ficelé, et devant lui la part coupée : la tranche dit tout de suite que cela se mange
+    dans(c, 44, 40, -0.08, 1, () => {
+      doux(c, 'M-31 -31H31V31H-31Z', 5); creux(c, () => { trait(c, 'M-36 -20L-12 -36M36 18L10 36', 1.5); trait(c, 'M-36 -28L-24 -36M36 27L24 36', 1); });
+      for (const k of [-12, 12]) { creux(c, () => trait(c, `M${k} -40V40M-40 ${k}H40`, 7)); trait(c, `M${k} -36V36M-36 ${k}H36`, 3.6); } trait(c, 'M12 12L21 24M12 12L25 19', 2.6);
     });
-    dans(c, 2.5, 5, 0, 0.94, () => { gateau(62, 35, 0.3, false); gateau(38, 54, -0.1, true); });
+    creux(c, () => doux(c, 'M58 90L78 49L97 90Z', 7)); doux(c, 'M58 89L78 51L96 89Z', 3); creux(c, () => { trait(c, 'M66 74Q72 71 78 74T90 74', 2); trait(c, 'M61 82Q67 79 73 82T85 82T97 82', 2); });      // riz, haricot, riz
   } },
   de: { groupe: 'tet', nom: ['Dê con', 'Chevreau', 'Baby goat'], dessiner: (c) => {
     plein(c, 'M80 56C80 45 87 39 95 42C95 50 91 57 84 61Z'); for (const x of [51, 71]) doux(c, `M${x} 68H${x + 6}L${x + 5} 93H${x + 1}Z`, 1.6);
@@ -183,12 +181,13 @@ const S = {
     creux(c, () => { for (const k of [-0.86, -0.46, 0, 0.46, 0.86]) { let d = ''; for (let i = 0; i <= 90; i++) { const t = i / 90, y = 12 + t * 70, x = 40 + k * 37 * Math.sin(Math.PI * Math.min(0.97, 0.05 + t * 0.93)) + Math.sin(t * 40) * 1.7; d += `${i ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`; } trait(c, d, 3); } });
     dans(c, 63, 59, -0.2, 1, () => { pose(c, 'M-34 0H34A34 34 0 0 1 -34 0Z', 2.2); creux(c, () => { trait(c, 'M-27.5 0A27.5 27.5 0 0 0 27.5 0', 2); for (const [x, y, a] of [[-16, 6, 0.5], [-5.5, 7, 0.15], [5.5, 7, -0.15], [16, 6, -0.5], [-10, 16, 0.4], [0, 18, 0], [10, 16, -0.4]]) dans(c, x, y, a, 1, () => plein(c, 'M0 -3.4C2.6 0 2.4 3 0 3C-2.4 3 -2.6 0 0 -3.4Z')); }); });
   } },
-  'mam-qua': { groupe: 'tet', nom: ['Mâm ngũ quả', 'Cinq fruits', 'Five-fruit tray'], dessiner: (c) => {
+  'mam-qua': { groupe: 'tet', nom: ['Mâm ngũ quả', 'Plateau aux cinq fruits', 'Five-fruit tray'], dessiner: (c) => {
     // le buồng chuối tient les autres fruits dans sa main ouverte
     miroir(c, () => { for (const [d, n] of [['M48 80C21 80 4 64 3 43L2 37L8 36L10 42C15 55 30 65 50 67Z', 'M7 46C12 62 26 72 42 74'], ['M49 73C28 71 13 53 13 34L12 28L18 27L20 33C23 47 34 57 50 60Z', 'M17 38C20 52 29 62 40 66'], ['M50 64C34 60 25 45 26 26L25.5 20L31 20L32.5 26C33 38 40 47 50 53Z', '']]) { pose(c, d, 1.1); if (n) creux(c, () => trait(c, n, 1.2)); } creux(c, () => trait(c, 'M0 42.5L12 40.5M10 33.5L22 31.5M23 25.5H34', 1.3)); });
     creux(c, () => rond(c, 50, 40, 18.6)); rond(c, 50, 40, 17.2); pose(c, 'M50 23C50 13 60 8 71 10C70 19 61 25 50 23Z', 1.2); creux(c, () => { trait(c, 'M54 20Q60 15 66 13', 1.2); trait(c, 'M39 39C40 33 43 30 47 29', 2.2); });
     for (const [x, y, r] of [[29, 69, 10], [71, 69, 10], [50, 67, 12.5]]) { creux(c, () => rond(c, x, y, r + 1.4)); rond(c, x, y, r); }
-    creux(c, () => { autour(c, 4, 50, 60, () => plein(c, 'M0 0C-3 -2 -3 -5 0 -7C3 -5 3 -2 0 0Z'), Math.PI / 4); for (const x of [29, 71]) { rond(c, x, 63, 1.4); trait(c, `M${x - 6} 70Q${x - 6} 66 ${x - 3} 64.5`, 1.5); } trait(c, 'M4 78H96', 3); });
+    pose(c, 'M67.5 61L64.5 51L69 54.5L72 49.5L75 54.5L79.5 51L76 61Z', 1.3);      // la couronne de la grenade : cinq fruits, cinq dessins
+    creux(c, () => { autour(c, 4, 50, 60, () => plein(c, 'M0 0C-3 -2 -3 -5 0 -7C3 -5 3 -2 0 0Z'), Math.PI / 4); rond(c, 29, 63, 1.4); for (const x of [29, 71]) trait(c, `M${x - 6} 70Q${x - 6} 66 ${x - 3} 64.5`, 1.5); trait(c, 'M4 78H96', 3); });
     doux(c, 'M10 79H90C86 85 74 87 62 87L66 95H34L38 87C26 87 14 85 10 79Z', 1.6); creux(c, () => trait(c, 'M22 83H78', 1.3));
   } },
   'cau-doi': { groupe: 'tet', nom: ['Câu đối', 'Vœux calligraphiés', 'Couplets'], w: 84, dessiner: (c) => {
@@ -209,13 +208,6 @@ const S = {
     c.lineWidth = 2; c.beginPath(); c.arc(29, 6, 4, 0, 7); c.stroke(); trait(c, 'M29 10V80', 2);
     for (let i = 0; i < 5; i++) for (const s of [-1, 1]) dans(c, 29 + s * 2, 15 + i * 13.4 + (s > 0 ? 3 : 0), s * -1.02, 1, () => { creux(c, () => doux(c, 'M-4.2 1H4.2V22H-4.2Z', 2.4)); doux(c, 'M-4.2 1H4.2V22H-4.2Z', 1.1); creux(c, () => trait(c, 'M-6 5.4H6M-6 18H6', 1.4)); });
     dans(c, 29, 88, 0.2, 0.24, () => { c.translate(-50, -50); creux(c, () => doux(c, etoile(50, 22, 8), 7)); plein(c, etoile(50, 22, 8)); });
-  } },
-  'ao-dai': { groupe: 'tet', nom: ['Áo dài', 'Tunique ao dai', 'Ao dai'], w: 62, dessiner: (c) => {
-    plein(c, 'M23 62L17 97Q24 100 31 97L32 80L35 97Q42 100 50 97L41 62Z'); trait(c, 'M20 40C15 47 12 55 11 65M42 40C47 47 50 55 51 64', 4.6); dans(c, 10.6, 68.8, 0.1, 1, () => rond(c, 0, 0, 1.7, 2.6)); dans(c, 51.4, 67.8, -0.1, 1, () => rond(c, 0, 0, 1.7, 2.6));
-    pose(c, 'M27 33C21 34 17 36 18 42C19 49 24 51 24.5 56C23 64 18 72 15 87C25 92 35 84 56 89C53 78 43 69 38 57C38 51 43 49 44 42C45 36 41 34 35 33Z', 1.2);
-    maiCreux(c, 25, 78, 5.4); maiCreux(c, 44, 81, 3.8, 0.3); creux(c, () => { rond(c, 34.5, 74, 1.2); rond(c, 34, 82, 1); });
-    pose(c, 'M24.5 20C23 30 24 39 26.5 46C28.5 53 32 58 36.5 61C36 55 38 48 38.5 41C39 33 38.8 26 37.5 20Z', 1.1); creux(c, () => trait(c, 'M29 27C28.5 38 30 47 33 53M34 27C34 36 34.5 43 34.5 49', 0.9));
-    pose(c, 'M31 2C35 9 44 16 53 21C45 25.5 17 25.5 9 21C18 16 27 9 31 2Z', 1.2); creux(c, () => trait(c, 'M23.5 13Q31 16 38.5 13M16 18Q31 22.5 46 18', 1.1));
   } },
   'phao-hoa': { groupe: 'tet', nom: ['Pháo hoa', 'Feu d’artifice', 'Fireworks'], dessiner: (c) => {
     const gerbe = (x: number, y: number, e: number, n: number) => dans(c, x, y, 0, e, () => autour(c, n, 0, 0, (i) => { const L = i % 2 ? 26 : 36; plein(c, `M0 -9L-1.5 ${-L}Q0 ${-L - 3} 1.5 ${-L}Z`); rond(c, 0, -L - (i % 2 ? 7 : 8.5), i % 2 ? 1.7 : 2.4); }));
