@@ -30,7 +30,7 @@ Le parcours est complet, de l'accueil au partage, dans les trois langues.
 | 10 | Premier passage fluide, clavier de l'iPhone, changement de caméra, aide agrandie, partage par usage, photo à distance, aperçu du portfolio, textes vietnamiens | `60e3c48`, `b1bc7b4`, `f0ffae8`, `49f9201`, `8391eea`, `8e46493` |
 | 11 | Netteté sur iPhone, une seule police, molette graduée, un seul style pour ce qui est choisi | `de6920d` |
 | 12 | Vidéo de la séance en accéléré | `3140e83` |
-| 13 | Le Tết : cabine, cadres, fonds, tableaux, beaucoup moins de stickers | LOT13 |
+| 13 | Le Tết : cabine, cadres, fonds, tableaux, beaucoup moins de stickers | `5bdb050`, `ff51192` |
 
 ## Décisions, et pourquoi
 
@@ -81,7 +81,7 @@ Prises le 23 décembre 2026 sur un Mac, avec le lot 12 pour les trois premières
 
 | Mesure | Résultat | Limite |
 | --- | --- | --- |
-| Tests unitaires | 174 passent | tous |
+| Tests unitaires | 188 passent | tous |
 | Parcours Playwright | 119 passent, 8 sautés car sans objet pour l'écran testé | tous |
 | Retard maximal d'une photo en musique | 19,3 ms | 50 ms |
 | Pixels différents entre l'écran et l'export, téléphone | 0,09 % | 1 % |

@@ -4,9 +4,9 @@ Un photobooth gratuit dans le navigateur, installé dans quinze tableaux, de Mon
 
 Il n'y a ni compte ni base de données : **les photos restent sur l'appareil**. Une seule exception, choisie par la personne : la photo à deux, à distance. Ses photos passent alors par un lien, chiffrées, et s'effacent au bout de sept jours. Le serveur ne peut pas les lire. Il ne reçoit rien d'autre, sauf un avis quand quelqu'un en écrit un et appuie sur envoyer.
 
-![Accueil : la cabine devant un tableau de Monet](docs/accueil.webp)
+![Accueil : la cabine du Tết devant un verger en fleurs de Pissarro](docs/accueil.webp)
 
-![Décoration : deux bandes sur velours rouge, avec guirlande, nœuds et étoiles](docs/deco.webp)
+![Décoration : deux bandes sur papier rouge, avec un rameau de pêcher](docs/deco.webp)
 
 ## Le parcours
 

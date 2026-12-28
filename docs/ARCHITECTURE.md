@@ -35,7 +35,7 @@ Next.js 16 (App Router), React 19, TypeScript strict, Tailwind 4, Zustand, zod, 
 
 ## Les saisons
 
-`SAISON`, dans `src/config.ts`, vaut `'tet'` ou `'noel'`. Un seul mot change le nom du site, la cabine, les cadres, les stickers, les fonds, la légende, le tableau de l'accueil, les pétales et le préchargement.
+`SAISON`, dans `src/config.ts`, vaut `'tet'` ou `'noel'`. Un seul mot change le nom du site, la cabine, les cadres, les stickers, les fonds, la légende, le tableau de l'accueil, les pétales et le préchargement. Les couleurs CSS qui en dépendent sont dans `tokens.css`, sous `data-saison`. Un assortiment (`creer.ts`) porte un ornement, des silhouettes, un fond et un cadre : « Đổi kiểu » passe au suivant et laisse ce que la personne a choisi elle-même.
 
 - Tout le catalogue reste dans le code, et le schéma accepte les identifiants des deux saisons. Les listes en `_VUS` ou `_VUES` disent ce que les panneaux montrent.
 - Une donnée sans `saison` sert toute l'année.
@@ -202,4 +202,4 @@ Les tests s'appuient sur des attributs du HTML : `data-etape`, `data-composition
 | `prelude-tet.mjs` | rameaux et lampion du préchargement, tirés des dessins du site |
 | `partage.mjs` | image d'aperçu du site dans les messageries |
 
-Les pages `/dev`, `/dev/film` et `/dev/tempo` montrent les boutons, les pellicules sur dix tons de peau, et l'outil de tempo. Elles n'existent pas en production.
+Les pages `/dev`, `/dev/film`, `/dev/tempo` et `/dev/catalogue` montrent les boutons, les pellicules sur dix tons de peau, l'outil de tempo, et les dessins de la saison. Elles n'existent pas en production.
