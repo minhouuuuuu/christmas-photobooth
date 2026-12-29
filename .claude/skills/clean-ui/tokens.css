@@ -1,0 +1,23 @@
+:root {
+  --ink: #26281D;      /* text, replaces black */
+  --paper: #F3F5EC;     /* surfaces */
+  --cloud: #D9DCC8;      /* secondary surfaces, separators */
+  --foliage: #3F4A34;  /* lacquered wood */
+  --dahlia: #9A2F22;     /* main action, curtain */
+  --seine: #326384;      /* links, selection, focus */
+  --rust: #C4552F;      /* rare, never in small text */
+  --bulb: #FFE2A6;    /* warm light */
+
+  --f-title: "Old Standard TT", serif;
+  --f-ui: "Be Vietnam Pro", system-ui, sans-serif;
+  --f-sign: "Pinyon Script", cursive;
+  --f-stamp: "Xanh Mono", monospace;
+
+  --t-13: .8125rem; --t-16: 1rem; --t-20: 1.25rem; --t-28: 1.75rem; --t-40: 2.5rem; --t-56: 3.5rem;
+  --e-4: 4px; --e-8: 8px; --e-12: 12px; --e-16: 16px; --e-24: 24px; --e-40: 40px; --e-64: 64px;
+  --radius: 8px; --button: 48px;
+
+  --ease: cubic-bezier(.2, .7, .2, 1);
+  --fast: 200ms; --slow: 900ms;
+}
+@media (prefers-reduced-motion: reduce) { :root { --fast: 150ms; --slow: 150ms; } }
