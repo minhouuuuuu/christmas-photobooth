@@ -6,6 +6,8 @@ export const deSaison = (x: { saison?: Saison }) => !x.saison || x.saison === SA
 export const APP_NAME = { tet: 'Tết Photobooth', noel: 'Christmas Photobooth' }[SAISON];
 /** Début du nom des fichiers enregistrés. */
 export const FICHIER = { tet: 'tet-photobooth', noel: 'christmas-photobooth' }[SAISON];
+/** La musique de la séance : le morceau, ses paroles, et le choix d'un fichier à soi. Retirée le 29 décembre 2026 par Minh, parce que le morceau parle de Noël. Pour la remettre : `true` ici, et enlever l'extrait et les paroles de `.vercelignore`. */
+export const MUSIQUE: boolean = false;
 export const CREDIT = { nom: 'Nguyen Minh', url: 'https://nguyen-minh.dev' } as const;
 export const INSTAGRAM = { profil: 'https://www.instagram.com/nguyen__minh/', message: 'https://ig.me/m/nguyen__minh' } as const;
 /** Où mènent les boutons de la présentation. */

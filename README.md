@@ -50,6 +50,8 @@ En saison du Tết, la légende compte les soixante derniers jours, puis les tro
 
 ### La musique
 
+Elle est retirée pour l'instant : `MUSIQUE` vaut `false` dans `src/config.ts`. Pour la remettre, passer à `true` et enlever l'extrait et les paroles de `.vercelignore`.
+
 Le morceau n'est pas dans le dépôt. Sans lui, la séance fonctionne avec un battement à la place. Pour l'ajouter, sur macOS :
 
 1. Déposer le fichier dans `public/audio/music.mp3`.
@@ -116,7 +118,7 @@ Le site est déployé sur Vercel depuis un ordinateur où l'extrait musical est 
 pnpm dlx vercel deploy --prod
 ```
 
-`.vercelignore` laisse partir l'extrait et retient le morceau entier. Les paroles partent avec lui si leur fichier est présent.
+`.vercelignore` retient le morceau entier. Il retient aussi l'extrait et les paroles tant que la musique est retirée du site.
 
 Un push sur GitHub ne publie rien : `vercel.json` coupe les déploiements automatiques, qui mettraient en ligne une version sans musique. Le site ne change donc que par la commande ci-dessus.
 

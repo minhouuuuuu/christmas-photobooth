@@ -1,7 +1,8 @@
 import { expect, test, type Page } from '@playwright/test';
+import { sansMusique } from './aide';
 
 const nomme = (page: Page, name: string) => page.getByRole('button', { name, exact: true }), F = (...l: number[]) => l.map((n) => `public/paintings/opt/bg-${n}-900.webp`);
-async function entrer(page: Page) { await page.goto('/'); await nomme(page, 'Vào chụp').click(); await expect(nomme(page, 'Bắt đầu chụp')).toBeEnabled(); await page.getByRole('combobox', { name: 'Nhạc' }).selectOption('libre'); await page.getByRole('combobox', { name: 'Hẹn giờ' }).selectOption('3'); }
+async function entrer(page: Page) { await page.goto('/'); await nomme(page, 'Vào chụp').click(); await expect(nomme(page, 'Bắt đầu chụp')).toBeEnabled(); await sansMusique(page); await page.getByRole('combobox', { name: 'Hẹn giờ' }).selectOption('3'); }
 
 test('photos modèles : une par pose, en transparence dans le viseur, jamais dans la photo ni sur le réseau', async ({ page }) => {
   test.setTimeout(60_000); const sorties: string[] = []; page.on('request', (r) => { if (r.method() !== 'GET' || !/^(http:\/\/localhost:3217|blob:|data:)/.test(r.url())) sorties.push(r.url()); });
@@ -37,7 +38,7 @@ test('le déclencheur et le décompte restent à l’écran, sans toucher le vis
 
 test('petit téléphone : le déclencheur reste entier dans les trois langues', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'réservé au tactile'); await page.setViewportSize({ width: 360, height: 640 });
-  for (const [langue, entree, musique, declencheur] of [['vi', 'Vào chụp', 'Nhạc', 'Bắt đầu chụp'], ['fr', 'Entrer', 'Musique', 'Commencer'], ['en', 'Step in', 'Music', 'Start']]) {
-    await page.goto('/'); await page.getByRole('combobox').selectOption(langue); await nomme(page, entree).click(); await page.getByRole('combobox', { name: musique }).selectOption('libre'); await expect(nomme(page, declencheur)).toBeInViewport({ ratio: 1 });
+  for (const [langue, entree, musique, format, declencheur] of [['vi', 'Vào chụp', 'Nhạc', 'Khổ ảnh', 'Bắt đầu chụp'], ['fr', 'Entrer', 'Musique', 'Format', 'Commencer'], ['en', 'Step in', 'Music', 'Format', 'Start']]) {
+    await page.goto('/'); await page.getByRole('combobox').selectOption(langue); await nomme(page, entree).click(); await sansMusique(page, [musique, format]); await expect(nomme(page, declencheur)).toBeInViewport({ ratio: 1 });
   }
 });

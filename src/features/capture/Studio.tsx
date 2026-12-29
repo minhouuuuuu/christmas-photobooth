@@ -6,6 +6,7 @@ import { Bouton } from '@/components/Bouton';
 import { Reprendre } from '@/components/Reprendre';
 import { audio, debloquerAudio } from '@/lib/audio/moteur';
 import { pistePerso, pistePrincipale } from '@/lib/audio/pistes';
+import { MUSIQUE } from '@/config';
 import { chargerParoles, versA } from '@/lib/audio/paroles';
 import { styleCadre } from '@/lib/cadrage';
 import { aller } from '@/lib/etapes';
@@ -165,8 +166,8 @@ export function Studio({ geo, pret, prendre, apercevoir, changerCamera }: Props)
           </>
         ) : (
           <div className="options">
-            <Choix label={t('mode')} valeur={choix} changer={choisirMode} options={[['musique', t('withMusic')], ['perso', t('myMusic')], ['libre', t('ownPace')]]} />
-            {s.mode === 'libre' && !duo && <Choix label={t('format')} valeur={s.format} changer={(f) => s.regler({ format: f as FormatId, photos: [] })} options={[['strip4', t('format4')], ['strip3', t('format3')], ['sheet6', t('format6')]]} />}
+            {MUSIQUE && <Choix label={t('mode')} valeur={choix} changer={choisirMode} options={[['musique', t('withMusic')], ['perso', t('myMusic')], ['libre', t('ownPace')]]} />}
+            {s.mode === 'libre' && !duo && <Choix label={t('format')} valeur={s.format} changer={(f) => s.regler({ format: f as FormatId, photos: [] })} options={[...(MUSIQUE ? [] : [['pair4', t('format8')] as [string, string]]), ['strip4', t('format4')], ['strip3', t('format3')], ['sheet6', t('format6')]]} />}
             {s.mode === 'libre' && <Choix label={t('timer')} valeur={String(s.delai)} changer={(d) => s.regler({ delai: Number(d) as 3 | 5 | 10 })} options={[3, 5, 10].map((n) => [String(n), t('seconds', { n })])} />}
             {duo?.role !== 'second' && <Choix label={t('who')} valeur={s.guide} changer={(g) => s.regler({ guide: g as Guide })} options={GUIDES.map((g) => [g, t(g)])} />}
             <Choix label={t('film')} valeur={s.film} changer={(f) => s.regler({ film: f as FilmId })} options={FILM_IDS.map((f) => [f, FILMS[f].nom[LANGUES.indexOf(langue as Langue)]])} />
@@ -185,7 +186,7 @@ export function Studio({ geo, pret, prendre, apercevoir, changerCamera }: Props)
       {seule && <p role="status" className="etiquette absolute left-1/2 top-16 -translate-x-1/2">{t('oneCamera')}</p>}
       {modeles && <Modeles surFermer={() => setModeles(false)} />}
       {erreurMusique && <p role="alert" className="etiquette absolute left-1/2 top-16 -translate-x-1/2">{t('badMusic')}</p>}
-      <input ref={fichier} type="file" accept="audio/*" hidden onChange={(e) => { void recevoirMusique(e.target.files?.[0]); e.target.value = ''; }} />
+      {MUSIQUE && <input ref={fichier} type="file" accept="audio/*" hidden onChange={(e) => { void recevoirMusique(e.target.files?.[0]); e.target.value = ''; }} />}
       <div ref={eclair} aria-hidden className="pointer-events-none fixed inset-0 z-50 bg-[#fff6e6] opacity-0" />
     </div>
   );

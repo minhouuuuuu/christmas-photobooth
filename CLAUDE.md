@@ -25,7 +25,7 @@ Avant de toucher à un écran, lis le skill `ui-propre`. Les autres skills de `.
 ## À ne jamais toucher sans demander
 
 - `MEGA_PROMPT.md`, `refs/`, `public/paintings/bg-1.jpg` à `bg-4.jpg` et `public/audio/music.mp3` : ce sont les originaux.
-- `music.mp3`, `extrait.*` et `paroles.*` restent hors de Git. Seuls l'extrait et les paroles partent sur Vercel.
+- `music.mp3`, `extrait.*` et `paroles.*` restent hors de Git. Rien ne part sur Vercel tant que `MUSIQUE` vaut `false` ; ensuite, seulement l’extrait et les paroles.
 - Le port 3100 sert à un autre projet. Ici, c'est le port 3217.
 
 ## Commandes

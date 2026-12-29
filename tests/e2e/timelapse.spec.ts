@@ -1,11 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
+import { sansMusique } from './aide';
 
 test('la séance devient une vidéo : elle se fabrique sur place, se regarde et s’enregistre', async ({ page }) => {
   test.setTimeout(90_000); const sorties: string[] = []; page.on('request', (r) => { if (r.method() !== 'GET') sorties.push(r.url()); });
   await page.addInitScript(() => { delete (window as { AudioContext?: unknown }).AudioContext; });
   await page.goto('/'); await page.getByRole('button', { name: 'Vào chụp' }).click(); await expect(page.getByRole('button', { name: 'Bắt đầu chụp' })).toBeEnabled();
-  await page.getByRole('combobox', { name: 'Nhạc' }).selectOption('libre'); await page.getByRole('combobox', { name: 'Khổ ảnh' }).selectOption('strip3'); await page.getByRole('combobox', { name: 'Hẹn giờ' }).selectOption('3');
+  await sansMusique(page); await page.getByRole('combobox', { name: 'Khổ ảnh' }).selectOption('strip3'); await page.getByRole('combobox', { name: 'Hẹn giờ' }).selectOption('3');
   await page.getByRole('button', { name: 'Bắt đầu chụp' }).click(); const n = (name: string) => page.getByRole('button', { name, exact: true });
   await n('In ảnh').click({ timeout: 30_000 }); await page.locator('[data-fini="true"]').waitFor({ timeout: 15_000 }); await n('Trang trí').click(); await page.locator('[data-composition]').waitFor(); await n('Xong').click();
   await n('Video').click(); const v = page.locator('video[src^="blob:"]'); await expect(v).toBeVisible({ timeout: 45_000 });

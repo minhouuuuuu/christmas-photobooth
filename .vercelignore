@@ -1,6 +1,9 @@
-# Ce fichier remplace .gitignore pour Vercel : l'extrait musical part avec le site, le morceau entier jamais.
+# Ce fichier remplace .gitignore pour Vercel. Le morceau entier ne part jamais.
 public/audio/music.mp3
 public/audio/LISEZ-MOI.txt
+# à enlever le jour où MUSIQUE revient à true dans src/config.ts : l'extrait et les paroles partent alors avec le site
+public/audio/extrait.*
+public/audio/paroles.*
 .git
 .env*
 /.next

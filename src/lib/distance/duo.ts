@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { enBlob } from '@/lib/encoder';
 import type { FilmId } from '@/lib/film/presets';
-import { nouvellePhoto, useStudio } from '@/lib/studio';
+import { MODE_DEPART, nouvellePhoto, useStudio } from '@/lib/studio';
 import { idValable, lireLien, nouveauLien, type Lien } from './lien';
 import { assembler, enFace, extraire, MOITIE } from './moities';
 import { chiffrer, deballer, dechiffrer, emballer, POIDS_MAX, POSES, type Cote, type Paquet, type Part } from './paquet';
@@ -14,7 +14,7 @@ export type Duo = { role: 'premier' | 'second' | 'fini'; cote: Cote; autres: HTM
 /** `envoi` : où en est le retour des photos complètes vers la première personne. */
 export const useDuo = create<{ duo: Duo | null; envoi: 'encours' | 'fait' | 'echec' | null }>(() => ({ duo: null, envoi: null }));
 
-export const commencer = (cote: Cote) => { useStudio.setState({ format: 'pair4', mode: 'musique', piste: null, photos: [], cibles: null, auto: false, sauvee: false }); useDuo.setState({ duo: { role: 'premier', cote, autres: [], lien: null }, envoi: null }); };
+export const commencer = (cote: Cote) => { useStudio.setState({ format: 'pair4', mode: MODE_DEPART, piste: null, photos: [], cibles: null, auto: false, sauvee: false }); useDuo.setState({ duo: { role: 'premier', cote, autres: [], lien: null }, envoi: null }); };
 export const quitter = () => useDuo.setState({ duo: null, envoi: null });
 /** L'autre moitié de la pose `k`. Une photo déjà prise porte la sienne : elle a pu changer de place sur la planche. */
 export function moitieEnFace(k: number): HTMLCanvasElement | null {
@@ -64,7 +64,7 @@ export async function ouvrirLien(l: Lien): Promise<{ etat: 'invite' | 'complet';
   const a = await lire(l, 'a'); return a && { etat: 'invite', paquet: a, images: await decoder(a, w, h) };
 }
 export function repondre(l: Lien, p: Paquet, autres: HTMLCanvasElement[]) {
-  useStudio.setState({ format: 'pair4', mode: 'musique', piste: null, film: p.film, photos: [], cibles: null, auto: false, sauvee: false }); useDuo.setState({ duo: { role: 'second', cote: enFace(p.cote), autres, lien: l }, envoi: null });
+  useStudio.setState({ format: 'pair4', mode: MODE_DEPART, piste: null, film: p.film, photos: [], cibles: null, auto: false, sauvee: false }); useDuo.setState({ duo: { role: 'second', cote: enFace(p.cote), autres, lien: l }, envoi: null });
 }
 export function montrer(l: Lien, p: Paquet, images: HTMLCanvasElement[]) {
   attendre(null); useStudio.setState({ format: 'pair4', film: p.film, photos: images.slice(0, POSES).map(nouvellePhoto), cibles: null, auto: false, sauvee: false }); useDuo.setState({ duo: { role: 'fini', cote: p.cote, autres: [], lien: l }, envoi: null });

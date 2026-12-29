@@ -3,6 +3,7 @@ import { ChevronDown } from 'lucide-react';
 import { useLocale } from 'next-intl';
 import { useId, useLayoutEffect, useRef, useState } from 'react';
 import { Pilules } from '@/components/Pilules';
+import { MUSIQUE } from '@/config';
 import questions from '@/contenu/questions.json';
 import type { Langue } from '@/lib/preferences';
 
@@ -30,7 +31,7 @@ export function Questions() {
 
   return (
     <Pilules className="questions"><div ref={liste}>
-      {questions[langue].map((x) => { const oui = ouverte === x.id; return (
+      {questions[langue].filter((x) => MUSIQUE || x.id !== 'musique').map((x) => { const oui = ouverte === x.id; return (
         <div key={x.id} data-rang={x.id} className="question">
           <h3><button type="button" data-pilule="" aria-expanded={oui} aria-controls={`${id}-${x.id}`} onClick={() => basculer(x.id)}>{x.q}<ChevronDown aria-hidden size={20} strokeWidth={1.75} /></button></h3>
           <p id={`${id}-${x.id}`} data-reponse={oui ? 'ouverte' : sortante === x.id ? 'sortante' : 'fermee'} hidden={!oui && sortante !== x.id} aria-hidden={!oui}>{x.r}</p>

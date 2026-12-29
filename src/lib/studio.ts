@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { MUSIQUE } from '@/config';
 import type { Guide } from '@/features/capture/poses';
 import type { Piste } from './audio/pistes';
 import { fermerScene } from './deco';
@@ -10,6 +11,7 @@ import { viderClips } from './timelapse/clips';
 
 export const VOILE = 0.35;      // opacité de départ d'une photo à reproduire
 export type Mode = 'musique' | 'libre';
+export const MODE_DEPART: Mode = MUSIQUE ? 'musique' : 'libre';
 type Studio = {
   mode: Mode; format: FormatId; delai: 3 | 5 | 10; guide: Guide; film: FilmId; face: 'user' | 'environment';
   appareil: string | null;                  // la caméra choisie sur un ordinateur qui en a plusieurs
@@ -23,7 +25,7 @@ type Studio = {
   regler: (p: Partial<Omit<Studio, 'regler'>>) => void;
 };
 export const useStudio = create<Studio>((set) => ({
-  mode: 'musique', format: 'pair4', delai: 3, guide: 'duo', film: FILM_DEFAUT, face: 'user', appareil: null, piste: null,
+  mode: MODE_DEPART, format: 'pair4', delai: 3, guide: 'duo', film: FILM_DEFAUT, face: 'user', appareil: null, piste: null,
   photos: [], modeles: [], voile: VOILE, cibles: null, auto: false, sauvee: false, ecarts: [], regler: (p) => set(p),
 }));
 export const completes = (photos: (Photo | null)[], format: FormatId) => photos.length === nombre(format) && photos.every(Boolean);

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { sansMusique } from './aide';
 
 const nomme = (page: Page, name: string) => page.getByRole('button', { name, exact: true }), MIEN = 'public/paintings/opt/bg-7-900.webp';
 /** Rien ne sort de l'appareil : seulement des lectures sur le site lui-même. */
@@ -36,7 +37,7 @@ test('déco : motif, image à soi, couleur de sticker', async ({ page, isMobile 
 
 test('arrêter la séance garde les photos déjà prises', async ({ page }) => {
   test.setTimeout(60_000); await page.goto('/'); await nomme(page, 'Vào chụp').click(); await expect(nomme(page, 'Bắt đầu chụp')).toBeEnabled();
-  await page.getByRole('combobox', { name: 'Nhạc' }).selectOption('libre'); await page.getByRole('combobox', { name: 'Hẹn giờ' }).selectOption('3'); await nomme(page, 'Bắt đầu chụp').click();
+  await sansMusique(page); await page.getByRole('combobox', { name: 'Hẹn giờ' }).selectOption('3'); await nomme(page, 'Bắt đầu chụp').click();
   await page.waitForTimeout(3900); await nomme(page, 'Dừng').click(); await expect(page.getByText('Còn 3 tấm nữa')).toBeVisible();
   await nomme(page, 'Chụp nốt').click(); await expect(page.locator('main[data-etape="review"]')).toBeVisible({ timeout: 25_000 }); await expect(page.getByRole('button', { name: /^Tấm \d$/ })).toHaveCount(4);
 });

@@ -39,7 +39,7 @@ test('recadrer une photo, puis tout reprendre en deux appuis', async ({ page }) 
   await d.getByRole('button', { name: 'Xong' }).click(); await expect(d).toBeHidden(); await page.waitForTimeout(300); const apres = await photos(page); expect(apres[1]).not.toBe(avant[1]); expect([apres[0], apres[2], apres[3]]).toEqual([avant[0], avant[2], avant[3]]);
   await nomme(page, 'Chụp lại từ đầu').dblclick(); await expect(nomme(page, 'Xoá 4 tấm này?')).toBeVisible(); await page.waitForTimeout(450);      // un double appui n'efface rien
   await expect(page.locator('main[data-etape="review"]')).toBeVisible();
-  await nomme(page, 'Xoá 4 tấm này?').click(); await expect(page.locator('main[data-etape="booth"]')).toBeVisible(); await expect(page.getByRole('combobox', { name: 'Nhạc' })).toBeVisible();
+  await nomme(page, 'Xoá 4 tấm này?').click(); await expect(page.locator('main[data-etape="booth"]')).toBeVisible(); await expect(page.getByRole('combobox', { name: 'Màu phim' })).toBeVisible();
 });
 
 test('déplacer une photo après coup garde la décoration', async ({ page, isMobile }) => {

@@ -1,4 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
+import { MUSIQUE } from '../../src/config';
+import { sansMusique } from './aide';
 
 const etape = (e: string) => `main[data-etape="${e}"]`;
 async function entrer(page: Page) {
@@ -6,9 +8,9 @@ async function entrer(page: Page) {
   await expect(page.getByRole('button', { name: 'Bắt đầu chụp' })).toBeEnabled();
 }
 
-test('en musique @rythme : huit poses à l’heure, puis la machine part seule', async ({ page }) => {
+test('@rythme : huit poses à l’heure, puis la machine', async ({ page }) => {
   test.setTimeout(100_000);
-  const sorties: string[] = [];
+  const sorties: string[] = [], audio: string[] = []; page.on('request', (r) => { if (r.url().includes('/audio/')) audio.push(r.url()); });
   page.on('request', (r) => { if (r.method() !== 'GET' || !r.url().startsWith('http://localhost:3217') && !r.url().startsWith('blob:') && !r.url().startsWith('data:')) sorties.push(`${r.method()} ${r.url()}`); });
   await entrer(page);
   await page.getByRole('button', { name: 'Bắt đầu chụp' }).click();
@@ -19,7 +21,9 @@ test('en musique @rythme : huit poses à l’heure, puis la machine part seule',
   test.info().annotations.push({ type: 'écart max (ms)', description: String(ecart) }); console.log('écart max', ecart, 'ms');
   expect(ecart).toBeLessThan(50);
   await expect(page.getByRole('button', { name: /^Tấm \d$/ })).toHaveCount(8);
-  await expect(page.getByRole('button', { name: 'In ảnh', exact: true }).locator('.jauge')).toBeAttached(); await expect(page.getByText('Máy tự in sau 8 giây')).toBeAttached();
+  // en musique la machine part seule ; sans elle, on appuie
+  if (MUSIQUE) { await expect(page.getByRole('button', { name: 'In ảnh', exact: true }).locator('.jauge')).toBeAttached(); await expect(page.getByText('Máy tự in sau 8 giây')).toBeAttached(); }
+  else { expect(audio).toEqual([]); await page.getByRole('button', { name: 'In ảnh', exact: true }).click(); }
   await expect(page.locator(etape('print'))).toBeVisible({ timeout: 11_000 });
   await expect(page.locator('[data-fini="true"]')).toBeVisible({ timeout: 15_000 });
   await expect(page.getByRole('button', { name: 'Dải để giữ' })).toBeVisible();
@@ -32,7 +36,7 @@ test('à son rythme sans audio : 3 carrées, puis en refaire une', async ({ page
   test.setTimeout(60_000);
   await page.addInitScript(() => { delete (window as { AudioContext?: unknown }).AudioContext; });
   await entrer(page);
-  await page.getByRole('combobox', { name: 'Nhạc' }).selectOption('libre');
+  await sansMusique(page);
   await page.getByRole('combobox', { name: 'Khổ ảnh' }).selectOption('strip3');
   await page.getByRole('combobox', { name: 'Hẹn giờ' }).selectOption('3');
   await page.getByRole('button', { name: 'Bắt đầu chụp' }).click();
@@ -69,7 +73,7 @@ test('import : le format s’adapte, un fichier illisible est signalé, la machi
 
 test('caméra coupée en pleine séance : les poses prises restent', async ({ page }) => {
   await entrer(page);
-  await page.getByRole('combobox', { name: 'Nhạc' }).selectOption('libre');
+  await sansMusique(page);
   await page.getByRole('combobox', { name: 'Hẹn giờ' }).selectOption('3');
   await page.getByRole('button', { name: 'Bắt đầu chụp' }).click();
   await page.waitForTimeout(3600);

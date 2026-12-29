@@ -2,6 +2,11 @@
 
 Du plus récent au plus ancien. Sauf date indiquée, tout date du 22 décembre 2026, version « avant Noël » du projet. L'état actuel, les mesures et les points ouverts sont dans [docs/SUIVI.md](docs/SUIVI.md).
 
+## Sans musique, pour l'instant (29 décembre 2026)
+
+**Retiré**
+- Le morceau, ses paroles et le choix de la musique, car la chanson parle de Noël. La séance garde ses huit poses, une toutes les quatre secondes, avec les bruits de l'appareil. Un réglage, `MUSIQUE` dans `src/config.ts`, remet tout.
+
 ## Le Tết (28 décembre 2026)
 
 **Changé**
