@@ -35,10 +35,10 @@ The journey is complete, from the home screen to sharing, in all three languages
 
 ## Decisions, and why
 
-A decision stands until the owner changes it. When it contradicts the original brief ([BRIEF.md](BRIEF.md)) or a skill, the decision wins.
+A decision stands until the owner changes it. When it contradicts the original brief ([MEGA_PROMPT.md](../MEGA_PROMPT.md)) or a skill, the decision wins.
 
 **Repository**
-- Everything is in English since 29 December 2026; `MEGA_PROMPT.md`, the original brief, is translated in [BRIEF.md](BRIEF.md). French remains only as a language of the site (`fr.json` and the French names in the data), next to Vietnamese and English.
+- Everything is in English since 29 December 2026; the original brief, [MEGA_PROMPT.md](../MEGA_PROMPT.md), was translated in place. French remains only as a language of the site (`fr.json` and the French names in the data), next to Vietnamese and English.
 - Old links and settings still work: the header of the distance packet keeps its first French words, the preferences saved under the former names are read, and `AVIS_EMAIL` and `AVIS_EXPEDITEUR` are still accepted.
 
 **Session**

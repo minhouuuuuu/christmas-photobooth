@@ -5,7 +5,7 @@ From the most recent to the oldest. Unless a date is given, everything dates fro
 ## The repository in English (29 December 2026)
 
 **Changed**
-- Names, comments, tests, commands and documentation are now in English, and `docs/BRIEF.md` translates the original brief. Nothing changes on screen. French stays as one of the three languages of the site.
+- Names, comments, tests, commands and documentation are now in English, the original brief included. Nothing changes on screen. French stays as one of the three languages of the site.
 - New names to know: `SEASON` and `MUSIC` in `src/config.ts`, `pnpm paintings` and `pnpm excerpt`, `FEEDBACK_EMAIL` and `FEEDBACK_SENDER`, the `/api/feedback` route, `docs/STATUS.md`.
 
 **Kept working**

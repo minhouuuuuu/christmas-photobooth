@@ -180,7 +180,7 @@ Four choices explain the rest:
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): how the code works, and where to change what.
 - [docs/STATUS.md](docs/STATUS.md): where the project stands, the decisions made, what is left to do or to check.
 - [CHANGELOG.md](CHANGELOG.md): what changed, step by step.
-- [docs/BRIEF.md](docs/BRIEF.md): the original brief, in part out of date.
+- [MEGA_PROMPT.md](MEGA_PROMPT.md): the original brief, in part out of date.
 - [CREDITS.md](CREDITS.md): paintings and libraries.
 
 Made by [Nguyen Minh](https://nguyen-minh.dev).

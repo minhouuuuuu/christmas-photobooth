@@ -1,196 +1,198 @@
-# Christmas Photobooth : une cabine photo posée dans un tableau
+<!-- The original brief, translated from French. A historical document: the site has moved on since, see docs/STATUS.md for the decisions that replaced parts of it. File and skill names are those of the time. -->
 
-Tu es le lead produit, design et front de ce projet. Tu construis un photobooth web gratuit, d'abord pour ma copine, ensuite pour mes potes, avec des utilisateurs surtout vietnamiens et sur téléphone. Pas de compte, pas de paiement, pas de backend. Le niveau attendu : un objet qu'on a envie d'envoyer à quelqu'un, pas une démo technique.
+# Christmas Photobooth: a photo booth set inside a painting
 
-Le nom est **Christmas Photobooth**, dans les trois langues, dans une seule constante `APP_NAME`.
+You are the product, design and front-end lead of this project. You are building a free web photobooth, first for someone close to me, then for my friends, with users who are mostly Vietnamese and on their phones. No account, no payment, no backend. The level expected: an object you want to send to someone, not a technical demo.
 
-Le crédit est **« Fait par Nguyen Minh »**, avec un lien vers **https://nguyen-minh.dev** (détails dans le skill `ui-propre`).
+The name is **Christmas Photobooth**, in all three languages, in a single constant `APP_NAME`.
 
-**Comment travailler avec moi**
-- Je suis développeur full-stack (React, Next.js, TypeScript, Tailwind, Vitest, Vercel) et vietnamien natif. Parle-moi en français, sans m'expliquer les bases.
-- Commence par lire ce document en entier, regarder `refs/` et `public/paintings/`, puis me proposer un plan court. Ne code rien avant mon accord sur ce plan.
-- Avance phase par phase (section 13). Un commit propre par étape cohérente. Arrête-toi et montre-moi des captures à la fin des phases 2, 3 et 5 : ce sont les phases où l'œil compte plus que les tests.
-- Si une décision n'est pas couverte ici, choisis, dis-le en une ligne, continue.
-- **Cinq skills sont déjà dans `.claude/skills/`, avec du code testé. Lis-les avant la phase 1 et pars de leur code, ne le réinvente pas.** Convertis-le en TypeScript en gardant le comportement.
+The credit is **"Fait par Nguyen Minh"** (Made by Nguyen Minh), with a link to **https://nguyen-minh.dev** (details in the `ui-propre` skill).
 
-| Skill | Contient |
+**How to work with me**
+- I am a full-stack developer (React, Next.js, TypeScript, Tailwind, Vitest, Vercel) and a native Vietnamese speaker. Talk to me in French, without explaining the basics.
+- Start by reading this document in full, looking at `refs/` and `public/paintings/`, then propose a short plan. Code nothing before I agree to that plan.
+- Move forward phase by phase (section 13). One clean commit per coherent step. Stop and show me screenshots at the end of phases 2, 3 and 5: those are the phases where the eye matters more than the tests.
+- If a decision is not covered here, choose, say so in one line, carry on.
+- **Five skills are already in `.claude/skills/`, with tested code. Read them before phase 1 and start from their code, do not reinvent it.** Convert it to TypeScript while keeping the behaviour.
+
+| Skill | Contains |
 |---|---|
-| `skins-retro` | Toutes les matières de la cabine, et **`references/accueil.html`, l'accueil de référence qui marche déjà** |
-| `pellicule-argentique` | Le shader de grain, dix pellicules réglées, le moteur WebGL2 |
-| `seance-musique` | Détection du tempo d'un mp3, calendrier des poses, bruitages, scène d'impression |
-| `deco-stickers` | Quinze découpes prêtes dans les tableaux, ciseaux, gestes, placement automatique |
-| `ui-propre` | Tokens, typographie vietnamienne, boutons, crédit, contrôle visuel |
+| `skins-retro` | Every texture of the booth, and **`references/accueil.html`, the reference home screen that already works** |
+| `pellicule-argentique` | The grain shader, ten tuned films, the WebGL2 engine |
+| `seance-musique` | Tempo detection of an mp3, schedule of the poses, sound effects, printing scene |
+| `deco-stickers` | Fifteen ready-made cutouts from the paintings, scissors, gestures, automatic placement |
+| `ui-propre` | Tokens, Vietnamese typography, buttons, credit, visual check |
 
 ---
 
-## 1. Les quatre références, et ce qu'on en garde
+## 1. The four references, and what we keep from them
 
-Je les ai fait auditer. Reprends les mécaniques, jamais le code, les images, les textes ni les noms.
+I had them audited. Take the mechanics, never the code, the images, the texts or the names.
 
-| | Ce qui marche, à garder | Ce qui manque, à faire mieux |
+| | What works, to keep | What is missing, to do better |
 |---|---|---|
-| **N°1, la référence principale** christmas-photobooth-lemon.vercel.app | Une vraie cabine : enseigne, vitrine, rideau, sol en damier. Clic, le rideau s'ouvre, on voit déjà la caméra au fond, puis on zoome dedans. Tout tient dans un écran. Pendant le décompte, la photo précédente apparaît quelques instants, déjà développée, au centre du viseur. La bande sort d'une fente (environ 4 s). Vidéo 9:16 du moment. Bande au vrai format 2 × 6 pouces, 300 DPI. Légende vivante (« 3 days until Christmas »). | Aucune décoration. Deux rendus seulement (N&B, couleur). On refait tout ou rien. Pas de partage natif. Fond noir, sans décor autour. |
-| **N°2, la séance en musique et le tirage** mistletoephotobooth.org | La musique mène la séance : trois tops, puis huit poses prises sur les temps de la chanson, une toutes les 2 à 3 s. Un guide annonce chaque pose (« Hands on cheeks »), une barre se remplit jusqu'au flash. Ensuite la machine imprime **deux bandes de quatre** avec un vrai bruit de moteur, et chacune tombe dans le bac avec un « toc ». Le viseur est encadré de dentelle. 74 cadres, prévisualisés avec tes propres photos. La vidéo garde la musique. | Une grande partie des cadres est payante (3,99 $), avec un filigrane « VIP / PREVIEW » sur ton visage. Compte à créer. Pas de stickers à poser soi-même. Grain en gros pixels carrés dans le viseur. Titres condensés en capitales. Machine en aluminium posée sur du vide. |
-| **N°3, les stickers et le grain** cyanotypeme.vercel.app | Fond texturé et grainé qui donne une matière à toute la page. 50 stickers posés un par un, déplacés, tournés, agrandis avec une seule poignée. Texte libre en 4 écritures. Sur mobile, tout tient dans un écran avec des onglets sous la photo. | Une seule couleur. Les stickers sont des silhouettes à plat, sans matière. Ses polices d'interface (Instrument Sans, DM Mono) n'ont pas les caractères vietnamiens. |
-| **N°4, le système de déco** celfstudiobooth.com | L'étape « final touches » : format, disposition, cadre, rendu, papier de fond, finition. Les papiers photographiques (denim, velours côtelé, satin). Le résultat a tout de suite l'air fini. | Voir ci-dessous. |
+| **No. 1, the main reference** christmas-photobooth-lemon.vercel.app | A real booth: sign, display case, curtain, checkerboard floor. Click, the curtain opens, you can already see the camera at the back, then you zoom into it. Everything fits on one screen. During the countdown, the previous photo appears for a few moments, already developed, in the centre of the viewfinder. The strip comes out of a slot (about 4 s). 9:16 video of the moment. Strip in the true 2 × 6 inch format, 300 DPI. Living caption ("3 days until Christmas"). | No decoration. Only two renderings (B&W, colour). You redo everything or nothing. No native sharing. Black background, no scenery around. |
+| **No. 2, the session to music and the printing** mistletoephotobooth.org | The music leads the session: three ticks, then eight poses taken on the beats of the song, one every 2 to 3 s. A guide announces each pose ("Hands on cheeks"), a bar fills up until the flash. Then the machine prints **two strips of four** with a real motor noise, and each one drops into the tray with a "thud". The viewfinder is framed with lace. 74 frames, previewed with your own photos. The video keeps the music. | A large share of the frames is paid ($3.99), with a "VIP / PREVIEW" watermark across your face. An account to create. No stickers to place yourself. Grain in big square pixels in the viewfinder. Condensed titles in capitals. Aluminium machine standing on nothing. |
+| **No. 3, the stickers and the grain** cyanotypeme.vercel.app | Textured, grainy background that gives the whole page a material. 50 stickers placed one by one, moved, rotated, enlarged with a single handle. Free text in 4 typefaces. On mobile, everything fits on one screen with tabs under the photo. | A single colour. The stickers are flat silhouettes, without material. Its interface fonts (Instrument Sans, DM Mono) lack the Vietnamese characters. |
+| **No. 4, the decoration system** celfstudiobooth.com | The "final touches" step: format, layout, frame, rendering, background paper, finish. The photographic papers (denim, corduroy, satin). The result looks finished right away. | See below. |
 
-**Pourquoi celfstudio fait « vibe codé », pour ne pas refaire pareil**
-- La typo étirée vient de deux lignes de CSS : `font-family: "Arial Narrow"` en premier choix, plus un `letter-spacing` négatif (−3,3 px sur le titre de 60 px). C'est une police système condensée, puis écrasée.
-- Des glyphes Unicode servent d'icônes (▯ ▦ ↶ ✦), donc leur taille et leur graisse changent selon l'appareil.
-- Six cartes numérotées 01 à 06 alors que l'ordre n'a aucune importance, avec un trou à droite de la carte 02.
-- Les pastilles de papier font 24 px sur desktop.
-- Sur mobile, la page de déco fait 2,2 écrans : quand on choisit une finition en bas, on ne voit plus la photo.
-- Les finitions sont des semis tout faits. On peut bouger une gemme, pas en ajouter une de son choix.
-- Quatre rendus photo, sans réglage d'intensité.
-- Trois secondes par pose, aucune possibilité de refaire une seule photo.
-- Sur un écran de 768 px de haut, le bouton déclencheur est sous la ligne de flottaison.
-
----
-
-## 2. Le concept
-
-**Une cabine photo plantée dans un tableau impressionniste, au bord de la Seine, et tenue par un vieux tiệm ảnh vietnamien.**
-
-Le lien entre les deux mondes existe déjà : le dahlia que Monet peint à Argenteuil en 1873, c'est le *thược dược*, la fleur des bouquets de Tết à Hanoï. Le dahlia est donc l'emblème du site : favicon, déclencheur, sceau au dos des photos.
-
-**L'idée signature : on découpe ses stickers dans le tableau.** Un dahlia de Monet, le couple qui se promène au fond du jardin, un canotier de Renoir, un voilier. Des stickers prêts à coller, et un outil ciseaux pour découper soi-même n'importe quel morceau de peinture. C'est là que va l'audace. Tout le reste de l'interface reste calme.
-
-**Le moment qu'on raconte à ses potes : la séance en musique.** La chanson démarre, la cabine te dit quoi faire, elle te photographie sur les temps, puis tu entends la machine imprimer et tu vois tomber deux bandes. **Une pour toi, une pour l'autre.**
-
-**Noël, sans caricature.** Guirlande d'ampoules chaudes, couronne de sapin aux dahlias rouges, velours rouge, enseigne éclairée. C'est un jardin de Monet le soir du réveillon, pas une vitrine de supermarché : pas de père Noël, pas de flocons en emoji, pas de rouge et vert criards. Légende par défaut de la bande : « Còn 3 ngày nữa là Giáng sinh », puis la date une fois Noël passé. Tout l'habillage se retire avec un réglage `SAISON`, pour que le site vive toute l'année.
-
-Trois mots pour trancher en cas de doute : **minimal, élégant, tactile.** La richesse est dans la matière (peinture, grain, papier), jamais dans l'interface.
+**Why celfstudio feels "vibe coded", so as not to do the same**
+- The stretched type comes from two lines of CSS: `font-family: "Arial Narrow"` as first choice, plus a negative `letter-spacing` (−3.3 px on the 60 px title). It is a condensed system font, then squashed.
+- Unicode glyphs serve as icons (▯ ▦ ↶ ✦), so their size and weight change with the device.
+- Six cards numbered 01 to 06 although the order does not matter at all, with a hole to the right of card 02.
+- The paper swatches are 24 px on desktop.
+- On mobile, the decoration page is 2.2 screens long: when you choose a finish at the bottom, you no longer see the photo.
+- The finishes are ready-made scatterings. You can move a gem, not add one of your choice.
+- Four photo renderings, with no strength setting.
+- Three seconds per pose, no way to redo a single photo.
+- On a screen 768 px high, the shutter button is below the fold.
 
 ---
 
-## 3. Les tableaux, fond du site
+## 2. The concept
 
-Quatre fichiers dans `public/paintings/`. Tous viennent de la National Gallery of Art (Washington), en accès libre CC0.
+**A photo booth planted inside an impressionist painting, on the banks of the Seine, and run by an old Vietnamese tiệm ảnh (photo studio).**
 
-| Fichier | Œuvre | Rôle | `object-position` mobile |
+The link between the two worlds already exists: the dahlia that Monet paints in Argenteuil in 1873 is the *thược dược*, the flower of Tết bouquets in Hanoi. The dahlia is therefore the emblem of the site: favicon, shutter, seal on the back of the photos.
+
+**The signature idea: you cut your stickers out of the painting.** A dahlia by Monet, the couple strolling at the bottom of the garden, a boatman by Renoir, a sailboat. Stickers ready to stick, and a scissors tool to cut out any piece of painting yourself. That is where the boldness goes. All the rest of the interface stays calm.
+
+**The moment you tell your friends about: the session to music.** The song starts, the booth tells you what to do, it photographs you on the beats, then you hear the machine print and you see two strips fall. **One for you, one for the other person.**
+
+**Christmas, without caricature.** Garland of warm bulbs, fir wreath with red dahlias, red velvet, lit sign. It is a Monet garden on Christmas Eve, not a supermarket window: no Santa Claus, no emoji snowflakes, no garish red and green. Default caption of the strip: "Còn 3 ngày nữa là Giáng sinh" (3 days until Christmas), then the date once Christmas has passed. All the dressing comes off with a `SAISON` setting, so that the site lives all year round.
+
+Three words to decide when in doubt: **minimal, elegant, tactile.** The richness is in the material (paint, grain, paper), never in the interface.
+
+---
+
+## 3. The paintings, background of the site
+
+Four files in `public/paintings/`. All come from the National Gallery of Art (Washington), in CC0 open access.
+
+| File | Work | Role | Mobile `object-position` |
 |---|---|---|---|
-| `bg-3.jpg` | Claude Monet, *Argenteuil*, vers 1872 | **Accueil et cabine.** Grand ciel vide, et une allée au premier plan : la cabine est posée dessus. | `80% 60%` |
-| `bg-4.jpg` | Claude Monet, *The Artist's Garden in Argenteuil (A Corner of the Garden with Dahlias)*, 1873 | **Développement et tirage.** | `47% 50%` |
-| `bg-1.jpg` | Claude Monet, *The Seine at Giverny*, 1897 | **Déco.** C'est le plus calme, il ne se bat pas avec la photo. | `70% 50%` |
-| `bg-2.jpg` | Auguste Renoir, *Oarsmen at Chatou*, 1879 | **Au choix** via « Đổi tranh ». Trop chargé pour être un fond par défaut. | `40% 50%` |
+| `bg-3.jpg` | Claude Monet, *Argenteuil*, c. 1872 | **Home and booth.** Large empty sky, and a path in the foreground: the booth stands on it. | `80% 60%` |
+| `bg-4.jpg` | Claude Monet, *The Artist's Garden in Argenteuil (A Corner of the Garden with Dahlias)*, 1873 | **Developing and printing.** | `47% 50%` |
+| `bg-1.jpg` | Claude Monet, *The Seine at Giverny*, 1897 | **Decoration.** It is the calmest, it does not fight with the photo. | `70% 50%` |
+| `bg-2.jpg` | Auguste Renoir, *Oarsmen at Chatou*, 1879 | **Optional** through "Đổi tranh" (Change painting). Too busy to be a default background. | `40% 50%` |
 
-**Règles**
-- Plein écran, `object-fit: cover`, hauteur en `100svh`. Jamais flouté, jamais recouvert d'un dégradé violet ou d'un voile blanc : le tableau reste un tableau.
-- À l'ouverture de la cabine, le tableau passe au crépuscule (couche encre `#26281D` à 55 %, mode multiply, 700 ms) pour que le viseur soit la seule source de lumière.
-- « Đổi tranh » change de tableau en fondu de 900 ms et recolore les accents (voir tokens).
-- Un vrai cartel de musée en bas à droite : artiste, titre, date. C'est le seul texte posé là, et il est utile.
-- **Lisibilité.** Mesures faites sur les images réelles : seuls les ciels de `bg-1` et `bg-4` supportent un grand titre en encre directement sur la peinture (3,6:1 au pire). Sur `bg-2` et `bg-3`, ou pour tout texte courant, le texte va sur un support : enseigne, étiquette, papier.
-- **Grain de la page.** Une tuile de bruit monochrome de 256 px, générée une fois, répétée, en `mix-blend-mode: soft-light`, opacité 0,45. Elle couvre le tableau et la cabine ensemble, pour qu'ils aient l'air de la même matière. Elle ne couvre ni les panneaux d'interface, ni les photos (elles ont leur propre grain). Pas de `feTurbulence` plein écran, trop lourd sur mobile.
-- Script `sharp` : chaque tableau en AVIF et WebP, largeurs 900, 1600, 2560, plus un placeholder flou de 24 px en base64. Garde l'original pour la découpe de stickers.
+**Rules**
+- Full screen, `object-fit: cover`, height in `100svh`. Never blurred, never covered with a purple gradient or a white veil: the painting stays a painting.
+- When the booth opens, the painting turns to dusk (ink layer `#26281D` at 55 %, multiply mode, 700 ms) so that the viewfinder is the only source of light.
+- "Đổi tranh" changes painting with a 900 ms fade and recolours the accents (see tokens).
+- A real museum label at the bottom right: artist, title, date. It is the only text placed there, and it is useful.
+- **Readability.** Measurements made on the real images: only the skies of `bg-1` and `bg-4` can carry a large title in ink directly on the paint (3.6:1 at worst). On `bg-2` and `bg-3`, or for any running text, the text goes on a support: sign, label, paper.
+- **Grain of the page.** A 256 px tile of monochrome noise, generated once, repeated, in `mix-blend-mode: soft-light`, opacity 0.45. It covers the painting and the booth together, so that they seem made of the same material. It covers neither the interface panels nor the photos (they have their own grain). No full-screen `feTurbulence`, too heavy on mobile.
+- `sharp` script: each painting in AVIF and WebP, widths 900, 1600, 2560, plus a 24 px blurred placeholder in base64. Keep the original for cutting out stickers.
 
 ---
 
-## 4. Direction artistique
+## 4. Art direction
 
-### Couleurs
-Prélevées dans les tableaux. Pas d'autre couleur sans raison.
+### Colours
+Sampled from the paintings. No other colour without a reason.
 
 ```css
 :root {
-  --encre:      #26281D; /* ombre des arbres d'Argenteuil. Remplace le noir partout */
-  --papier:     #F3F5EC; /* blanc légèrement vert, nuages du jardin. Pas de crème, pas de beige */
-  --nuage:      #D9DCC8; /* surfaces secondaires, séparateurs */
-  --feuillage:  #3F4A34; /* bois laqué de la cabine */
-  --dahlia:     #9A2F22; /* action principale, rideau */
-  --seine:      #326384; /* sélection, liens, focus */
-  --canot:      #C4552F; /* rare : point d'enregistrement, chiffres de la date incrustée */
+  --encre:      #26281D; /* ink: shadow of the trees in Argenteuil. Replaces black everywhere */
+  --papier:     #F3F5EC; /* paper: slightly green white, clouds of the garden. No cream, no beige */
+  --nuage:      #D9DCC8; /* cloud: secondary surfaces, separators */
+  --feuillage:  #3F4A34; /* foliage: lacquered wood of the booth */
+  --dahlia:     #9A2F22; /* main action, curtain */
+  --seine:      #326384; /* selection, links, focus */
+  --canot:      #C4552F; /* rowing boat, rare: recording dot, digits of the printed date */
 }
 ```
-Contrastes vérifiés sur `--papier` : encre 13,6, feuillage 8,5, dahlia 6,8, seine 5,9. `--canot` est à 4,1 : jamais pour du petit texte. Une seule couleur d'accent visible à la fois par écran.
+Contrasts checked on `--papier`: encre 13.6, feuillage 8.5, dahlia 6.8, seine 5.9. `--canot` is at 4.1: never for small text. A single accent colour visible at a time per screen.
 
-### Typographie
-La contrainte n°1 est le vietnamien. **Vérifie que chaque police a le subset `vietnamese` avant de l'utiliser.** N'ont pas les caractères : Courier Prime, Instrument Sans, Instrument Serif, DM Mono, Bodoni Moda, Gloock, Italiana. Avec elles, « Nắng » s'affiche avec deux polices mélangées.
+### Typography
+Constraint no. 1 is Vietnamese. **Check that each font has the `vietnamese` subset before using it.** These lack the characters: Courier Prime, Instrument Sans, Instrument Serif, DM Mono, Bodoni Moda, Gloock, Italiana. With them, "Nắng" is displayed with two fonts mixed together.
 
-| Rôle | Police | Pourquoi |
+| Role | Font | Why |
 |---|---|---|
-| Titres, cartel | **Old Standard TT** 400 et italique | Dessinée d'après les livres imprimés à l'époque de ces tableaux |
-| Interface | **Be Vietnam Pro** 400, 500 | Conçue pour le vietnamien, large, nette |
-| Enseigne seulement | **Pinyon Script** | L'anglaise des vieux studios photo |
-| Tampon et légende de la bande | **Xanh Mono** | Machine à écrire dessinée au Vietnam |
+| Titles, label | **Old Standard TT** 400 and italic | Drawn from the books printed at the time of these paintings |
+| Interface | **Be Vietnam Pro** 400, 500 | Designed for Vietnamese, wide, crisp |
+| Sign only | **Pinyon Script** | The copperplate script of old photo studios |
+| Stamp and caption of the strip | **Xanh Mono** | Typewriter face drawn in Vietnam |
 
-Polices proposées pour le texte décoratif : Pinyon Script, WindSong, Dancing Script, Patrick Hand, Yeseva One, Old Standard TT italique, Xanh Mono. Charge-les seulement à l'ouverture de l'onglet texte, et attends `document.fonts.load()` avant de dessiner dans le canvas.
+Fonts offered for decorative text: Pinyon Script, WindSong, Dancing Script, Patrick Hand, Yeseva One, Old Standard TT italic, Xanh Mono. Load them only when the text tab opens, and wait for `document.fonts.load()` before drawing in the canvas.
 
-Échelle : 13, 16, 20, 28, 40, 56. Corps minimum 16 px, 13 px uniquement pour le cartel.
+Scale: 13, 16, 20, 28, 40, 56. Minimum body size 16 px, 13 px only for the label.
 
-Interdits :
-- toute police condensée, tout `font-stretch`, tout `scaleX` sur du texte ;
-- tout `letter-spacing` négatif en dessous de 28 px, et jamais plus de −0,01em au-dessus ;
-- les étiquettes en capitales espacées ;
-- un `line-height` sous 1,25 sur un titre, ou un `overflow: hidden` serré : les accents doubles (ắ, ề, ỗ) seraient coupés.
+Forbidden:
+- any condensed font, any `font-stretch`, any `scaleX` on text;
+- any negative `letter-spacing` below 28 px, and never more than −0.01em above that;
+- labels in spaced capitals;
+- a `line-height` under 1.25 on a title, or a tight `overflow: hidden`: the double accents (ắ, ề, ỗ) would be cut off.
 
-### Boutons et contrôles
-Un seul système, trois variantes. Seule exception : posé sur le rideau rouge, le bouton principal s'inverse, fond papier et texte encre.
-- **Principal** : fond dahlia, texte papier. Un seul par écran.
-- **Secondaire** : fond papier, filet encre 1 px, texte encre.
-- **Discret** : texte encre souligné au survol.
+### Buttons and controls
+A single system, three variants. Only exception: placed on the red curtain, the primary button is inverted, paper background and ink text.
+- **Primary**: dahlia background, paper text. A single one per screen.
+- **Secondary**: paper background, 1 px ink rule, ink text.
+- **Quiet**: ink text underlined on hover.
 
-Hauteur 48 px (44 minimum pour une icône seule), rayon 8 px, Be Vietnam Pro 500 à 16 px, espacement normal, quatre mots maximum. Pas de boutons pilule. Les choix visuels (papier, pellicule, cadre) se présentent en vignettes d'au moins 64 px qui montrent le vrai résultat, avec leur nom dessous.
+Height 48 px (44 minimum for an icon alone), radius 8 px, Be Vietnam Pro 500 at 16 px, normal spacing, four words maximum. No pill buttons. Visual choices (paper, film, frame) are presented as thumbnails of at least 64 px that show the real result, with their name below.
 
-Icônes : `lucide-react`, trait 1,5, ou SVG maison. Aucun glyphe Unicode, aucun emoji, aucune étoile décorative dans l'interface.
+Icons: `lucide-react`, stroke 1.5, or home-made SVG. No Unicode glyph, no emoji, no decorative star in the interface.
 
-### Ce qui fait « généré par IA » et que je refuse
-Fond crème avec accent terracotta, cartes toutes identiques à coins très arrondis, ombre grise uniforme, verre dépoli, étapes numérotées sans raison, petites capitales mono au-dessus de chaque titre, flèches collées à chaque bouton, apparition en fondu vers le haut de chaque bloc.
+### What looks "AI-generated" and that I refuse
+Cream background with a terracotta accent, cards all identical with very rounded corners, uniform grey shadow, frosted glass, steps numbered for no reason, small mono capitals above every title, arrows stuck to every button, every block fading in upwards.
 
-### Mouvement et son
-- Le mouvement répond à un geste : le rideau, le tirage, le papier qu'on retourne. Courbe `cubic-bezier(.2,.7,.2,1)`, 200 ms pour l'interface, 700 à 900 ms pour les moments forts.
-- `prefers-reduced-motion` : tout devient un fondu de 150 ms, aucune étape n'est perdue.
-- Le son fait partie du produit, voir 5.4 et la section 7. Bouton muet toujours visible, préférence mémorisée, aucun son avant un geste.
+### Motion and sound
+- Movement answers a gesture: the curtain, the print, the paper you turn over. Curve `cubic-bezier(.2,.7,.2,1)`, 200 ms for the interface, 700 to 900 ms for the strong moments.
+- `prefers-reduced-motion`: everything becomes a 150 ms fade, no step is lost.
+- Sound is part of the product, see 5.4 and section 7. Mute button always visible, preference remembered, no sound before a gesture.
 
 ---
 
-## 5. Le parcours
+## 5. The journey
 
-Une seule route, une seule machine à états : `home → booth → review → print → decorate → finish`. **Ne change pas de chemin d'URL entre les étapes** : WebKit a eu des bugs qui redemandent ou coupent la caméra à la navigation. Utilise `history.pushState` sur le même chemin pour que le bouton retour du téléphone recule d'une étape au lieu de quitter. Un seul flux caméra, coupé proprement en sortant de `review`.
+A single route, a single state machine: `home → booth → review → print → decorate → finish`. **Do not change URL path between the stages**: WebKit has had bugs that ask for the camera again or cut it off on navigation. Use `history.pushState` on the same path so that the phone's back button goes back one stage instead of leaving. A single camera stream, cleanly cut when leaving `review`.
 
-### 5.1 Accueil
+### 5.1 Home
 ```
 ┌──────────────────────────────────────────────────────┐
-│ ·  ·  ·  ·  guirlande  ·  ·  ·  ·  ·  ·  ·    VI ▾  ♪ │
+│ ·  ·  ·  ·  garland   ·  ·  ·  ·  ·  ·  ·    VI ▾  ♪ │
 │                              ┌ Christmas Photobooth ┐ │
-│   ciel d'Argenteuil,         ├──────┬──────┬────────┤ │
-│   laissé vide                │vitrine│rideau│couronne│ │
-│                              │ bande │      │ papier │ │
-│   voiliers sur la Seine      │ fente │[Vào  │ 8 kiểu │ │
-│                              │  bac  │ chụp]│        │ │
+│   sky of Argenteuil,         ├──────┬──────┬────────┤ │
+│   left empty                 │ case │curtain│ wreath │ │
+│                              │ strip│      │ paper  │ │
+│   sailboats on the Seine     │ slot │[Vào  │ 8 kiểu │ │
+│                              │ tray │ chụp]│        │ │
 │                              └──────┴gạch bông───────┘ │
 │ Làm bởi Nguyen Minh   Đổi tranh       Monet, Argenteuil│
 └──────────────────────────────────────────────────────┘
 ```
-- **Pars de `skins-retro/references/accueil.html`.** La cabine est à droite, posée sur l'allée. Le ciel et la Seine restent libres à gauche : c'est ce vide qui rend l'écran élégant, n'y mets rien.
-- La cabine : bois laqué vert feuillage (esprit *sơn mài*, reflets doux), enseigne en papier rétroéclairée, rideau de velours dahlia avec de vrais plis, vitrine avec une bande d'exemple. **Le sol n'est pas un damier mais du *gạch bông*,** le carreau de ciment à motif des maisons vietnamiennes, en perspective.
-- Elle doit avoir l'air d'être *dans* le tableau : couleurs prélevées, aucun noir pur, grain commun, ombre au sol qui part vers la gauche comme celle des arbres sur l'allée.
-- Mobile (390 × 844) : on ne garde que l'enseigne et la porte. Les panneaux latéraux disparaissent, le bouton tombe sous le pouce.
-- Action principale « Vào chụp ». Action discrète « Tải ảnh lên ». Le crédit et le cartel. Rien d'autre.
-- Au clic : demande caméra, rideau qui se resserre sur les côtés (les plis se tassent, il ne glisse pas d'un bloc), on aperçoit son propre visage au fond de la cabine, puis zoom continu jusqu'au viseur plein cadre.
+- **Start from `skins-retro/references/accueil.html`.** The booth is on the right, standing on the path. The sky and the Seine stay free on the left: that emptiness is what makes the screen elegant, put nothing there.
+- The booth: lacquered wood in foliage green (in the spirit of *sơn mài*, soft reflections), sign in backlit paper, dahlia velvet curtain with real folds, display case with a sample strip. **The floor is not a checkerboard but *gạch bông*,** the patterned cement tile of Vietnamese houses, in perspective.
+- It must look as if it were *inside* the painting: sampled colours, no pure black, shared grain, shadow on the ground going to the left like that of the trees on the path.
+- Mobile (390 × 844): keep only the sign and the door. The side panels disappear, the button falls under the thumb.
+- Main action "Vào chụp" (Step in). Quiet action "Tải ảnh lên" (Upload photos). The credit and the label. Nothing else.
+- On click: camera request, curtain that tightens to the sides (the folds bunch up, it does not slide as one block), you catch sight of your own face at the back of the booth, then a continuous zoom to the full-frame viewfinder.
 
-### 5.2 Cabine
-- **Le viseur est un cadre de musée** accroché au fond de la cabine, en bois sculpté patiné : pendant la séance, c'est toi le tableau. Image en miroir, avec **la pellicule choisie appliquée en direct** (WebGL sur la vidéo, 30 i/s visés, 24 minimum, grain fin et jamais en gros pixels).
-- Deux façons de se photographier :
-  - **Theo nhạc** (en musique), par défaut : 8 poses, 2 bandes de 4.
-  - **Thong thả** (à son rythme) : 4 poses, 3 carrées ou 6 en planche, retardateur de 3, 5 ou 10 s.
-- Avant de commencer, sur une seule ligne : le mode, avec qui (Một mình, Hai đứa, Cả nhóm), la musique, flash écran, caméra avant ou arrière. Les choix par défaut sont bons, on peut démarrer sans rien toucher.
-- **Le déclencheur est un dahlia.** À chaque temps, une couronne de pétales se ferme. Le chiffre s'affiche aussi en grand : la fleur ne porte jamais l'information seule.
-- Comme sur la référence n°1 : après chaque pose, la photo développée apparaît brièvement au centre du viseur (1,4 s à son rythme, 0,7 s en musique pour laisser le temps de changer de pose).
-- Le flash écran passe tout l'écran en blanc chaud à la prise de vue. Utile le soir, sur téléphone.
-- Le déclencheur et le viseur tiennent toujours ensemble à l'écran, dès 360 × 640 et 1024 × 700.
-- Pas de mode à distance dans cette version. Garde seulement `CaptureSource` comme interface, pour pouvoir brancher autre chose plus tard.
+### 5.2 Booth
+- **The viewfinder is a museum frame** hung at the back of the booth, in carved wood with a patina: during the session, you are the painting. Mirrored image, with **the chosen film applied live** (WebGL on the video, 30 fps aimed for, 24 minimum, fine grain and never in big pixels).
+- Two ways to take your picture:
+  - **Theo nhạc** (to music), by default: 8 poses, 2 strips of 4.
+  - **Thong thả** (at your own pace): 4 poses, 3 squares or 6 on a sheet, self-timer of 3, 5 or 10 s.
+- Before starting, on a single line: the mode, who with (Một mình, Hai đứa, Cả nhóm: alone, two of us, whole group), the music, screen flash, front or back camera. The default choices are good, you can start without touching anything.
+- **The shutter is a dahlia.** On each beat, a ring of petals closes. The digit is also shown large: the flower never carries the information alone.
+- As in reference no. 1: after each pose, the developed photo appears briefly in the centre of the viewfinder (1.4 s at your own pace, 0.7 s with music to leave time to change pose).
+- The screen flash turns the whole screen warm white when the photo is taken. Useful in the evening, on a phone.
+- The shutter and the viewfinder always fit on the screen together, from 360 × 640 and 1024 × 700 up.
+- No remote mode in this version. Just keep `CaptureSource` as an interface, to be able to plug something else in later.
 
-**Déroulé en musique**
-1. Trois tops de métronome en bois, dans le tempo du morceau.
-2. La musique part. Le nom de la première pose est déjà affiché.
-3. Une photo tous les 2,2 à 3 s, toujours sur un premier temps. Huit segments sous le viseur, le segment en cours se remplit jusqu'au flash.
-4. Dernière pose, la musique se résout sur sa cadence au lieu d'être coupée, puis on enchaîne sur la planche-contact.
+**How it goes with music**
+1. Three ticks of a wooden metronome, at the tempo of the song.
+2. The music starts. The name of the first pose is already displayed.
+3. One photo every 2.2 to 3 s, always on a first beat. Eight segments under the viewfinder, the current segment fills up until the flash.
+4. Last pose, the music resolves on its cadence instead of being cut, then on to the contact sheet.
 
-**Le guide de poses**
-- Le nom de la pose en grand sous le viseur, plus un petit croquis au trait dans un coin, comme une étude au crayon de peintre. La pose suivante s'annonce en petit dès que la photo est prise.
-- Trois jeux de huit, dans un fichier de données facile à compléter. On peut mélanger, passer, ou couper le guide.
+**The pose guide**
+- The name of the pose large under the viewfinder, plus a small line sketch in a corner, like a painter's pencil study. The next pose is announced in small type as soon as the photo is taken.
+- Three sets of eight, in a data file that is easy to extend. You can shuffle, skip, or turn off the guide.
 
-| Hai đứa (à deux) | Một mình (solo) | Cả nhóm (en groupe) |
+| Hai đứa (two of us) | Một mình (alone) | Cả nhóm (group) |
 |---|---|---|
 | Tựa đầu vào nhau | Cười thật tươi | Khoác vai nhau |
 | Nhìn vào mắt nhau | Ngửi một bông hoa | Cùng chỉ vào một người |
@@ -201,282 +203,282 @@ Une seule route, une seule machine à états : `home → booth → review → pr
 | Làm mặt xấu | Làm mèo | Ôm nhau thật chặt |
 | Tự do! | Tự do! | Tự do! |
 
-### 5.3 Choix des poses
-- Planche-contact des photos. En musique elle s'affiche 3 s puis la machine démarre seule, sauf si on y touche.
-- **On peut refaire une seule pose**, les réordonner, passer une photo d'une bande à l'autre, recadrer.
-- L'import suit le même écran : plusieurs fichiers, HEIC accepté (`heic-to`, chargé à la demande), orientation EXIF respectée.
+### 5.3 Choosing the poses
+- Contact sheet of the photos. With music it shows for 3 s then the machine starts by itself, unless you touch it.
+- **You can redo a single pose**, reorder them, move a photo from one strip to the other, crop again.
+- Import follows the same screen: several files, HEIC accepted (`heic-to`, loaded on demand), EXIF orientation respected.
 
-### 5.4 Tirage : la machine imprime devant toi
-C'est la scène la plus importante du site après l'accueil. Elle doit donner envie de monter le son.
+### 5.4 Printing: the machine prints in front of you
+It is the most important scene of the site after the home screen. It must make you want to turn the sound up.
 
-- Le mur de la cabine côté rue : laque verte, fente en laiton, voyant, bac en bois dessous. Pas une machine en aluminium sur fond vide, on reste dans le tableau (`bg-4`, le jardin de dahlias).
-- **Chronologie** par bande : déclic, moteur 2,8 s pendant que la bande descend **par petits à-coups synchronisés avec le bruit**, coupe, chute, « toc » dans le bac. La deuxième bande suit et tombe sur la première, de travers.
-- La chute est une vraie petite physique : gravité, légère rotation, rebond de 2 à 4 px, frottement contre l'autre bande. Position finale tirée de la graine, donc reproductible.
-- L'image sort encore pâle et monte pendant la chute, comme dans un bain de révélateur.
-- Vibration courte au moment du « toc » si l'appareil le permet.
-- Un appui accélère, un second passe directement à la suite. En mouvement réduit : les deux bandes apparaissent dans le bac, avec le son.
-- En fin de scène, on peut toucher une bande pour la prendre en main. Libellés : « Một cho bạn » et « Một cho người ấy ».
+- The wall of the booth on the street side: green lacquer, brass slot, indicator light, wooden tray below. Not an aluminium machine on an empty background, we stay in the painting (`bg-4`, the dahlia garden).
+- **Timeline** per strip: click, motor 2.8 s while the strip comes down **in small jolts synchronised with the noise**, cut, fall, "thud" in the tray. The second strip follows and falls onto the first, askew.
+- The fall is a real little piece of physics: gravity, slight rotation, bounce of 2 to 4 px, friction against the other strip. Final position drawn from the seed, so reproducible.
+- The image comes out still pale and builds up during the fall, as in a developer bath.
+- Short vibration at the moment of the "thud" if the device allows it.
+- One tap speeds up, a second one skips straight to what follows. With reduced motion: both strips appear in the tray, with the sound.
+- At the end of the scene, you can touch a strip to take it in hand. Labels: "Một cho bạn" (One for you) and "Một cho người ấy" (One for them).
 
-### 5.5 Déco
-Le cœur du produit, section 8.
+### 5.5 Decoration
+The heart of the product, section 8.
 
-### 5.6 Fin
-Trois gestes : **Lưu ảnh**, **Chia sẻ**, **In**. Puis « Lưu video » et « Chụp tiếp ». Section 9.
+### 5.6 Finish
+Three gestures: **Lưu ảnh** (Save photo), **Chia sẻ** (Share), **In** (Print). Then "Lưu video" (Save video) and "Chụp tiếp" (Shoot again). Section 9.
 
 ---
 
-## 6. Le moteur argentique
+## 6. The film engine
 
-Il me faut du vrai grain, pas un filtre CSS. Le skill `pellicule-argentique` contient le shader, les réglages et le moteur, rendus et contrôlés en WebGL2 sur des photos d'objet et d'animal, pas encore sur des visages : pars de là, n'invente pas une autre recette.
+I need real grain, not a CSS filter. The `pellicule-argentique` skill contains the shader, the settings and the engine, rendered and checked in WebGL2 on photos of objects and animals, not yet on faces: start from there, do not invent another recipe.
 
-**Ce qui rend ce grain crédible**
-- Il dépend de la lumière : fort dans les demi-tons, discret dans les blancs.
-- Sa taille est relative à l'image (référence 1200 px de large), donc identique à l'écran et à l'export.
-- Il est stable pour une photo donnée (graine fixe), et animé seulement dans le viseur (nouvelle graine à 12 i/s).
-- Il vient avec ses accidents : halation orangée autour des lumières, noirs relevés, virage partiel, fuites de lumière, poussières.
+**What makes this grain believable**
+- It depends on the light: strong in the midtones, discreet in the whites.
+- Its size is relative to the image (reference 1200 px wide), so identical on screen and on export.
+- It is stable for a given photo (fixed seed), and animated only in the viewfinder (new seed at 12 fps).
+- It comes with its accidents: orange halation around the lights, raised blacks, split toning, light leaks, dust.
 
-**Dix pellicules** (`lib/film/presets.ts`), avec des noms à nous, aucune marque de film :
+**Ten films** (`lib/film/presets.ts`), with names of our own, no film brand:
 
-| Nom | Caractère |
+| Name | Character |
 |---|---|
-| Nắng sân | Soleil d'après-midi, chaud, grain fin. **Par défaut** |
-| Sông Seine | Bleu lilas, contraste doux |
-| Thược dược | Couleurs pleines, rouges profonds |
-| Đà Lạt sớm | Brume, vert froid, délavé |
-| Sài Gòn đêm | Ombres vertes, halation forte, gros grain |
-| Album 1998 | Tirage de labo de quartier, orangé, fuite de lumière |
-| Hết hạn | Pellicule périmée, magenta, sale |
-| Tiệm ảnh | N&B de studio, ton chaud |
-| Phố cổ 3200 | N&B poussé, très granuleux |
+| Nắng sân | Afternoon sun, warm, fine grain. **Default** |
+| Sông Seine | Lilac blue, soft contrast |
+| Thược dược | Full colours, deep reds |
+| Đà Lạt sớm | Mist, cold green, washed out |
+| Sài Gòn đêm | Green shadows, strong halation, coarse grain |
+| Album 1998 | Neighbourhood lab print, orangey, light leak |
+| Hết hạn | Expired film, magenta, dirty |
+| Tiệm ảnh | Studio B&W, warm tone |
+| Phố cổ 3200 | Pushed B&W, very grainy |
 | Xanh lam | Cyanotype |
 
-Réglages fins, cinq curseurs et pas un de plus : intensité de la pellicule, grain, exposition, fuite de lumière, poussière. Plus l'interrupteur « date incrustée » : chiffres à sept segments dessinés en SVG, couleur `--canot`, léger halo, format `22 12 '26`.
+Fine settings, five sliders and not one more: film strength, grain, exposure, light leak, dust. Plus the "printed date" switch: seven-segment digits drawn in SVG, colour `--canot`, slight halo, format `22 12 '26`.
 
-Appui long sur la photo : voir l'original. Chaque pellicule s'affiche en vignette avec **la première photo de l'utilisateur**, pas une image d'exemple.
+Long press on the photo: see the original. Each film is shown as a thumbnail with **the user's first photo**, not a sample image.
 
-Règles techniques :
-- un seul contexte WebGL2 partagé, réutilisé pour le viseur, les vignettes et l'export ;
-- n'utilise pas `ctx.filter`, absent ou incomplet selon les versions de Safari. Le flou de halation vient d'une réduction par paliers (1/4, 1/16, 1/32) relue en linéaire ;
-- gère `webglcontextlost` ;
-- sans WebGL2, repli sur un traitement par LUT et tuile de grain dans un worker, jamais un écran cassé ;
-- teste sur des visages de carnations différentes, de jour et sous néon : la peau ne doit devenir ni grise ni orange. Ajuste les réglages si besoin, pas la structure du shader.
+Technical rules:
+- a single shared WebGL2 context, reused for the viewfinder, the thumbnails and the export;
+- do not use `ctx.filter`, absent or incomplete depending on the version of Safari. The halation blur comes from a stepped reduction (1/4, 1/16, 1/32) read back linearly;
+- handle `webglcontextlost`;
+- without WebGL2, fall back to LUT processing and a grain tile in a worker, never a broken screen;
+- test on faces with different skin tones, in daylight and under neon: skin must turn neither grey nor orange. Adjust the settings if needed, not the structure of the shader.
 
 ---
 
-## 7. Musique et bruitages
+## 7. Music and sound effects
 
-**Le morceau principal est mon fichier mp3.** Je le dépose dans `public/audio/music.mp3`. S'il n'y est pas encore, demande-le-moi et avance avec le métronome du skill. Ne suppose ni son titre, ni son tempo : utilise la page `/dev/tempo` décrite dans `seance-musique`, et fais-moi valider à l'oreille.
+**The main song is my mp3 file.** I drop it in `public/audio/music.mp3`. If it is not there yet, ask me for it and move on with the metronome of the skill. Assume neither its title nor its tempo: use the `/dev/tempo` page described in `seance-musique`, and have me approve it by ear.
 
-| Morceau | Rôle |
+| Song | Role |
 |---|---|
-| **Mon mp3** | Par défaut |
-| **Je te veux**, Erik Satie, vers 1900 | Valse libre de droits, de l'époque des tableaux. Le remplaçant tout prêt |
-| **Jingle Bells**, 1857, en boîte à musique | Au choix, en décembre |
-| **Nhạc của bạn** | L'utilisateur choisit un fichier sur son appareil. Il n'est jamais envoyé |
+| **My mp3** | Default |
+| **Je te veux**, Erik Satie, c. 1900 | Royalty-free waltz, from the time of the paintings. The ready-made replacement |
+| **Jingle Bells**, 1857, as a music box | Optional, in December |
+| **Nhạc của bạn** (Your music) | The user picks a file on their device. It is never sent |
 
-**Droits.** Avoir un mp3 ne donne pas le droit de le diffuser en ligne. Donc :
-- ajoute `public/audio/music.mp3` au `.gitignore`, pour qu'il ne parte pas dans un dépôt public ;
-- chaque morceau porte un champ `droitsConfirmes`. Avant la mise en ligne, demande-moi confirmation pour le mien. Sans confirmation, la version publique joue *Je te veux* ;
-- pour les morceaux du domaine public, la partition est libre mais pas forcément l'enregistrement : notre propre interprétation, ou un enregistrement CC0.
+**Rights.** Having an mp3 does not give the right to broadcast it online. So:
+- add `public/audio/music.mp3` to `.gitignore`, so that it does not end up in a public repository;
+- each song carries a `droitsConfirmes` (rights confirmed) field. Before going online, ask me to confirm for mine. Without confirmation, the public version plays *Je te veux*;
+- for songs in the public domain, the score is free but not necessarily the recording: our own performance, or a CC0 recording.
 
-Extrait de 25 à 30 s, moins de 500 Ko, chargé seulement en entrant dans la cabine. La carte de tempo décide du rythme : une photo toutes les 2,1 à 3 s, toujours sur un premier temps.
+Excerpt of 25 to 30 s, under 500 KB, loaded only when entering the booth. The tempo map decides the rhythm: one photo every 2.1 to 3 s, always on a first beat.
 
-**Bruitages** : tissu du rideau, bascule de l'interrupteur, métronome en bois, obturateur mécanique, moteur d'impression, papier qui frotte, coupe, papier qui tombe dans le bois, ciseaux, papier retourné. Commence avec `bruitages.js`, qui les synthétise tous et varie à chaque fois. Fais-les-moi écouter à la phase 3 : ceux qui sonnent faux seront remplacés par des enregistrements CC0.
+**Sound effects**: fabric of the curtain, flick of the switch, wooden metronome, mechanical shutter, printing motor, rubbing paper, cut, paper falling into wood, scissors, paper turned over. Start with `bruitages.js`, which synthesises them all and varies each time. Let me listen to them in phase 3: those that sound wrong will be replaced with CC0 recordings.
 
 **Synchronisation**
-- L'horloge audio (`AudioContext.currentTime`) est la seule horloge de la séance. Aucun `setTimeout` ne décide d'une photo.
-- Chaque morceau a sa carte : `{ bpm, tempsParMesure, premierTemps, debut }`. `calendrier()` en déduit tout le reste.
-- Compense `outputLatency` quand il est disponible : un casque Bluetooth peut avoir 200 ms de retard.
-- Débloque l'audio dans le clic « Vào chụp ». Sur iPhone, l'interrupteur silencieux peut couper WebAudio : règle `navigator.audioSession.type = 'playback'` quand il existe.
-- **La séance doit rester parfaitement jouable sans le son** : pose écrite, segments, pétales, chiffre.
-- La musique baisse de 8 dB pendant l'impression pour laisser parler la machine.
+- The audio clock (`AudioContext.currentTime`) is the only clock of the session. No `setTimeout` decides on a photo.
+- Each song has its map: `{ bpm, tempsParMesure, premierTemps, debut }`. `calendrier()` deduces all the rest from it.
+- Compensate `outputLatency` when it is available: a Bluetooth headset can be 200 ms late.
+- Unlock the audio inside the "Vào chụp" click. On iPhone, the silent switch can cut WebAudio: set `navigator.audioSession.type = 'playback'` when it exists.
+- **The session must remain perfectly playable without sound**: written pose, segments, petals, digit.
+- The music drops by 8 dB during printing to let the machine speak.
 
 ---
 
-## 8. La déco
+## 8. The decoration
 
-### 8.1 Mise en page
-- **Desktop** : la composition à gauche, sur le tableau, avec une ombre de papier posé. Un panneau papier opaque à droite, 420 px, un onglet actif à la fois.
-- **Mobile** : la composition occupe le haut et **reste toujours visible**. Onglets dessous, contenu en rangée défilante. Rien à faire défiler verticalement : `scrollHeight` égale la hauteur de l'écran.
-- Onglets : **Phim** (pellicule), **Nền** (fond), **Khung** (cadres), **Sticker**, **Chữ** (texte), **Bút** (dessin). Sur la composition elle-même : annuler, rétablir, retourner la photo.
+### 8.1 Layout
+- **Desktop**: the composition on the left, on the painting, with the shadow of laid paper. An opaque paper panel on the right, 420 px, one active tab at a time.
+- **Mobile**: the composition takes up the top and **always stays visible**. Tabs below, content in a scrolling row. Nothing to scroll vertically: `scrollHeight` equals the height of the screen.
+- Tabs: **Phim** (film), **Nền** (background), **Khung** (frames), **Sticker**, **Chữ** (text), **Bút** (drawing). On the composition itself: undo, redo, turn the photo over.
 
-### 8.2 Gợi ý, les compositions toutes prêtes
-On arrive en déco avec une composition déjà jolie. Une rangée « Gợi ý » en propose neuf, qui règlent pellicule, fond, cadre et stickers d'un coup. Tout reste modifiable, et un bouton relance la disposition.
+### 8.2 Gợi ý (Suggestions), the ready-made compositions
+You arrive in the decoration with a composition that is already pretty. A "Gợi ý" row offers nine, which set film, background, frame and stickers in one go. Everything stays editable, and a button reshuffles the layout.
 
-1. **Giáng sinh bên sông**, par défaut en décembre : velours rouge, guirlande, couronne, dahlias découpés dans Monet
-2. **Vườn thược dược** : dahlias découpés dans Monet, fond jardin
-3. **Bên sông** : voiliers, canotier, fond Giverny
-4. **Tiệm ảnh cũ** : N&B, bord dentelé, coins photo, tampon
-5. **Hà Nội tháng Chạp** : hoa đào, giấy dó, rouge
-6. **Cà phê vỉa hè** : tabouret rouge, phin, gạch bông
-7. **Thư tay** : enveloppe, timbre, cachet, ruban
-8. **Hẹn hò** : satin, nœuds, perles, le couple du tableau
-9. **Tối giản** : la bande seule, ombre douce, une date
+1. **Giáng sinh bên sông** (Christmas by the river), default in December: red velvet, garland, wreath, dahlias cut out of Monet
+2. **Vườn thược dược** (Dahlia garden): dahlias cut out of Monet, garden background
+3. **Bên sông** (By the river): sailboats, boatman, Giverny background
+4. **Tiệm ảnh cũ** (Old photo studio): B&W, deckle edge, photo corners, stamp
+5. **Hà Nội tháng Chạp** (Hanoi in the twelfth lunar month): hoa đào (peach blossom), giấy dó (handmade paper), red
+6. **Cà phê vỉa hè** (Pavement coffee): red stool, phin (coffee filter), gạch bông
+7. **Thư tay** (Handwritten letter): envelope, stamp, seal, ribbon
+8. **Hẹn hò** (Date): satin, bows, pearls, the couple from the painting
+9. **Tối giản** (Minimal): the strip alone, soft shadow, a date
 
-Le placement automatique suit des règles : densité plus forte dans deux coins opposés, tailles en trois paliers, rotation de ±18°, **jamais sur un visage**. Utilise `FaceDetector` s'il existe, sinon considère le tiers central haut de chaque pose comme zone protégée.
+Automatic placement follows rules: higher density in two opposite corners, sizes in three tiers, rotation of ±18°, **never on a face**. Use `FaceDetector` if it exists, otherwise consider the upper central third of each pose as a protected area.
 
 ### 8.3 Stickers
-**Collection « Cắt từ tranh ».** Quinze découpes prêtes dans `deco-stickers/scripts/decoupes.json` : le couple du jardin, la maison aux volets bleus, un bouquet et cinq dahlias, deux voiliers, le manoir, la promeneuse, la dame au chapeau, l'homme au canotier, le grand arbre. Ajoutes-en d'autres avec l'outil ciseaux.
+**"Cắt từ tranh" (Cut from the painting) collection.** Fifteen ready-made cutouts in `deco-stickers/scripts/decoupes.json`: the couple in the garden, the house with blue shutters, a bouquet and five dahlias, two sailboats, the manor, the woman out walking, the lady in the hat, the man in the boater, the tall tree. Add more with the scissors tool.
 
-**Outil ciseaux.** On ouvre un tableau en grand, on zoome, on trace au doigt autour de ce qu'on veut, le contour se ferme et se lisse (Douglas-Peucker puis Catmull-Rom), et le morceau devient un sticker avec son bord blanc et un petit son de papier. Rangé dans « Của mình ». L'utilisateur peut aussi importer un PNG.
+**Scissors tool.** You open a painting large, you zoom, you trace with a finger around what you want, the outline closes and smooths itself (Douglas-Peucker then Catmull-Rom), and the piece becomes a sticker with its white border and a small paper sound. Filed under "Của mình" (Mine). The user can also import a PNG.
 
-**Collections dessinées**, en SVG original, environ 8 à 12 formes chacune :
-- **Hoa** : thược dược, sen, đào, mai, cúc họa mi, phượng, hoa sữa, loa kèn
-- **Giáng sinh** : branche de sapin, houx, gui, boule de verre, sucre d'orge, bonhomme en pain d'épices, cloche, bas de laine, bougie, étoile de papier
-- **Nơ và ren** : nœuds satin, ruban long, napperon, dentelle d'angle, volant
-- **Lấp lánh** : étoiles gonflées, éclats, perles, gemmes, cœurs
-- **Giấy tờ** : washi, scotch jauni, timbres, cachet postal, ticket, trombone, pince, épingle, cire à cacheter, coins photo
-- **Việt Nam** : nón lá, phin, đèn lồng Hội An, đèn ông sao, ghế nhựa đỏ, xe máy, quạt con cóc, tò he, bao lì xì, bánh chưng
-- **Bạn nhỏ** : chat, lapin, bufflon, poisson rouge, papillon, libellule
-- **Chữ** : « nhớ em », « của mình », « trời đẹp ghê », « đi chơi không? », « thương »
+**Drawn collections**, in original SVG, about 8 to 12 shapes each:
+- **Hoa** (Flowers): thược dược, sen, đào, mai, cúc họa mi, phượng, hoa sữa, loa kèn (dahlia, lotus, peach, apricot, daisy, flame tree, milk flower, lily)
+- **Giáng sinh** (Christmas): fir branch, holly, mistletoe, glass bauble, candy cane, gingerbread man, bell, stocking, candle, paper star
+- **Nơ và ren** (Bows and lace): satin bows, long ribbon, doily, corner lace, ruffle
+- **Lấp lánh** (Sparkle): puffy stars, glints, pearls, gems, hearts
+- **Giấy tờ** (Paper things): washi, yellowed tape, stamps, postmark, ticket, paper clip, clip, pin, sealing wax, photo corners
+- **Việt Nam**: nón lá, phin, đèn lồng Hội An, đèn ông sao, ghế nhựa đỏ, xe máy, quạt con cóc, tò he, bao lì xì, bánh chưng (conical hat, coffee filter, Hội An lantern, star lantern, red plastic stool, motorbike, vintage electric fan, dough figurine, lucky money envelope, rice cake)
+- **Bạn nhỏ** (Little friends): cat, rabbit, buffalo calf, goldfish, butterfly, dragonfly
+- **Chữ** (Words): "nhớ em", "của mình", "trời đẹp ghê", "đi chơi không?", "thương" (miss you, mine, what lovely weather, want to go out?, affection)
 
-**Une forme, sept matières.** C'est ce qui multiplie le catalogue et le sort du simple clipart. Chaque forme dessinée peut être rendue en : papier découpé, **peinture** (la forme est remplie par un morceau du tableau choisi), broderie, chrome, émail, velours, cyanotype. Rendu une fois en bitmap, mis en cache par clé `forme + matière + couleur`.
+**One shape, seven materials.** That is what multiplies the catalogue and takes it beyond simple clipart. Each drawn shape can be rendered as: cut paper, **paint** (the shape is filled with a piece of the chosen painting), embroidery, chrome, enamel, velvet, cyanotype. Rendered once to a bitmap, cached by key `shape + material + colour`.
 
-**Manipulation**
-- Un doigt déplace, deux doigts tournent et agrandissent. À la souris : une poignée unique pour tourner et agrandir, molette pour la taille.
-- Zone tactile d'au moins 44 px, même pour un sticker minuscule.
-- Barre contextuelle : dupliquer, retourner, matière, avancer, reculer, supprimer. Clavier : flèches, `[` et `]`, `Suppr`, `Cmd+Z`, `Cmd+Maj+Z`.
-- Aimantation légère au centre et aux bords, vibration courte si disponible.
-- Un sticker peut passer **derrière** la bande : c'est ce qui donne de la profondeur.
-- Annulation illimitée dans la session. Aucune confirmation pour supprimer, puisqu'on peut annuler.
+**Handling**
+- One finger moves, two fingers rotate and enlarge. With a mouse: a single handle to rotate and enlarge, wheel for the size.
+- Touch area of at least 44 px, even for a tiny sticker.
+- Contextual bar: duplicate, flip, material, bring forward, send backward, delete. Keyboard: arrows, `[` and `]`, `Delete`, `Cmd+Z`, `Cmd+Shift+Z`.
+- Slight snapping to the centre and the edges, short vibration if available.
+- A sticker can go **behind** the strip: that is what gives depth.
+- Unlimited undo within the session. No confirmation to delete, since you can undo.
 
-### 8.4 Fonds
-- Les quatre tableaux, recadrables.
-- Matières générées ou photographiées en CC0 : giấy dó, gạch bông (quatre motifs), denim, satin, velours côtelé, vichy, dentelle, papier kraft plié, papier millimétré, liège, bois clair.
-- Couleur unie prise à la pipette **dans le tableau**.
-- Tout fond reçoit une ombre portée cohérente de la bande : lumière en haut à gauche, deux couches d'ombre.
+### 8.4 Backgrounds
+- The four paintings, which can be cropped.
+- Textures generated or photographed in CC0: giấy dó, gạch bông (four patterns), denim, satin, corduroy, gingham, lace, folded kraft paper, graph paper, cork, light wood.
+- Plain colour picked with an eyedropper **from the painting**.
+- Every background receives a consistent cast shadow from the strip: light at the top left, two layers of shadow.
 
-### 8.5 Cadres et formats
-Rendu interne au double des 300 DPI :
+### 8.5 Frames and formats
+Internal rendering at twice 300 DPI:
 
-| Format | Toile | Photos | Marges |
+| Format | Canvas | Photos | Margins |
 |---|---|---|---|
-| Dải 4 poses (2 × 6 po), en musique : deux fois | 1200 × 3600 | 4 × 1056 × 792 | haut et côtés 72, entre 36, bas 252 |
-| Dải 3 carrées (2 × 6 po) | 1200 × 3600 | 3 × 1056 × 1056 | haut et côtés 72, entre 54, bas 252 |
-| Planche 6 poses (4 × 6 po) | 2400 × 3600 | 6 × 1092 × 1092 | haut et côtés 72, colonnes 72, lignes 36, bas 180 |
+| Strip of 4 poses (2 × 6 in), with music: twice | 1200 × 3600 | 4 × 1056 × 792 | top and sides 72, between 36, bottom 252 |
+| Strip of 3 squares (2 × 6 in) | 1200 × 3600 | 3 × 1056 × 1056 | top and sides 72, between 54, bottom 252 |
+| Sheet of 6 poses (4 × 6 in) | 2400 × 3600 | 6 × 1092 × 1092 | top and sides 72, columns 72, rows 36, bottom 180 |
 
-- **Avec deux bandes** (le résultat par défaut en musique) : côte à côte, croisées, en éventail, ou une devant et une derrière. Chaque bande peut avoir son cadre et son verso, et s'enregistrer seule.
-- Avec une bande : droite, inclinée, photos éparpillées.
-- Bords : fin noir de cabine, blanc large, dentelé (tirage des années 60), arrondi, sans bord, négatif perforé, déchiré à la main.
-- Légende en bas de bande : date, prénom, phrase libre, ou compte à rebours (Noël, Tết, anniversaire). Pour Tết, écris une table de dates vérifiée pour le Vietnam, ne calcule pas le calendrier lunaire.
+- **With two strips** (the default result with music): side by side, crossed, fanned out, or one in front and one behind. Each strip can have its own frame and back, and be saved alone.
+- With one strip: straight, tilted, scattered photos.
+- Edges: thin booth black, wide white, deckled (1960s print), rounded, borderless, perforated negative, torn by hand.
+- Caption at the bottom of the strip: date, first name, free sentence, or countdown (Christmas, Tết, birthday). For Tết, write a table of dates verified for Vietnam, do not compute the lunar calendar.
 
-**Les cadres.** Gros point fort de la référence n°2, chez nous tous gratuits, sans filigrane ni cadenas. Un cadre n'est pas une image collée par-dessus : c'est une donnée (`FrameDef`) qui combine papier, bord, ornements ancrés, légende et couleurs, pour qu'on puisse en ajouter dix en une soirée. Rangée « Thử khung » avec les vraies photos dedans, et une galerie plein écran filtrable.
+**The frames.** Big strength of reference no. 2, all free here, without watermark or padlock. A frame is not an image pasted on top: it is a piece of data (`FrameDef`) that combines paper, edge, anchored ornaments, caption and colours, so that you can add ten in an evening. "Thử khung" (Try a frame) row with the real photos inside, and a filterable full-screen gallery.
 
-Vingt-neuf au lancement :
-- **Giáng sinh**, en premier : Vòng lá thông (couronne), Dây đèn (guirlande), Bánh gừng (pain d'épices), Len đan (tricot), Đêm tuyết (nuit de neige), Thiệp Noel cũ (vieille carte de vœux)
-- **Tranh** (les tableaux) : Vườn Argenteuil, Sông Seine, Người chèo thuyền, Khung bảo tàng
-- **Giấy** : Xé tay (déchiré), Răng cưa 1960 (dentelé), Giấy dó, Kraft và băng dính, Trắng triển lãm, Nửa đêm
-- **Ren và lụa** : Ren trắng, Nơ hồng, Nhung đỏ, Lụa Hà Đông
-- **Việt Nam** : Gạch bông, Thư máy bay (enveloppe avion), Tem thư, Vé xe khách, Lịch bloc (le calendrier à effeuiller)
-- **Mùa** : Tết, Trung thu, Valentine, Sinh nhật
+Twenty-nine at launch:
+- **Giáng sinh** (Christmas), first: Vòng lá thông (wreath), Dây đèn (garland), Bánh gừng (gingerbread), Len đan (knitwear), Đêm tuyết (snowy night), Thiệp Noel cũ (old greeting card)
+- **Tranh** (the paintings): Vườn Argenteuil, Sông Seine, Người chèo thuyền, Khung bảo tàng (Argenteuil garden, Seine, boatman, museum frame)
+- **Giấy** (Paper): Xé tay (torn), Răng cưa 1960 (deckled), Giấy dó, Kraft và băng dính, Trắng triển lãm, Nửa đêm (handmade paper, kraft and tape, gallery white, midnight)
+- **Ren và lụa** (Lace and silk): Ren trắng, Nơ hồng, Nhung đỏ, Lụa Hà Đông (white lace, pink bow, red velvet, Hà Đông silk)
+- **Việt Nam**: Gạch bông, Thư máy bay (airmail envelope), Tem thư, Vé xe khách, Lịch bloc (cement tile, stamp, coach ticket, tear-off calendar)
+- **Mùa** (Seasons): Tết, Trung thu, Valentine, Sinh nhật (Tết, Mid-Autumn, Valentine, birthday)
 
-Chacun est testé avec un visage clair, un visage mat et une photo sombre. Un cadre moyen se retire, il ne se garde pas pour faire nombre.
+Each one is tested with a fair face, a dark-skinned face and a dark photo. An average frame is removed, it is not kept to make up the numbers.
 
-### 8.6 Texte et dessin
-- Texte libre, accents vietnamiens parfaits, sept écritures, couleur prise dans le tableau, courbure réglable, effet encre, tampon ou broderie.
-- Bút : trois outils (feutre blanc, encre, crayon gras), pression simulée par la vitesse.
+### 8.6 Text and drawing
+- Free text, perfect Vietnamese accents, seven typefaces, colour taken from the painting, adjustable curvature, ink, stamp or embroidery effect.
+- Bút (Pen): three tools (white felt-tip, ink, grease pencil), pressure simulated by speed.
 
-### 8.7 Le verso
-On retourne la bande comme une vraie photo. Au dos : papier photo jauni, filigrane au dahlia, tampon du photobooth, date, et un espace pour écrire à la main ou au clavier. À l'export, on choisit recto, verso ou les deux. C'est la fonction qui fera garder la photo.
-
----
-
-## 9. Sortir l'image
-
-- **Lưu ảnh** : bande seule (PNG transparent), 4:5 (1080 × 1350), 9:16 (1080 × 1920), 1:1. Export au double de la taille, sans dépasser 16 millions de pixels par canvas (limite iOS).
-- **Chia sẻ** : `navigator.canShare({ files })` puis `navigator.share`. **Prépare le fichier avant le clic**, sinon Safari refuse le partage car le geste utilisateur a expiré. Repli : téléchargement, puis image plein écran avec la consigne d'appui long.
-- **In** : PDF à taille réelle, une ou deux bandes, repères de coupe, verso optionnel.
-- **Lưu video** : 9:16, 30 s maximum. La séance avec la musique, les photos qui apparaissent sur les temps, les deux bandes qui tombent avec leur bruit, la composition finale. `canvas.captureStream`, `MediaRecorder` et la piste son mixée par `MediaStreamAudioDestinationNode`. MP4 si `isTypeSupported`, sinon WebM. Avec un morceau dont les droits ne sont pas confirmés, la vidéo sort avec les bruitages mais sans musique, et on lui propose d'ajouter le son dans TikTok ou Instagram. Si l'appareil ne suit pas, le bouton n'apparaît pas.
-- Petite signature « Christmas Photobooth » en bas de l'image, désactivable en un geste. Mon nom reste sur le site, jamais sur la photo des gens.
+### 8.7 The back
+You turn the strip over like a real photo. On the back: yellowed photo paper, dahlia watermark, photobooth stamp, date, and a space to write by hand or with the keyboard. On export, you choose front, back or both. This is the feature that will make people keep the photo.
 
 ---
 
-## 10. Dédicace : le cadeau, puis le produit
+## 9. Getting the image out
 
-La même mécanique sert à ma copine et à tout le monde.
-
-- « Tặng bạn bè » : on entre un prénom, un message, un tableau, une date. Le site donne un lien.
-- Celui qui l'ouvre trouve son prénom sur l'enseigne (« Photobooth của Linh »), le tableau choisi, une composition par défaut, et **le message déjà écrit au dos de sa première bande**.
-- Tout est encodé dans le **fragment d'URL** (`#t=…`, JSON puis base64url). Le fragment n'est jamais envoyé au serveur : aucun message ne passe par nous, rien dans le dépôt, rien dans les logs. Dis-le aussi clairement dans l'interface : quiconque a le lien peut lire le message.
-- Traite ce contenu comme hostile : validation `zod`, prénom 24 caractères, message 280, texte brut uniquement, identifiants en liste blanche. Un lien abîmé ouvre la cabine normale, sans erreur.
+- **Lưu ảnh** (Save photo): strip alone (transparent PNG), 4:5 (1080 × 1350), 9:16 (1080 × 1920), 1:1. Export at twice the size, without exceeding 16 million pixels per canvas (iOS limit).
+- **Chia sẻ** (Share): `navigator.canShare({ files })` then `navigator.share`. **Prepare the file before the click**, otherwise Safari refuses the share because the user gesture has expired. Fallback: download, then full-screen image with the instruction to press and hold.
+- **In** (Print): PDF at real size, one or two strips, crop marks, optional back.
+- **Lưu video** (Save video): 9:16, 30 s maximum. The session with the music, the photos that appear on the beats, the two strips that fall with their noise, the final composition. `canvas.captureStream`, `MediaRecorder` and the soundtrack mixed by `MediaStreamAudioDestinationNode`. MP4 if `isTypeSupported`, otherwise WebM. With a song whose rights are not confirmed, the video comes out with the sound effects but without music, and the person is invited to add the sound in TikTok or Instagram. If the device cannot keep up, the button does not appear.
+- Small "Christmas Photobooth" signature at the bottom of the image, which can be turned off in one gesture. My name stays on the site, never on people's photos.
 
 ---
 
-## 11. Technique
+## 10. Dedication: the gift, then the product
 
-**Stack** : Next.js 16 (App Router), React 19, TypeScript strict, Tailwind CSS 4 avec les tokens en variables CSS, Zustand, zod, next-intl, Vitest, Playwright. Déploiement Vercel. Application 100 % côté client, pages statiques.
+The same mechanism serves the first person and everyone else.
 
-Pas de Konva, Fabric ni Three.js. Le moteur de composition est petit, et on veut une parité parfaite entre l'écran et l'export.
+- "Tặng bạn bè" (Gift a booth): you enter a first name, a message, a painting, a date. The site gives a link.
+- Whoever opens it finds their first name on the sign ("Photobooth của Linh", Linh's Photobooth), the chosen painting, a default composition, and **the message already written on the back of their first strip**.
+- Everything is encoded in the **URL fragment** (`#t=…`, JSON then base64url). The fragment is never sent to the server: no message goes through us, nothing in the repository, nothing in the logs. Also say it clearly in the interface: anyone who has the link can read the message.
+- Treat this content as hostile: `zod` validation, first name 24 characters, message 280, plain text only, identifiers from an allowlist. A damaged link opens the normal booth, without an error.
 
-**La règle d'architecture qui compte** : une composition est un objet sérialisable, et une seule fonction pure la dessine, à l'écran comme à l'export.
+---
+
+## 11. Technical side
+
+**Stack**: Next.js 16 (App Router), React 19, strict TypeScript, Tailwind CSS 4 with the tokens as CSS variables, Zustand, zod, next-intl, Vitest, Playwright. Vercel deployment. 100 % client-side application, static pages.
+
+No Konva, Fabric or Three.js. The composition engine is small, and we want perfect parity between the screen and the export.
+
+**The architecture rule that matters**: a composition is a serialisable object, and a single pure function draws it, on screen and on export.
 
 ```ts
 type Scene = {
   v: 1;
-  format: 'pair4' | 'strip4' | 'strip3' | 'sheet6';  // pair4 : 8 poses, 2 bandes
+  format: 'pair4' | 'strip4' | 'strip3' | 'sheet6';  // pair4: 8 poses, 2 strips
   canvas: 'alone' | '4:5' | '9:16' | '1:1';
   layout: 'straight' | 'tilted' | 'scattered' | 'sideBySide' | 'crossed' | 'fan';
   film: { id: FilmId; strength: number; grain: number; exposure: number; leak: number; dust: number; dateStamp: boolean };
   background: { kind: 'painting' | 'texture' | 'color'; id: string; crop?: Rect };
   strips: { photoIds: string[]; frame: FrameId; caption: Caption | null; back: Back }[];
-  items: Item[];            // stickers, textes, traits. L'ordre du tableau est l'ordre d'affichage
-  seed: number;             // tout hasard en dérive, donc tout est reproductible
+  items: Item[];            // stickers, texts, strokes. The order of the array is the display order
+  seed: number;             // all randomness derives from it, so everything is reproducible
 };
 
 type Item = {
   id: string; kind: 'sticker' | 'text' | 'stroke';
-  x: number; y: number;     // 0 à 1, relatif à la toile
+  x: number; y: number;     // 0 to 1, relative to the canvas
   scale: number; rotation: number; flip: boolean;
   behindStrip: boolean;
-  /* … selon kind */
+  /* … depending on kind */
 };
 
 declare function drawScene(ctx: CanvasRenderingContext2D, scene: Scene, assets: Assets, scale: number): void;
 ```
 
 ```
-public/paintings/         les quatre tableaux
-public/audio/music.mp3    mon morceau, hors de Git
-.claude/skills/           les cinq skills
+public/paintings/         the four paintings
+public/audio/music.mp3    my song, outside Git
+.claude/skills/           the five skills
 src/
-  app/                    page unique, page crédits, layout, polices
+  app/                    single page, credits page, layout, fonts
   features/
-    booth/                cabine, rideau, zoom d'entrée
-    capture/              caméra, minuteur, séance en musique, guide de poses, CaptureSource
-    print/                machine, chute des bandes, révélation
-    decorate/             panneaux, gestes, ciseaux
-    finish/               export, partage, impression, vidéo
-    dedication/           lien cadeau
+    booth/                booth, curtain, entrance zoom
+    capture/              camera, timer, session to music, pose guide, CaptureSource
+    print/                machine, falling strips, reveal
+    decorate/             panels, gestures, scissors
+    finish/               export, sharing, printing, video
+    dedication/           gift link
   lib/
-    film/                 shader, presets, renderer WebGL2
-    scene/                schéma zod, drawScene, hit-test, historique, placement auto
-    paintings/            métadonnées, points focaux, palettes, découpes
-    audio/                horloge, cartes de tempo, bruitages, mixage
-    frames/               FrameDef et catalogue
+    film/                 shader, presets, WebGL2 renderer
+    scene/                zod schema, drawScene, hit-test, history, auto placement
+    paintings/            metadata, focal points, palettes, cutouts
+    audio/                clock, tempo maps, sound effects, mixing
+    frames/               FrameDef and catalogue
     storage/
   messages/               vi.json, fr.json, en.json
-refs/                     captures de référence, exclues du build
+refs/                     reference screenshots, excluded from the build
 ```
 
-**Stockage** : session en cours et douze dernières bandes dans IndexedDB, avec un bouton pour tout effacer. Si l'écriture échoue (navigation privée, quota), l'app continue, sans laisser croire que c'est sauvegardé.
+**Storage**: current session and the last twelve strips in IndexedDB, with a button to erase everything. If writing fails (private browsing, quota), the app carries on, without letting people believe it is saved.
 
-**Navigateurs intégrés.** Au Vietnam le lien circulera par Zalo, Messenger, Instagram et TikTok, dont le navigateur intégré peut bloquer la caméra. Détecte par capacité, pas par user-agent : si `mediaDevices` manque ou si l'appel échoue, propose dans l'ordre « ouvrir dans Safari ou Chrome » avec un bouton copier le lien, puis `<input type="file" accept="image/*" capture="user">`, puis l'import. **Aucun utilisateur ne doit finir dans une impasse.**
+**In-app browsers.** In Vietnam the link will circulate through Zalo, Messenger, Instagram and TikTok, whose in-app browser may block the camera. Detect by capability, not by user agent: if `mediaDevices` is missing or if the call fails, offer in this order "open in Safari or Chrome" with a copy link button, then `<input type="file" accept="image/*" capture="user">`, then import. **No user must end up in a dead end.**
 
-**Erreurs caméra** à traiter séparément : refus, aucune caméra, caméra déjà utilisée, flux coupé en pleine séance (les poses déjà prises sont gardées).
+**Camera errors** to handle separately: refusal, no camera, camera already in use, stream cut mid-session (the poses already taken are kept).
 
-**Performance** : LCP sous 2,5 s en 4G simulée sur un Android moyen, JS initial sous 170 Ko gzip, thread principal jamais bloqué plus de 50 ms pendant un geste, 60 i/s en déplaçant un sticker avec 40 éléments. Traitement lourd en worker ou en WebGL. Libère les `ImageBitmap` et révoque les URL d'objet.
+**Performance**: LCP under 2.5 s in simulated 4G on an average Android, initial JS under 170 KB gzip, main thread never blocked for more than 50 ms during a gesture, 60 fps when moving a sticker with 40 items. Heavy processing in a worker or in WebGL. Release the `ImageBitmap`s and revoke the object URLs.
 
-**Accessibilité** : tout au clavier, focus visible en `--seine`, décompte annoncé en `aria-live`, contrastes AA. Pas d'information portée uniquement par la couleur ou le son.
+**Accessibility**: everything with the keyboard, visible focus in `--seine`, countdown announced in `aria-live`, AA contrasts. No information carried by colour or sound alone.
 
-**Vie privée** : aucune photo ne quitte l'appareil. Aucune requête réseau ne contient d'image, de texte ou de prénom. Un test le vérifie.
+**Privacy**: no photo leaves the device. No network request contains an image, a text or a first name. A test checks it.
 
 ---
 
-## 12. Les mots
+## 12. The words
 
-Vietnamien par défaut, français et anglais au choix. Ton : un ami qui tient la cabine. Tutoiement en français, phrases courtes, aucun jargon, pas de points d'exclamation en série. Je relirai le vietnamien.
+Vietnamese by default, French and English as options. Tone: a friend who runs the booth. Informal "tu" in French, short sentences, no jargon, no strings of exclamation marks. I will proofread the Vietnamese.
 
-| Clé | vi | fr | en |
+| Key | vi | fr | en |
 |---|---|---|---|
 | enter | Vào chụp | Entrer | Step in |
 | upload | Tải ảnh lên | Importer des photos | Upload photos |
@@ -507,51 +509,51 @@ Vietnamien par défaut, français et anglais au choix. Ton : un ami qui tient la
 
 ## 13. Phases
 
-**0. Cadrage.** Lis tout, regarde les images, propose un plan et tes questions bloquantes. Attends mon accord.
+**0. Framing.** Read everything, look at the images, propose a plan and your blocking questions. Wait for my agreement.
 
-**1. Fondations.** Projet, tokens, polices avec subset vietnamien, i18n, tableaux optimisés, composant tableau et grain, machine à états, CI (lint, types, tests).
-*Fini quand* : le crédit et le nom sont en place, et une page de contrôle `/dev` affiche les quatre tableaux recadrés à 360, 390, 768, 1024 et 1440 px, et les trois boutons dans tous leurs états.
+**1. Foundations.** Project, tokens, fonts with the Vietnamese subset, i18n, optimised paintings, painting and grain component, state machine, CI (lint, types, tests).
+*Done when*: the credit and the name are in place, and a control page `/dev` shows the four paintings cropped at 360, 390, 768, 1024 and 1440 px, and the three buttons in all their states.
 
-**2. La cabine et l'entrée.** Portage de l'accueil de référence, rideau, zoom jusqu'à la caméra. **Arrêt : captures et validation.**
-*Fini quand* : la cabine a l'air d'être dans le tableau, et tout tient dans un écran, mobile et desktop.
+**2. The booth and the entrance.** Port of the reference home screen, curtain, zoom up to the camera. **Stop: screenshots and approval.**
+*Done when*: the booth looks as if it were in the painting, and everything fits on one screen, mobile and desktop.
 
-**3. Séance, pellicules et tirage.** Shader, dix pellicules en direct, séance en musique, guide de poses, mode à son rythme, reprise d'une seule photo, import, machine et chute des deux bandes avec leurs bruits. **Arrêt : captures, plus une vidéo avec le son, et validation.**
-*Fini quand* : la même photo donne le même grain dans le viseur figé, la vignette et l'export ; les huit déclenchements tombent à moins de 50 ms du temps prévu ; et on a envie de relancer l'impression juste pour l'entendre.
+**3. Session, films and printing.** Shader, ten films live, session to music, pose guide, own-pace mode, retaking a single photo, import, machine and fall of the two strips with their noises. **Stop: screenshots, plus a video with sound, and approval.**
+*Done when*: the same photo gives the same grain in the frozen viewfinder, the thumbnail and the export; the eight shots fall within 50 ms of the planned time; and you want to run the printing again just to hear it.
 
-**4. Moteur de composition.** `Scene`, `drawScene`, historique, gestes, hit-test, formats, bords, fonds.
-*Fini quand* : écran et export du même objet `Scene` ne diffèrent pas de plus de 1 % des pixels.
+**4. Composition engine.** `Scene`, `drawScene`, history, gestures, hit-test, formats, edges, backgrounds.
+*Done when*: screen and export of the same `Scene` object do not differ by more than 1 % of the pixels.
 
-**5. Déco.** Cadres, stickers, matières, découpes, ciseaux, texte, dessin, verso, « Gợi ý ». **Arrêt : captures et validation.**
-*Fini quand* : une personne qui découvre le site obtient une image qu'elle a envie d'envoyer en moins de 90 secondes, sans rien régler.
+**5. Decoration.** Frames, stickers, materials, cutouts, scissors, text, drawing, back, "Gợi ý". **Stop: screenshots and approval.**
+*Done when*: a person discovering the site gets an image they want to send in under 90 seconds, without setting anything.
 
-**6. Sortie.** Enregistrement, partage, impression, brouillon local.
+**6. Output.** Saving, sharing, printing, local draft.
 
-**7. Dédicace.** Lien cadeau. **À ce stade, on met en ligne et je l'offre à ma copine.**
+**7. Dedication.** Gift link. **At this point, we go online and I give it to the first person.**
 
-**8. Vidéo.**
+**8. Video.**
 
-**9. Finitions.** Enregistrements définitifs des morceaux libres, eau du tableau qui ondule très légèrement (shader de déplacement masqué sur la Seine, coupé dès que la caméra tourne et en mouvement réduit), image de partage, page crédits, audit final.
+**9. Finishing touches.** Final recordings of the royalty-free songs, water of the painting that ripples very slightly (displacement shader masked on the Seine, off as soon as the camera is running and with reduced motion), sharing image, credits page, final audit.
 
-Si le temps manque, coupe par la fin : 9, puis 8. Ne rogne jamais sur 2, 3 et 5.
+If time runs short, cut from the end: 9, then 8. Never skimp on 2, 3 and 5.
 
-**Raccourci « avant Noël »**, si je te dis d'aller vite : phases 1 à 3 en entier. Puis une déco réduite : les six cadres de Noël, les quinze stickers découpés, le texte, les dix pellicules. Puis enregistrer, partager et le lien cadeau. Tout le reste arrive après le 25, sans refaire ce qui existe.
+**"Before Christmas" shortcut**, if I tell you to go fast: phases 1 to 3 in full. Then a reduced decoration: the six Christmas frames, the fifteen cut-out stickers, text, the ten films. Then save, share and the gift link. Everything else comes after the 25th, without redoing what exists.
 
 ---
 
-## 14. Contrôle qualité
+## 14. Quality control
 
-**Tests unitaires** : schéma de scène, historique, transformations et hit-test (tourné, retourné, minuscule), placement hors visages, calcul des temps de déclenchement pour chaque carte de tempo, encodage et validation du lien cadeau, table de Tết. Pour chaque test de sécurité ou de confidentialité, casse volontairement la règle et vérifie que le test passe au rouge.
+**Unit tests**: scene schema, history, transformations and hit-test (rotated, flipped, tiny), placement away from faces, calculation of the shutter times for each tempo map, encoding and validation of the gift link, Tết table. For each security or privacy test, break the rule on purpose and check that the test turns red.
 
-**Playwright** avec caméra simulée (`--use-fake-device-for-media-stream --use-fake-ui-for-media-stream`) : parcours complet sur mobile et desktop, séance en musique puis séance muette, refus de caméra, import, lien cadeau valide puis abîmé, aucune requête sortante contenant une image ou un texte.
+**Playwright** with a simulated camera (`--use-fake-device-for-media-stream --use-fake-ui-for-media-stream`): full journey on mobile and desktop, session with music then silent session, camera refusal, import, valid then damaged gift link, no outgoing request containing an image or a text.
 
-**Avant de me dire que c'est fini**, prends des captures à 360 × 640, 390 × 844, 768 × 1024, 1024 × 700 et 1440 × 900, regarde-les, et réponds honnêtement :
-1. Un texte est-il étiré, coupé, ou affiché dans une police de secours ? Teste « Thược dược ở Đà Lạt, trời đẹp lắm ».
-2. Le tableau est-il encore beau, ou est-il devenu un papier peint derrière des cartes ?
-3. Y a-t-il plus d'une action principale à l'écran ?
-4. Sur mobile, voit-on toujours la photo pendant qu'on décore ?
-5. Son coupé, comprend-on toujours quand la photo va partir ?
-6. Qu'est-ce qu'on peut enlever ? Enlève-le.
+**Before telling me it is finished**, take screenshots at 360 × 640, 390 × 844, 768 × 1024, 1024 × 700 and 1440 × 900, look at them, and answer honestly:
+1. Is any text stretched, cut off, or displayed in a fallback font? Test "Thược dược ở Đà Lạt, trời đẹp lắm".
+2. Is the painting still beautiful, or has it become wallpaper behind cards?
+3. Is there more than one main action on screen?
+4. On mobile, can you still see the photo while decorating?
+5. With the sound off, do you still understand when the photo is about to be taken?
+6. What can be removed? Remove it.
 
-Signale-moi ce que tu n'as pas pu vérifier, en particulier sur un vrai iPhone (caméra, son avec l'interrupteur silencieux, partage). Ne le présente pas comme acquis.
+Tell me what you could not check, in particular on a real iPhone (camera, sound with the silent switch, sharing). Do not present it as settled.
 
-**Propriété intellectuelle** : aucun asset, code ou texte des sites de référence. Aucune marque, aucun personnage connu, aucune marque de pellicule, aucune chanson en ligne sans droits confirmés. Stickers dessinés par nous ou découpés dans les quatre tableaux CC0. Textures, sons et enregistrements externes sont en CC0 (ou en licence libre créditée) et listés dans `CREDITS.md`, avec les quatre œuvres créditées à la National Gallery of Art.
+**Intellectual property**: no asset, code or text from the reference sites. No brand, no well-known character, no film brand, no song online without confirmed rights. Stickers drawn by us or cut out of the four CC0 paintings. External textures, sounds and recordings are in CC0 (or under a credited free licence) and listed in `CREDITS.md`, with the four works credited to the National Gallery of Art.
