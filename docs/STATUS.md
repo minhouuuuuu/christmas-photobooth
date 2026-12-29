@@ -85,12 +85,12 @@ A decision stands until the owner changes it. When it contradicts the original b
 
 ## Measurements
 
-Taken on 23 December 2026 on a Mac, with batch 12 for the delay of the photos and batch 11 for the pixels. The first-visit figures date from batch 10, the rotation figures from batch 9. The test counts are those of batch 14.
+Taken on 23 December 2026 on a Mac, with batch 12 for the delay of the photos and batch 11 for the pixels. The first-visit figures date from batch 10, the rotation figures from batch 9. The test counts are those of batch 15.
 
 | Measurement | Result | Limit |
 | --- | --- | --- |
-| Unit tests | 193 pass | all |
-| Playwright journeys | 119 pass, 8 skipped because they do not apply to the screen tested | all |
+| Unit tests | 199 pass | all |
+| Playwright journeys | 141 pass, 8 skipped because they do not apply to the screen tested | all |
 | Largest delay of a photo with music | 19.3 ms | 50 ms |
 | Pixels that differ between the screen and the export, phone | 0.09 % | 1 % |
 | Requests containing a photo, a first name or a message, apart from the photo at a distance | 0 | 0 |

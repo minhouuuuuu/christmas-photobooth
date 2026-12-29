@@ -195,7 +195,7 @@ Two tests keep watch: `messages.test.ts` refuses a Vietnamese character in the F
 
 | Suite | Content |
 | --- | --- |
-| `tests/unit/` | 18 Vitest files: calculations, schemas, texts |
+| `tests/unit/` | 19 Vitest files: calculations, schemas, texts |
 | `tests/e2e/` | 13 Playwright files, on desktop (1440 × 900) and phone (390 × 844) |
 | `panel.spec.ts` | also run with Safari's engine |
 | `session.spec.ts`, test `@rhythm` | measures how late each photo is. Always alone |

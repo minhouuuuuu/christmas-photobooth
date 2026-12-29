@@ -8,7 +8,7 @@ There is no account and no database: **the photos stay on the device**. There is
 
 ![Decoration: two strips on red paper, with a peach branch](docs/decorate.webp)
 
-The interface opens in Vietnamese. The names of buttons are quoted below as they appear on screen, with their English label in brackets.
+The interface opens in the language of the visitor's country: Vietnamese in Vietnam, French in France, English elsewhere. The names of buttons are quoted below as they appear on screen in Vietnamese, with their English label in brackets.
 
 ## The journey
 

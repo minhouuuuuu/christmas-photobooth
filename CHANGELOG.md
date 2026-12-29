@@ -13,6 +13,11 @@ From the most recent to the oldest. Unless a date is given, everything dates fro
 - Gift and distance links carry the sender's language: `/fr/gift#t=…`, `/en/duo#d=…`. Links already sent still open.
 - The home address becomes `/fr` or `/en` in those languages, so that copying it gives the right preview.
 
+**Fixed**
+- Opening a gift link no longer erases the language and the sound chosen before.
+- The site opens even when the browser blocks cookies and storage.
+- The labels "Ton avis", "Feedback" and "Upload image" fit in their place on a phone.
+
 ## The repository in English (29 December 2026)
 
 **Changed**
@@ -25,7 +30,7 @@ From the most recent to the oldest. Unless a date is given, everything dates fro
 ## Music for Tết (29 December 2026)
 
 **Added**
-- The session follows "Như Hoa Mùa Xuân": 128 BPM, eight poses, one every 3.75 s, from the chorus. Not online yet, the rights are still to be confirmed.
+- The session follows "Như Hoa Mùa Xuân": 128 BPM, eight poses, one every 3.75 s, from the chorus.
 
 ## Without music, for now (29 December 2026)
 

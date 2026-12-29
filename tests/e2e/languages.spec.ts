@@ -50,3 +50,24 @@ test('every kind of link has its preview, in the language of the sender', async 
   }
   for (const path of ['/de', '/fr/other', '/fr/gift/more']) expect((await request.get(path)).status(), path).toBe(404);
 });
+
+test('a gift link keeps the language and the sound already chosen', async ({ page }) => {
+  await page.addInitScript(() => { if (!sessionStorage.x) { sessionStorage.x = 1; localStorage.setItem('photobooth', JSON.stringify({ state: { langue: 'fr', muet: true }, version: 0 })); } });
+  const url = `/#t=${Buffer.from(JSON.stringify({ v: 1, n: 'Linh', m: '', p: 'bg-4' })).toString('base64url')}`;
+  for (let i = 0; i < 2; i++) { await page.goto(url); await expect(page.getByRole('heading', { level: 1 })).toHaveText('Photobooth pour Linh'); await page.getByRole('button', { name: 'Entrer', exact: true }).waitFor(); await page.reload(); }
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('photobooth')!).state)).toEqual({ lang: 'fr', langChosen: true, muted: true });
+});
+test('the site opens without storage', async ({ page }) => {
+  const errors: string[] = []; page.on('pageerror', (e) => errors.push(e.message));
+  await page.addInitScript(() => { for (const k of ['localStorage', 'sessionStorage']) Object.defineProperty(window, k, { get() { throw new DOMException('blocked', 'SecurityError'); } }); Object.defineProperty(document, 'cookie', { get() { throw new DOMException('blocked', 'SecurityError'); } }); });
+  await page.goto('/'); await page.getByRole('button', { name: 'Step in', exact: true }).click(); await page.locator('main[data-stage="booth"] select').nth(1).waitFor(); expect(errors).toEqual([]);
+});
+test('after a change of language, going back does not bring the old address back', async ({ page }) => {
+  await page.goto('/'); await page.locator('.fixed-settings select').selectOption('fr'); await page.getByRole('button', { name: 'Entrer', exact: true }).click(); await page.locator('main[data-stage="booth"] select').nth(1).waitFor();
+  await page.locator('.fixed-settings select').selectOption('en'); await expect(page).toHaveURL(/\/en$/); await page.goBack(); await page.getByRole('button', { name: 'Step in', exact: true }).waitFor(); await expect(page).toHaveURL(/\/en$/); await page.waitForTimeout(500); await expect(page).toHaveURL(/\/en$/);
+});
+for (const lang of ['fr', 'en']) test(`${lang} : the tabs of the help fit in their bar`, async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 }); await page.addInitScript((l) => localStorage.setItem('photobooth', JSON.stringify({ state: { lang: l, muted: true }, version: 0 })), lang);
+  await page.goto('/'); await page.getByRole('button', { name: 'Questions' }).click(); const tabs = page.getByRole('dialog').getByRole('tab'); await tabs.first().waitFor();
+  for (const t of await tabs.all()) expect(await t.evaluate((e) => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect().width <= e.clientWidth; }), (await t.textContent())!).toBe(true);
+});
