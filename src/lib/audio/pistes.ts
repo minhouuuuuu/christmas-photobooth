@@ -18,7 +18,7 @@ let principale: Promise<Piste> | null = null;
 export function pistePrincipale(ctx: BaseAudioContext): Promise<Piste> {
   const base = { id: 'principal' as const, droitsConfirmes: DROITS_CONFIRMES, carte };
   if (enLigne && !DROITS_CONFIRMES) return Promise.resolve({ ...base, tampon: null, decalage: 0 });
-  principale ??= lire(ctx, '/audio/extrait.m4a').then((tampon) => ({ ...base, tampon, decalage: 0 }))
+  principale ??= lire(ctx, '/audio/excerpt.m4a').then((tampon) => ({ ...base, tampon, decalage: 0 }))
     .catch(() => lire(ctx, `/audio/${carte.source}`).then((tampon) => ({ ...base, tampon, decalage: carte.debut })))
     .catch(() => { principale = null; return { ...base, tampon: null, decalage: 0 }; });
   return principale;

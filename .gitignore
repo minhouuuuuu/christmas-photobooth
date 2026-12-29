@@ -1,23 +1,28 @@
+
 node_modules
 .next
 out
 .env*
 .DS_Store
-# musique personnelle : ne pas publier dans le dépôt
+# personal music: never publish it in the repository
 public/audio/music*.mp3
-# captures personnelles
+# personal screenshots
 refs/
 
-# extrait tiré de la musique personnelle : mêmes droits, même règle
+# excerpt cut from the personal music: same rights, same rule
+public/audio/excerpt*
+# the song's lyrics, protected as well
+public/audio/lyrics*
+# former names of those two files, kept so that an old copy can never slip in
 public/audio/extrait*
-# paroles de la chanson, protégées elles aussi
 public/audio/paroles*
-# générés
+# generated
 .vercel
 *.tsbuildinfo
 next-env.d.ts
 coverage
 test-results
 playwright-report
+/screenshots
 /captures
 *.pem

@@ -11,7 +11,7 @@
     "test": "vitest run",
     "e2e": "playwright test --grep-invert @rythme && playwright test --grep @rythme --workers=1",
     "tableaux": "node scripts/tableaux.mjs",
-    "extrait": "node scripts/extrait.mjs"
+    "excerpt": "node scripts/excerpt.mjs"
   },
   "dependencies": {
     "@vercel/blob": "^3.0.1",

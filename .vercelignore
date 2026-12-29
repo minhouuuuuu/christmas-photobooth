@@ -1,7 +1,10 @@
-# Ce fichier remplace .gitignore pour Vercel. Le morceau entier ne part jamais.
+# This file replaces .gitignore for Vercel. The full song never leaves.
 public/audio/music*.mp3
-public/audio/LISEZ-MOI.txt
-# à enlever le jour où MUSIQUE revient à true dans src/config.ts : l'extrait et les paroles partent alors avec le site
+public/audio/README.txt
+# remove the day MUSIC goes back to true in src/config.ts: the excerpt and the lyrics then ship with the site
+public/audio/excerpt*
+public/audio/lyrics*
+# former names of those two files
 public/audio/extrait*
 public/audio/paroles*
 .git
@@ -17,6 +20,7 @@ public/audio/paroles*
 .DS_Store
 /.claude
 /refs
+/screenshots
 /captures
 /docs
 /tests

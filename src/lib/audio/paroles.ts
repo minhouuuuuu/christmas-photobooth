@@ -15,5 +15,5 @@ export const versA = (vers: readonly Vers[], t: number) => vers.findLast((v) => 
 let cache: Promise<Vers[]> | null = null;
 export function chargerParoles(): Promise<Vers[]> {
   if (!process.env.PAROLES) return Promise.resolve([]);
-  return (cache ??= fetch('/audio/paroles.lrc').then((r) => (r.ok ? r.text() : '')).then(lireLrc).catch(() => { cache = null; return []; }));
+  return (cache ??= fetch('/audio/lyrics.lrc').then((r) => (r.ok ? r.text() : '')).then(lireLrc).catch(() => { cache = null; return []; }));
 }
