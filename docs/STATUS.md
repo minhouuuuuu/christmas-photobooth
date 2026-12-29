@@ -45,6 +45,7 @@ A decision stands until the owner changes it. When it contradicts the original b
 **Session**
 - 3.3 s between two photos. The gap used to be 4.5 s, judged too slow. The countdown 3, 2, 1 follows the beats of the music, about half a second per digit.
 - With the first song, the music started at the first verse, and the owner confirmed the use of that song on 22 December 2026.
+- "Như Hoa Mùa Xuân" replaces the Christmas song: 128 BPM, starting at the chorus (2 min 44). The owner confirmed its use on the live site, and the passage, on 29 December 2026. Only the 41-second excerpt ships.
 - No slogan in the booth.
 - No light button. In its place, you switch cameras.
 - The photo at a distance is made by two people, half each. The first one does not see the other live: they send a link, the other completes it whenever they want.
@@ -112,8 +113,7 @@ Taken on 23 December 2026 on a Mac, with batch 12 for the delay of the photos an
 **Decisions or actions for the owner**
 - [ ] Photo at a distance: the private store `photobooth-duo` is created and linked to production, and the journey for two has been played online. Still to check, in the Vercel dashboard: that the files do carry an erase date seven days ahead.
 - [ ] Feedback by email: create a Resend key and set `RESEND_API_KEY` and `FEEDBACK_EMAIL` in Vercel (see the README). In the meantime, the form goes through Instagram.
-- [ ] Lyrics shown online: they have their own rights, separate from those of the recording. Only the use of the first song was confirmed.
-- [ ] Music: "Như Hoa Mùa Xuân" replaces the Christmas song since 29 December 2026, locally only. 128 BPM, starting at the chorus (2 min 44). The rights are still to be confirmed and the timing to be checked by ear.
+- [ ] Lyrics shown online: they have their own rights, separate from those of the recording. Only the use of the songs was confirmed. No lyrics file exists for the Tết song.
 - [ ] After the three days of Tết (8 February 2027), the caption goes back to being the date: decide on the next dressing.
 
 **To check on real devices**

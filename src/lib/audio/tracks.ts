@@ -3,8 +3,8 @@ import { makeSchedule, estimateTempo, RHYTHM, type TempoMap } from './tempo';
 
 export type Track = { id: 'main' | 'own'; buffer: AudioBuffer | null; offset: number; tempoMap: TempoMap; rightsConfirmed: boolean };
 
-/** The song named in tempo-map.json. When `false`, the live site plays a beat in its place: switch to `true` once the rights to this song are confirmed. */
-export const RIGHTS_CONFIRMED: boolean = false;
+/** The song named in tempo-map.json. When `false`, the live site plays a beat in its place: go back to `false` when the song changes, until its rights are confirmed. */
+export const RIGHTS_CONFIRMED: boolean = true;
 const online = process.env.NEXT_PUBLIC_VERCEL_ENV === 'production';
 
 async function read(ctx: BaseAudioContext, url: string) {

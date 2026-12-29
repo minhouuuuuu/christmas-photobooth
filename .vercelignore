@@ -1,8 +1,10 @@
 # This file replaces .gitignore for Vercel. The full song never leaves.
 public/audio/music*.mp3
 public/audio/README.txt
-# remove the day MUSIC goes back to true in src/config.ts: the excerpt and the lyrics then ship with the site
+# only the excerpt of the current song ships with the site
 public/audio/excerpt*
+!public/audio/excerpt.m4a
+# add `!public/audio/lyrics.lrc` the day the rights to the lyrics are confirmed
 public/audio/lyrics*
 # former names of those two files
 public/audio/extrait*

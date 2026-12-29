@@ -9,6 +9,7 @@ From the most recent to the oldest. Unless a date is given, everything dates fro
 - Three previews when a link is sent, in the three languages: the site, a gift (the booth tied with a ribbon) and the photo at a distance (a strip where one half is missing). No name, message or photo appears in them.
 
 **Changed**
+- The Tết song is cleared for the live site: its excerpt ships with the next deployment.
 - Gift and distance links carry the sender's language: `/fr/gift#t=…`, `/en/duo#d=…`. Links already sent still open.
 - The home address becomes `/fr` or `/en` in those languages, so that copying it gives the right preview.
 

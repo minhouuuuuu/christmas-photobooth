@@ -52,7 +52,7 @@ During the Tết season, the caption counts the last sixty days, then the first 
 
 ### The music
 
-`MUSIC`, in `src/config.ts`, turns it on or off. The live site only plays the song if `RIGHTS_CONFIRMED` is `true` in `src/lib/audio/tracks.ts` and if the excerpt is no longer kept out by `.vercelignore`.
+`MUSIC`, in `src/config.ts`, turns it on or off. The live site only plays the song if `RIGHTS_CONFIRMED` is `true` in `src/lib/audio/tracks.ts` and if `.vercelignore` lets the excerpt through, which is the case today.
 
 The song is not in the repository. Without it, the session runs with a beat in its place. To add one, on macOS:
 
@@ -122,7 +122,7 @@ The site is deployed on Vercel from a computer where the music excerpt is presen
 pnpm dlx vercel deploy --prod
 ```
 
-`.vercelignore` holds back the full song. It also holds back the excerpt and the lyrics as long as the music is off the live site.
+`.vercelignore` holds back the full song. It also holds back the lyrics and the excerpts of former songs. Only `excerpt.m4a` ships.
 
 A push to GitHub publishes nothing: `vercel.json` turns off automatic deployments, which would put a version without music online. The site therefore only changes through the command above.
 
