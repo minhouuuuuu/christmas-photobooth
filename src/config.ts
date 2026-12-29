@@ -1,14 +1,14 @@
-export type Saison = 'tet' | 'noel';
-/** L'habillage en cours : cabine, cadres, stickers, fonds, légende. Le reste du catalogue garde les deux saisons, on revient à Noël en changeant ce mot. */
-export const SAISON = 'tet' as Saison;
-/** Vrai pour ce qui sert toute l'année et pour ce qui est de la saison en cours. */
-export const deSaison = (x: { saison?: Saison }) => !x.saison || x.saison === SAISON;
-export const APP_NAME = { tet: 'Tết Photobooth', noel: 'Christmas Photobooth' }[SAISON];
-/** Début du nom des fichiers enregistrés. */
-export const FICHIER = { tet: 'tet-photobooth', noel: 'christmas-photobooth' }[SAISON];
-/** La musique de la séance : le morceau, ses paroles, et le choix d'un fichier à soi. À `false`, la séance garde ses huit poses au minuteur et rien d'autre ne change. */
-export const MUSIQUE: boolean = true;
-export const CREDIT = { nom: 'Nguyen Minh', url: 'https://nguyen-minh.dev' } as const;
-export const INSTAGRAM = { profil: 'https://www.instagram.com/nguyen__minh/', message: 'https://ig.me/m/nguyen__minh' } as const;
-/** Où mènent les boutons de la présentation. */
-export const LIENS = { portfolio: { vi: CREDIT.url, en: CREDIT.url, fr: `${CREDIT.url}/fr` }, linkedin: 'https://www.linkedin.com/in/nguyen-minh-dev', github: 'https://github.com/minhouuuuuu', instagram: INSTAGRAM.profil } as const;
+export type Season = 'tet' | 'christmas';
+/** The current dressing: booth, frames, stickers, backgrounds, caption. The rest of the catalogue keeps both seasons, going back to Christmas means changing this word. */
+export const SEASON = 'tet' as Season;
+/** True for what serves all year round and for what belongs to the current season. */
+export const inSeason = (x: { season?: Season }) => !x.season || x.season === SEASON;
+export const APP_NAME = { tet: 'Tết Photobooth', christmas: 'Christmas Photobooth' }[SEASON];
+/** Start of the names of saved files. */
+export const FILE_NAME = { tet: 'tet-photobooth', christmas: 'christmas-photobooth' }[SEASON];
+/** The music of the session: the song, its lyrics, and picking one's own file. When `false`, the session keeps its eight timed poses and nothing else changes. */
+export const MUSIC: boolean = true;
+export const CREDIT = { name: 'Nguyen Minh', url: 'https://nguyen-minh.dev' } as const;
+export const INSTAGRAM = { profile: 'https://www.instagram.com/nguyen__minh/', message: 'https://ig.me/m/nguyen__minh' } as const;
+/** Where the buttons of the about page lead. */
+export const LINKS = { portfolio: { vi: CREDIT.url, en: CREDIT.url, fr: `${CREDIT.url}/fr` }, linkedin: 'https://www.linkedin.com/in/nguyen-minh-dev', github: 'https://github.com/minhouuuuuu', instagram: INSTAGRAM.profile } as const;

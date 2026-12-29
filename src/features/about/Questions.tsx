@@ -2,41 +2,41 @@
 import { ChevronDown } from 'lucide-react';
 import { useLocale } from 'next-intl';
 import { useId, useLayoutEffect, useRef, useState } from 'react';
-import { Pilules } from '@/components/Pilules';
-import { MUSIQUE } from '@/config';
-import questions from '@/contenu/questions.json';
-import type { Langue } from '@/lib/preferences';
+import { Pills } from '@/components/Pills';
+import { MUSIC } from '@/config';
+import questions from '@/content/questions.json';
+import type { Lang } from '@/lib/preferences';
 
-const COURBE = 'cubic-bezier(.32, .72, 0, 1)', DUREE = 320;
+const EASE = 'cubic-bezier(.32, .72, 0, 1)', DURATION = 320;
 /**
- * Une réponse à la fois. Les questions du dessous glissent et la découvrent, ou la recouvrent : rien ne change de taille pendant le mouvement.
- * `sortante` : la réponse qu'on referme, laissée sous les questions le temps qu'elles reviennent.
+ * One answer at a time. The questions below slide and uncover it, or cover it again: nothing changes size during the movement.
+ * `leaving`: the answer being closed, left under the questions until they come back.
  */
 export function Questions() {
-  const langue = useLocale() as Langue, id = useId(), liste = useRef<HTMLDivElement>(null), [ouverte, setOuverte] = useState<string | null>(null), [sortante, setSortante] = useState<string | null>(null), avant = useRef<Map<string, number> | null>(null);
-  const rangs = () => [...liste.current!.querySelectorAll<HTMLElement>('[data-rang]')];
+  const lang = useLocale() as Lang, id = useId(), list = useRef<HTMLDivElement>(null), [open, setOpen] = useState<string | null>(null), [leaving, setLeaving] = useState<string | null>(null), before = useRef<Map<string, number> | null>(null);
+  const rows = () => [...list.current!.querySelectorAll<HTMLElement>('[data-rank]')];
 
-  function basculer(x: string) {
-    avant.current = new Map(rangs().map((e) => [e.dataset.rang!, e.getBoundingClientRect().top])); setSortante(ouverte); setOuverte(ouverte === x ? null : x);
+  function toggle(x: string) {
+    before.current = new Map(rows().map((e) => [e.dataset.rank!, e.getBoundingClientRect().top])); setLeaving(open); setOpen(open === x ? null : x);
   }
   useLayoutEffect(() => {
-    const l = avant.current; avant.current = null; if (!l) return; const doux = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    for (const e of rangs()) {
-      for (const a of e.getAnimations()) a.cancel(); const d = l.get(e.dataset.rang!)! - e.getBoundingClientRect().top; if (doux || Math.abs(d) < 1) continue;
-      e.animate([{ transform: `translateY(${d}px)` }, { transform: 'none' }], { duration: DUREE, easing: COURBE });
+    const l = before.current; before.current = null; if (!l) return; const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    for (const e of rows()) {
+      for (const a of e.getAnimations()) a.cancel(); const d = l.get(e.dataset.rank!)! - e.getBoundingClientRect().top; if (reduced || Math.abs(d) < 1) continue;
+      e.animate([{ transform: `translateY(${d}px)` }, { transform: 'none' }], { duration: DURATION, easing: EASE });
     }
-    const p = ouverte && liste.current!.querySelector('[data-reponse="ouverte"]'); if (p) p.animate([{ opacity: 0 }, { opacity: 1 }], { duration: doux ? 120 : 260, easing: 'ease-out' });
-    const fin = setTimeout(() => setSortante(null), DUREE); return () => clearTimeout(fin);
-  }, [ouverte]);
+    const p = open && list.current!.querySelector('[data-answer="open"]'); if (p) p.animate([{ opacity: 0 }, { opacity: 1 }], { duration: reduced ? 120 : 260, easing: 'ease-out' });
+    const end = setTimeout(() => setLeaving(null), DURATION); return () => clearTimeout(end);
+  }, [open]);
 
   return (
-    <Pilules className="questions"><div ref={liste}>
-      {questions[langue].filter((x) => MUSIQUE || x.id !== 'musique').map((x) => { const oui = ouverte === x.id; return (
-        <div key={x.id} data-rang={x.id} className="question">
-          <h3><button type="button" data-pilule="" aria-expanded={oui} aria-controls={`${id}-${x.id}`} onClick={() => basculer(x.id)}>{x.q}<ChevronDown aria-hidden size={20} strokeWidth={1.75} /></button></h3>
-          <p id={`${id}-${x.id}`} data-reponse={oui ? 'ouverte' : sortante === x.id ? 'sortante' : 'fermee'} hidden={!oui && sortante !== x.id} aria-hidden={!oui}>{x.r}</p>
+    <Pills className="questions"><div ref={list}>
+      {questions[lang].filter((x) => MUSIC || x.id !== 'music').map((x) => { const yes = open === x.id; return (
+        <div key={x.id} data-rank={x.id} className="question">
+          <h3><button type="button" data-pill="" aria-expanded={yes} aria-controls={`${id}-${x.id}`} onClick={() => toggle(x.id)}>{x.q}<ChevronDown aria-hidden size={20} strokeWidth={1.75} /></button></h3>
+          <p id={`${id}-${x.id}`} data-answer={yes ? 'open' : leaving === x.id ? 'leaving' : 'closed'} hidden={!yes && leaving !== x.id} aria-hidden={!yes}>{x.a}</p>
         </div>
       ); })}
-    </div></Pilules>
+    </div></Pills>
   );
 }

@@ -9,8 +9,8 @@
     "lint": "eslint",
     "types": "tsc --noEmit",
     "test": "vitest run",
-    "e2e": "playwright test --grep-invert @rythme && playwright test --grep @rythme --workers=1",
-    "tableaux": "node scripts/tableaux.mjs",
+    "e2e": "playwright test --grep-invert @rhythm && playwright test --grep @rhythm --workers=1",
+    "paintings": "node scripts/paintings.mjs",
     "excerpt": "node scripts/excerpt.mjs"
   },
   "dependencies": {

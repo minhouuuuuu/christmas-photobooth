@@ -1,182 +1,182 @@
 'use client';
-import { ArrowLeft, CircleQuestionMark, Gift, Image as Peinture } from 'lucide-react';
+import { ArrowLeft, CircleQuestionMark, Gift, Image as ImageIcon } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Bouton } from '@/components/Bouton';
-import { ChoisirFond } from '@/components/ChoisirFond';
+import { Button } from '@/components/Button';
+import { ChooseBackground } from '@/components/PickBackground';
 import { Credit } from '@/components/Credit';
-import { FondImporte } from '@/components/Decor';
+import { ImportedBackground } from '@/components/Backdrop';
 import { Grain } from '@/components/Grain';
-import { Petales } from '@/components/Petales';
-import { dejaVu, Prelude } from '@/components/Prelude';
-import { Reglages } from '@/components/Reglages';
-import { Tableau } from '@/components/Tableau';
+import { Petals } from '@/components/Petals';
+import { alreadySeen, Prelude } from '@/components/Prelude';
+import { Settings } from '@/components/Settings';
+import { Painting } from '@/components/Painting';
 import { APP_NAME } from '@/config';
-import { debloquerAudio } from '@/lib/audio/moteur';
-import { decoder, useCadeau } from '@/lib/cadeau';
-import { lienAttendu, quitter, useDuo } from '@/lib/distance/duo';
-import { lireLien, type Lien } from '@/lib/distance/lien';
-import { aller, brancherHistorique, useMachine } from '@/lib/etapes';
-import { fondAccueil, useFonds } from '@/lib/fonds';
-import { TABLEAUX, type TableauId } from '@/lib/paintings';
+import { unlockAudio } from '@/lib/audio/engine';
+import { decode, useGift } from '@/lib/gift';
+import { awaitedLink, quit, useDuo } from '@/lib/distance/duo';
+import { readLink, type Link } from '@/lib/distance/link';
+import { goTo, connectHistory, useMachine } from '@/lib/stages';
+import { homeBackground, useBackgrounds } from '@/lib/backgrounds';
+import { PAINTINGS, type PaintingId } from '@/lib/paintings';
 import { usePreferences } from '@/lib/preferences';
-import { Cabine, type CabineRef } from './booth/Cabine';
-import type { Geometrie } from './booth/geometrie';
-import { cameraSuivante, classer, ouvrirCamera, type CaptureSource, type ErreurCamera } from './capture/camera';
-import { PanneauCamera } from './capture/PanneauCamera';
+import { Booth, type BoothRef } from './booth/Booth';
+import type { Geometry } from './booth/geometry';
+import { nextCamera, classify, openCamera, type CaptureSource, type CameraError } from './capture/camera';
+import { CameraPanel } from './capture/CameraPanel';
 import { Studio } from './capture/Studio';
-import { Offrir } from './dedication/Offrir';
-import { Retour } from './distance/Retour';
-import { Atelier } from './decorate/Atelier';
-import { Fin } from './finish/Fin';
+import { GiftSheet } from './dedication/GiftSheet';
+import { ReturnNotice } from './distance/ReturnNotice';
+import { Editor } from './decorate/Editor';
+import { Finish } from './finish/Finish';
 import { Machine } from './print/Machine';
-import { importer as rangerPhotos } from './review/importer';
-import { Planche } from './review/Planche';
-import { completes, useStudio, vider } from '@/lib/studio';
+import { importPhotos as putAwayPhotos } from './review/importPhotos';
+import { Board } from './review/Board';
+import { allTaken, useStudio, empty } from '@/lib/studio';
 
-const Coulisses = dynamic(() => import('./about/Coulisses').then((m) => m.Coulisses)), Distance = dynamic(() => import('./distance/Distance').then((m) => m.Distance));
-type Couche = { cle: string; url?: string };
+const Backstage = dynamic(() => import('./about/Backstage').then((m) => m.Backstage)), Distance = dynamic(() => import('./distance/Distance').then((m) => m.Distance));
+type Layer = { key: string; url?: string };
 
 export function Experience() {
   const t = useTranslations();
-  const etape = useMachine((s) => s.etape);
-  const tableau = usePreferences((s) => s.tableau), perso = useFonds(fondAccueil);
-  // l'ancien décor reste dessous pendant que le nouveau apparaît
-  const decor: Couche = perso ? { cle: perso.id, url: perso.url } : { cle: tableau }, [couches, setCouches] = useState<Couche[]>([decor]);
-  if (couches[couches.length - 1].cle !== decor.cle) setCouches([couches[couches.length - 1], decor]);
-  // le préchargement laisse la place quand le tableau affiché et la cabine sont peints
-  const [peint, setPeint] = useState<string | null>(null), [cabinePrete, setCabinePrete] = useState(false), [ouvert, setOuvert] = useState(dejaVu), douce = ouvert ? 'entree-douce' : 'opacity-0';
-  const cabinePeinte = useCallback(() => setCabinePrete(true), []), lever = useCallback(() => setOuvert(true), []), tableauPeint = useCallback(() => setPeint(decor.cle), [decor.cle]);
-  const [feuille, setFeuille] = useState<'fond' | 'aide' | null>(null);
-  const duo = useDuo((s) => s.duo), [distance, setDistance] = useState<Lien | 'choix' | 'envoi' | null>(null), [attendu, setAttendu] = useState(false);
-  const [geo, setGeo] = useState<Geometrie | null>(null);
+  const stage = useMachine((s) => s.stage);
+  const painting = usePreferences((s) => s.painting), own = useBackgrounds(homeBackground);
+  // the old backdrop stays underneath while the new one appears
+  const decor: Layer = own ? { key: own.id, url: own.url } : { key: painting }, [layers, setLayers] = useState<Layer[]>([decor]);
+  if (layers[layers.length - 1].key !== decor.key) setLayers([layers[layers.length - 1], decor]);
+  // the preloader makes way once the displayed painting and the booth are painted
+  const [painted, setPainted] = useState<string | null>(null), [boothReady, setBoothReady] = useState(false), [open, setOpen] = useState(alreadySeen), soft = open ? 'soft-in' : 'opacity-0';
+  const boothPainted = useCallback(() => setBoothReady(true), []), raise = useCallback(() => setOpen(true), []), paintingPainted = useCallback(() => setPainted(decor.key), [decor.key]);
+  const [sheet, setSheet] = useState<'background' | 'help' | null>(null);
+  const duo = useDuo((s) => s.duo), [distance, setDistance] = useState<Link | 'choice' | 'send' | null>(null), [expected, setExpected] = useState(false);
+  const [geo, setGeo] = useState<Geometry | null>(null);
   const [camera, setCamera] = useState<CaptureSource | null>(null);
-  const [occupe, setOccupe] = useState<'camera' | 'photos' | null>(null), [refus, setRefus] = useState(0);
-  const [enMouvement, setEnMouvement] = useState(false);
-  const [erreur, setErreur] = useState<ErreurCamera | null>(null);
+  const [busy, setBusy] = useState<'camera' | 'photos' | null>(null), [refusals, setRefusals] = useState(0);
+  const [moving, setMoving] = useState(false);
+  const [error, setError] = useState<CameraError | null>(null);
   const [note, setNote] = useState<string | null>(null);
   const face = useStudio((s) => s.face), film = useStudio((s) => s.film);
-  const cabine = useRef<CabineRef>(null), source = useRef<CaptureSource | null>(null), importer = useRef<HTMLInputElement>(null);
-  const enCours = useRef(false), dedans = useRef(false);
-  const art = TABLEAUX[tableau];
-  const cadeau = useCadeau((s) => s.cadeau), [offrir, setOffrir] = useState(false), enseigne = cadeau ? t('giftSign', { nom: cadeau.nom }) : APP_NAME;
+  const booth = useRef<BoothRef>(null), source = useRef<CaptureSource | null>(null), importPhotos = useRef<HTMLInputElement>(null);
+  const running = useRef(false), inside = useRef(false);
+  const art = PAINTINGS[painting];
+  const gift = useGift((s) => s.gift), [giving, setGiving] = useState(false), sign = gift ? t('giftSign', { name: gift.name }) : APP_NAME;
 
-  const poserCamera = useCallback((s: CaptureSource | null) => { if (source.current !== s) source.current?.fermer(); source.current = s; setCamera(s); }, []);
+  const applyCamera = useCallback((s: CaptureSource | null) => { if (source.current !== s) source.current?.close(); source.current = s; setCamera(s); }, []);
 
-  const ouvrir = useCallback(async () => {
-    poserCamera(null);                                     // certains téléphones n'ouvrent qu'une caméra à la fois
-    const { face, appareil } = useStudio.getState(); poserCamera(await ouvrirCamera(face, () => { poserCamera(null); setErreur('coupee'); }, appareil));
-  }, [poserCamera]);
+  const startCamera = useCallback(async () => {
+    applyCamera(null);                                     // some phones only open one camera at a time
+    const { face, device } = useStudio.getState(); applyCamera(await openCamera(face, () => { applyCamera(null); setError('lost'); }, device));
+  }, [applyCamera]);
 
-  const entrer = useCallback(async () => {
-    if (enCours.current) return;
-    enCours.current = true; setOccupe('camera'); setErreur(null); setNote(null); debloquerAudio();
+  const enter = useCallback(async () => {
+    if (running.current) return;
+    running.current = true; setBusy('camera'); setError(null); setNote(null); unlockAudio();
     try {
-      await ouvrir();
-      if (useMachine.getState().etape !== 'booth') aller('booth');
-      if (!dedans.current) { dedans.current = true; setEnMouvement(true); await cabine.current?.entrer(); }
+      await startCamera();
+      if (useMachine.getState().stage !== 'booth') goTo('booth');
+      if (!inside.current) { inside.current = true; setMoving(true); await booth.current?.enter(); }
     } catch (e) {
-      poserCamera(null); setErreur(classer(e)); setRefus((n) => n + 1);
-      if (useMachine.getState().etape === 'booth' && !dedans.current) history.back();
-    } finally { enCours.current = false; setOccupe(null); setEnMouvement(false); }
-  }, [ouvrir, poserCamera]);
+      applyCamera(null); setError(classify(e)); setRefusals((n) => n + 1);
+      if (useMachine.getState().stage === 'booth' && !inside.current) history.back();
+    } finally { running.current = false; setBusy(null); setMoving(false); }
+  }, [startCamera, applyCamera]);
 
-  useEffect(() => brancherHistorique(), []);
-  // le lien cadeau : lu à l'ouverture, et si on en colle un autre dans le même onglet
+  useEffect(() => connectHistory(), []);
+  // the gift link: read on opening, and again if another one is pasted in the same tab
   useEffect(() => {
-    const lire = () => { const c = decoder(location.hash); useCadeau.setState({ cadeau: c }); if (c) usePreferences.getState().changer({ tableau: c.tableau, choisi: true }); };
-    const ouvrir = () => { lire(); setDistance(lireLien(location.hash)); setAttendu(!!lienAttendu()); };
-    ouvrir(); addEventListener('hashchange', ouvrir); return () => removeEventListener('hashchange', ouvrir);
+    const read = () => { const c = decode(location.hash); useGift.setState({ gift: c }); if (c) usePreferences.getState().change({ painting: c.painting, chosen: true }); };
+    const startCamera = () => { read(); setDistance(readLink(location.hash)); setExpected(!!awaitedLink()); };
+    startCamera(); addEventListener('hashchange', startCamera); return () => removeEventListener('hashchange', startCamera);
   }, []);
-  useEffect(() => useMachine.subscribe(({ etape: e }) => {
-    if (e === 'home' && dedans.current) {
-      dedans.current = false; setErreur(null); setEnMouvement(true);
-      void cabine.current?.sortir().then(() => { if (!dedans.current) { poserCamera(null); setEnMouvement(false); } });
-    } else if (e === 'booth' && !source.current) void entrer();       // retour, ou bouton « suivant »
-    else if (e === 'print') poserCamera(null);
-    if (e !== 'home' && e !== 'booth' && !completes(useStudio.getState().photos, useStudio.getState().format)) queueMicrotask(() => useMachine.getState().poser('home'));
-    // revenir à l'accueil n'efface que ce qui est déjà enregistré
-    if (e === 'home' && useStudio.getState().sauvee) { vider(); quitter(); }
-    if (e === 'home') setAttendu(!!lienAttendu());
-  }), [entrer, poserCamera]);
-  // caméra avant, arrière ou suivante : on rouvre le flux sans quitter la cabine
-  const changerCamera = useCallback(async () => {
-    const s = source.current, { face, regler } = useStudio.getState(); if (!s || enCours.current) return true;
-    const x = await cameraSuivante(s.flux, face).catch(() => null); if (!x) return false;
-    enCours.current = true; regler(x); try { await ouvrir(); } catch (e) { poserCamera(null); setErreur(classer(e)); } finally { enCours.current = false; } return true;
-  }, [ouvrir, poserCamera]);
-  useEffect(() => () => source.current?.fermer(), []);
+  useEffect(() => useMachine.subscribe(({ stage: e }) => {
+    if (e === 'home' && inside.current) {
+      inside.current = false; setError(null); setMoving(true);
+      void booth.current?.leave().then(() => { if (!inside.current) { applyCamera(null); setMoving(false); } });
+    } else if (e === 'booth' && !source.current) void enter();       // back, or the “next” button
+    else if (e === 'print') applyCamera(null);
+    if (e !== 'home' && e !== 'booth' && !allTaken(useStudio.getState().photos, useStudio.getState().format)) queueMicrotask(() => useMachine.getState().put('home'));
+    // going back home only erases what is already saved
+    if (e === 'home' && useStudio.getState().saved) { empty(); quit(); }
+    if (e === 'home') setExpected(!!awaitedLink());
+  }), [enter, applyCamera]);
+  // front, rear or next camera: the stream is reopened without leaving the booth
+  const changeCamera = useCallback(async () => {
+    const s = source.current, { face, update } = useStudio.getState(); if (!s || running.current) return true;
+    const x = await nextCamera(s.stream, face).catch(() => null); if (!x) return false;
+    running.current = true; update(x); try { await startCamera(); } catch (e) { applyCamera(null); setError(classify(e)); } finally { running.current = false; } return true;
+  }, [startCamera, applyCamera]);
+  useEffect(() => () => source.current?.close(), []);
 
-  async function recevoir(f: File[]) {
+  async function receive(f: File[]) {
     if (!f.length) return;
-    setOccupe('photos'); debloquerAudio(); quitter();
-    const { lues, ratees, gardees } = await rangerPhotos(f, etape !== 'home');
-    setOccupe(null); setNote([ratees && t('importFailed', { n: ratees }), lues > gardees && t('importExtra', { n: gardees })].filter(Boolean).join('. ') || null);
-    if (lues) { setErreur(null); aller('review'); }
+    setBusy('photos'); unlockAudio(); quit();
+    const { loaded, failed, kept } = await putAwayPhotos(f, stage !== 'home');
+    setBusy(null); setNote([failed && t('importFailed', { n: failed }), loaded > kept && t('importExtra', { n: kept })].filter(Boolean).join('. ') || null);
+    if (loaded) { setError(null); goTo('review'); }
   }
-  // une séance à distance déjà commencée se reprend ; sans photo, « entrer » veut dire seul
-  const seul = () => { if (useDuo.getState().duo && !useStudio.getState().photos.some(Boolean)) { quitter(); vider(); } void entrer(); };
-  const accueil = etape === 'home' && !enMouvement;
+  // a distance session already under way is resumed; without photos, “enter” means alone
+  const alone = () => { if (useDuo.getState().duo && !useStudio.getState().photos.some(Boolean)) { quit(); empty(); } void enter(); };
+  const home = stage === 'home' && !moving;
 
   return (
-    <main data-etape={etape} className="relative h-svh overflow-hidden bg-encre" style={{ '--accent': art.accent } as React.CSSProperties}>
-      <h1 className="sr-only">{enseigne}</h1>
-      {couches.map((c, i) => { const entre = i ? 'fondu-tableau' : ''; return c.url ? <FondImporte key={c.cle} url={c.url} className={entre} /> : <Tableau key={c.cle} id={c.cle as TableauId} className={entre} surPret={c.cle === decor.cle ? tableauPeint : undefined} />; })}
-      {(etape === 'home' || etape === 'booth') && <Petales plan="fond" actif={accueil && ouvert} />}
-      <Cabine ref={cabine} flux={camera?.flux ?? null} miroir={face === 'user'} moitie={duo && duo.role !== 'fini' ? duo.cote : null} film={film} enseigne={enseigne} actif={etape === 'home' || etape === 'booth'} surGeometrie={setGeo} surPret={cabinePeinte} />
-      <Grain trou={etape === 'booth' && !enMouvement && geo ? { x: geo.cible.x + geo.cible.e, y: geo.cible.y + geo.cible.e, w: geo.cible.w - 2 * geo.cible.e, h: geo.cible.h - 2 * geo.cible.e } : undefined} />
+    <main data-stage={stage} className="relative h-svh overflow-hidden bg-ink" style={{ '--accent': art.accent } as React.CSSProperties}>
+      <h1 className="sr-only">{sign}</h1>
+      {layers.map((c, i) => { const entering = i ? 'painting-fade' : ''; return c.url ? <ImportedBackground key={c.key} url={c.url} className={entering} /> : <Painting key={c.key} id={c.key as PaintingId} className={entering} onReady={c.key === decor.key ? paintingPainted : undefined} />; })}
+      {(stage === 'home' || stage === 'booth') && <Petals plan="background" active={home && open} />}
+      <Booth ref={booth} stream={camera?.stream ?? null} mirror={face === 'user'} half={duo && duo.role !== 'done' ? duo.side : null} film={film} sign={sign} active={stage === 'home' || stage === 'booth'} onGeometry={setGeo} onReady={boothPainted} />
+      <Grain hole={stage === 'booth' && !moving && geo ? { x: geo.target.x + geo.target.e, y: geo.target.y + geo.target.e, w: geo.target.w - 2 * geo.target.e, h: geo.target.h - 2 * geo.target.e } : undefined} />
 
-      {(etape === 'home' || etape === 'booth') && <Petales plan="devant" actif={accueil && ouvert} />}
-      {accueil && geo && (
-        <div data-foyer className={`absolute flex -translate-x-1/2 flex-col items-center gap-2 ${douce}`} style={{ left: geo.bouton.x, top: geo.bouton.y }}>
-          <div className="grid gap-2"><Bouton variante="inverse" occupe={occupe !== null} onClick={seul}>{t('enter')}</Bouton><Bouton variante="papier" className="!px-5" onClick={() => setDistance('choix')}>{t(attendu ? 'apartPending' : 'apart')}</Bouton></div>
-          <Bouton variante="discret" className="sur-sombre ombre-texte" onClick={() => importer.current?.click()}>{t('upload')}</Bouton>
-          {occupe === 'camera' && <p role="status" className="etiquette tarde">{t('camAsk')}</p>}
-          {note && <p role="alert" className="etiquette">{note}</p>}
-          {cadeau?.message && <p className="etiquette text-center">{t('giftHint')}</p>}
-          <input ref={importer} type="file" accept="image/*,.heic,.heif" multiple hidden onChange={(e) => { void recevoir([...(e.target.files ?? [])]); e.target.value = ''; }} />
+      {(stage === 'home' || stage === 'booth') && <Petals plan="front" active={home && open} />}
+      {home && geo && (
+        <div data-focus className={`absolute flex -translate-x-1/2 flex-col items-center gap-2 ${soft}`} style={{ left: geo.button.x, top: geo.button.y }}>
+          <div className="grid gap-2"><Button variant="inverse" busy={busy !== null} onClick={alone}>{t('enter')}</Button><Button variant="paper" className="!px-5" onClick={() => setDistance('choice')}>{t(expected ? 'apartPending' : 'apart')}</Button></div>
+          <Button variant="quiet" className="on-dark shaded-text" onClick={() => importPhotos.current?.click()}>{t('upload')}</Button>
+          {busy === 'camera' && <p role="status" className="tag late">{t('camAsk')}</p>}
+          {note && <p role="alert" className="tag">{note}</p>}
+          {gift?.message && <p className="tag text-center">{t('giftHint')}</p>}
+          <input ref={importPhotos} type="file" accept="image/*,.heic,.heif" multiple hidden onChange={(e) => { void receive([...(e.target.files ?? [])]); e.target.value = ''; }} />
         </div>
       )}
 
-      {etape === 'review' && <Planche note={note} surEnvoyer={() => setDistance('envoi')} />}
-      {etape === 'print' && <Machine />}
-      {etape === 'decorate' && <Atelier />}
-      {etape === 'finish' && <Fin />}
+      {stage === 'review' && <Board note={note} onSend={() => setDistance('send')} />}
+      {stage === 'print' && <Machine />}
+      {stage === 'decorate' && <Editor />}
+      {stage === 'finish' && <Finish />}
 
-      <div className={`fixe-reglages absolute right-[max(12px,env(safe-area-inset-right))] top-[max(12px,env(safe-area-inset-top))] ${douce}`}><Reglages /></div>
+      <div className={`fixed-settings absolute right-[max(12px,env(safe-area-inset-right))] top-[max(12px,env(safe-area-inset-top))] ${soft}`}><Settings /></div>
 
-      {accueil && <button type="button" onClick={() => setOffrir(true)} className={`etiquette etiquette-action absolute left-[max(12px,env(safe-area-inset-left))] top-[max(12px,env(safe-area-inset-top))] ${douce}`}><Gift aria-hidden size={16} strokeWidth={1.5} />{t('gift')}</button>}
-      {offrir && <Offrir tableau={tableau} surFermer={() => setOffrir(false)} />}
+      {home && <button type="button" onClick={() => setGiving(true)} className={`tag tag-action absolute left-[max(12px,env(safe-area-inset-left))] top-[max(12px,env(safe-area-inset-top))] ${soft}`}><Gift aria-hidden size={16} strokeWidth={1.5} />{t('gift')}</button>}
+      {giving && <GiftSheet painting={painting} onClose={() => setGiving(false)} />}
 
-      {distance && ouvert && <Distance key={typeof distance === 'string' ? distance : distance.id} depart={distance} surEntrer={entrer} surVoir={() => aller('review')} surFermer={() => { setDistance(null); setAttendu(!!lienAttendu()); }} />}
-      {etape !== 'home' && etape !== 'booth' && <Retour />}
+      {distance && open && <Distance key={typeof distance === 'string' ? distance : distance.id} initial={distance} onEnter={enter} onView={() => goTo('review')} onClose={() => { setDistance(null); setExpected(!!awaitedLink()); }} />}
+      {stage !== 'home' && stage !== 'booth' && <ReturnNotice />}
 
-      {feuille === 'fond' && <ChoisirFond surFermer={() => setFeuille(null)} />}
-      {feuille === 'aide' && <Coulisses depart="help" surFermer={() => setFeuille(null)} />}
+      {sheet === 'background' && <ChooseBackground onClose={() => setSheet(null)} />}
+      {sheet === 'help' && <Backstage initial="help" onClose={() => setSheet(null)} />}
 
-      {accueil && (
-        <footer className={`absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-3 pb-[max(12px,env(safe-area-inset-bottom))] sm:p-4 ${douce}`}>
+      {home && (
+        <footer className={`absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-3 pb-[max(12px,env(safe-area-inset-bottom))] sm:p-4 ${soft}`}>
           <div className="flex shrink-0 items-end gap-2 max-sm:w-full max-sm:items-center max-sm:justify-between">
             <Credit className="flex min-h-11 items-center gap-1 whitespace-nowrap" />
-            <button type="button" onClick={() => setFeuille('aide')} aria-label={t('help')} title={t('help')} className="etiquette etiquette-action !px-0 sm:!px-4"><CircleQuestionMark aria-hidden size={18} strokeWidth={1.5} /><span className="max-sm:hidden">{t('help')}</span></button>
-            <button type="button" onClick={() => setFeuille('fond')} className="etiquette etiquette-action whitespace-nowrap"><Peinture aria-hidden size={16} strokeWidth={1.5} />{t('swapPainting')}</button>
+            <button type="button" onClick={() => setSheet('help')} aria-label={t('help')} title={t('help')} className="tag tag-action !px-0 sm:!px-4"><CircleQuestionMark aria-hidden size={18} strokeWidth={1.5} /><span className="max-sm:hidden">{t('help')}</span></button>
+            <button type="button" onClick={() => setSheet('background')} className="tag tag-action whitespace-nowrap"><ImageIcon aria-hidden size={16} strokeWidth={1.5} />{t('swapPainting')}</button>
           </div>
-          {!perso && <p className="etiquette flex min-h-11 max-w-80 items-center lg:max-w-100 max-sm:hidden"><span>{art.artiste}, <i>{art.titre}</i>, {art.date}</span></p>}
+          {!own && <p className="tag flex min-h-11 max-w-80 items-center lg:max-w-100 max-sm:hidden"><span>{art.artist}, <i>{art.title}</i>, {art.date}</span></p>}
         </footer>
       )}
 
-      {etape !== 'home' && !enMouvement && (
-        <button type="button" aria-label={t('back')} onClick={() => history.back()} className="fixe-retour etiquette etiquette-action absolute left-[max(12px,env(safe-area-inset-left))] top-[max(12px,env(safe-area-inset-top))] !p-0"><ArrowLeft aria-hidden size={20} strokeWidth={1.5} /></button>
+      {stage !== 'home' && !moving && (
+        <button type="button" aria-label={t('back')} onClick={() => history.back()} className="fixed-back tag tag-action absolute left-[max(12px,env(safe-area-inset-left))] top-[max(12px,env(safe-area-inset-top))] !p-0"><ArrowLeft aria-hidden size={20} strokeWidth={1.5} /></button>
       )}
-      {etape === 'booth' && !enMouvement && geo && (
+      {stage === 'booth' && !moving && geo && (
         <>
-          <Studio geo={geo} pret={camera !== null} prendre={() => cabine.current?.photographier() ?? null} apercevoir={() => cabine.current?.apercevoir() ?? null} changerCamera={changerCamera} />
+          <Studio geo={geo} ready={camera !== null} take={() => booth.current?.shoot() ?? null} glimpse={() => booth.current?.glimpse() ?? null} changeCamera={changeCamera} />
         </>
       )}
 
-      {erreur && <PanneauCamera erreur={erreur} insiste={refus > 1} surReessai={entrer} surFichiers={recevoir} surFermer={() => setErreur(null)} />}
-      <Prelude pret={cabinePrete && (perso !== null || peint === decor.cle)} surDepart={lever} />
+      {error && <CameraPanel error={error} insist={refusals > 1} onRetry={enter} onFiles={receive} onClose={() => setError(null)} />}
+      <Prelude ready={boothReady && (own !== null || painted === decor.key)} onLeave={raise} />
     </main>
   );
 }

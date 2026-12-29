@@ -1,31 +1,31 @@
 :root {
-  --encre: #26281D;      /* texte, remplace le noir */
-  --papier: #F3F5EC;     /* surfaces */
-  --nuage: #D9DCC8;      /* surfaces secondaires, séparateurs */
-  --feuillage: #3F4A34;  /* bois laqué */
-  /* ce qui suit la saison, voir SAISON dans src/config.ts */
-  --enseigne: #4A241A;   /* laque cánh gián */
-  --tuile-sombre: #6B3A2E;
-  --fond-prelude: radial-gradient(circle at 50% 46%, #7E1D14, #4A241A 50%, #2E130D 85%);
-  --dahlia: #9A2F22;     /* action principale, rideau */
-  --seine: #326384;      /* liens, sélection, focus */
-  --canot: #C4552F;      /* rare, jamais en petit texte */
-  --ampoule: #FFE2A6;    /* lumière chaude */
+  --ink: #26281D;      /* text, replaces black */
+  --paper: #F3F5EC;     /* surfaces */
+  --cloud: #D9DCC8;      /* secondary surfaces, separators */
+  --foliage: #3F4A34;  /* lacquered wood */
+  /* what follows depends on the season, see SEASON in src/config.ts */
+  --sign: #4A241A;   /* cánh gián lacquer */
+  --tile-dark: #6B3A2E;
+  --prelude-background: radial-gradient(circle at 50% 46%, #7E1D14, #4A241A 50%, #2E130D 85%);
+  --dahlia: #9A2F22;     /* main action, curtain */
+  --seine: #326384;      /* links, selection, focus */
+  --rust: #C4552F;      /* rare, never in small text */
+  --bulb: #FFE2A6;    /* warm light */
 
-  /* San Francisco, telle que l'appareil la fournit : sa licence interdit de la servir depuis un site. Lue aussi par src/lib/police.ts, pour les toiles */
-  --police: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+  /* San Francisco, as the device provides it: its licence forbids serving it from a site. Also read by src/lib/font.ts, for the canvases */
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
 
   --t-13: .8125rem; --t-16: 1rem; --t-20: 1.25rem; --t-24: 1.5rem; --t-28: 1.75rem; --t-40: 2.5rem; --t-56: 3.5rem;
-  --e-4: 4px; --e-8: 8px; --e-12: 12px; --e-16: 16px; --e-24: 24px; --e-40: 40px; --e-64: 64px;
-  /* le papier et les photos ont des angles vifs ; ce qui se touche est arrondi, selon sa taille */
-  --rayon: 14px; --rayon-tuile: 18px; --rayon-panneau: 26px; --bouton: 50px;
-  --trait: color-mix(in srgb, var(--encre), transparent 76%);          /* contour au repos */
-  --trait-fort: color-mix(in srgb, var(--encre), transparent 40%);     /* contour survolé */
-  --tuile: #ECEBE1;
-  --bas: env(safe-area-inset-bottom, 0px);                                /* lu aussi par useEcran */
+  --s-4: 4px; --s-8: 8px; --s-12: 12px; --s-16: 16px; --s-24: 24px; --s-40: 40px; --s-64: 64px;
+  /* paper and photos have sharp corners; what can be touched is rounded, according to its size */
+  --radius: 14px; --radius-tile: 18px; --radius-panel: 26px; --btn-height: 50px;
+  --stroke: color-mix(in srgb, var(--ink), transparent 76%);          /* outline at rest */
+  --stroke-strong: color-mix(in srgb, var(--ink), transparent 40%);     /* outline when hovered */
+  --tile: #ECEBE1;
+  --bottom: env(safe-area-inset-bottom, 0px);                                /* also read by useScreen */
 
-  --courbe: cubic-bezier(.2, .7, .2, 1);
-  --rapide: 220ms; --fort: 900ms;
+  --ease: cubic-bezier(.2, .7, .2, 1);
+  --fast: 220ms; --slow: 900ms;
 }
-:root[data-saison="noel"] { --enseigne: var(--feuillage); --tuile-sombre: #55604A; --fond-prelude: radial-gradient(circle at 50% 46%, #54402C, #2A2016 46%, #17120C 82%); }
-@media (prefers-reduced-motion: reduce) { :root { --rapide: 150ms; --fort: 150ms; } }
+:root[data-season="christmas"] { --sign: var(--foliage); --tile-dark: #55604A; --prelude-background: radial-gradient(circle at 50% 46%, #54402C, #2A2016 46%, #17120C 82%); }
+@media (prefers-reduced-motion: reduce) { :root { --fast: 150ms; --slow: 150ms; } }

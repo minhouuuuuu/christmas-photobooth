@@ -1,71 +1,71 @@
 import { create } from 'zustand';
-import { enBlob } from '@/lib/encoder';
+import { toBlobAsync } from '@/lib/encoder';
 import type { FilmId } from '@/lib/film/presets';
-import { MODE_DEPART, nouvellePhoto, useStudio } from '@/lib/studio';
-import { idValable, lireLien, nouveauLien, type Lien } from './lien';
-import { assembler, enFace, extraire, MOITIE } from './moities';
-import { chiffrer, deballer, dechiffrer, emballer, POIDS_MAX, POSES, type Cote, type Paquet, type Part } from './paquet';
+import { START_MODE, newPhoto, useStudio } from '@/lib/studio';
+import { isValidId, readLink, newLink, type Link } from './link';
+import { joinHalves, opposite, extract, HALF } from './halves';
+import { encrypt, unpack, decrypt, pack, WEIGHT_MAX, POSES, type Side, type Packet, type Part } from './packet';
 
 /**
- * Deux personnes loin l'une de l'autre : chacune prend sa moitié des photos.
- * `premier` commence et reçoit un lien, `second` l'ouvre et complète, `fini` regarde les photos réunies.
+ * Two people far from each other: each takes their half of the photos.
+ * `first` begins and gets a link, `second` opens it and completes, `done` looks at the joined photos.
  */
-export type Duo = { role: 'premier' | 'second' | 'fini'; cote: Cote; autres: HTMLCanvasElement[]; lien: Lien | null };
-/** `envoi` : où en est le retour des photos complètes vers la première personne. */
-export const useDuo = create<{ duo: Duo | null; envoi: 'encours' | 'fait' | 'echec' | null }>(() => ({ duo: null, envoi: null }));
+export type Duo = { role: 'first' | 'second' | 'done'; side: Side; others: HTMLCanvasElement[]; link: Link | null };
+/** `sending`: where the return of the complete photos to the first person stands. */
+export const useDuo = create<{ duo: Duo | null; sending: 'sending' | 'sent' | 'failed' | null }>(() => ({ duo: null, sending: null }));
 
-export const commencer = (cote: Cote) => { useStudio.setState({ format: 'pair4', mode: MODE_DEPART, piste: null, photos: [], cibles: null, auto: false, sauvee: false }); useDuo.setState({ duo: { role: 'premier', cote, autres: [], lien: null }, envoi: null }); };
-export const quitter = () => useDuo.setState({ duo: null, envoi: null });
-/** L'autre moitié de la pose `k`. Une photo déjà prise porte la sienne : elle a pu changer de place sur la planche. */
-export function moitieEnFace(k: number): HTMLCanvasElement | null {
-  const { duo } = useDuo.getState(), deja = useStudio.getState().photos[k]; if (duo?.role !== 'second') return null; return deja ? extraire(deja.image, enFace(duo.cote)) : (duo.autres[k] ?? null);
+export const beginDuo = (side: Side) => { useStudio.setState({ format: 'pair4', mode: START_MODE, track: null, photos: [], targets: null, auto: false, saved: false }); useDuo.setState({ duo: { role: 'first', side, others: [], link: null }, sending: null }); };
+export const quit = () => useDuo.setState({ duo: null, sending: null });
+/** The other half of pose `k`. A photo already taken carries its own: it may have changed place on the board. */
+export function otherHalf(k: number): HTMLCanvasElement | null {
+  const { duo } = useDuo.getState(), already = useStudio.getState().photos[k]; if (duo?.role !== 'second') return null; return already ? extract(already.image, opposite(duo.side)) : (duo.others[k] ?? null);
 }
-export const completer = (moi: HTMLCanvasElement, k: number) => { const { duo } = useDuo.getState(); return duo ? assembler(moi, moitieEnFace(k), duo.cote) : moi; };
+export const completeHalf = (mine: HTMLCanvasElement, k: number) => { const { duo } = useDuo.getState(); return duo ? joinHalves(mine, otherHalf(k), duo.side) : mine; };
 
-// ---------- le lien qu'on attend, gardé sur l'appareil de la première personne ----------
-const CLE = 'photobooth-duo';
-export function lienAttendu(): Lien | null { try { const l = lireLien(localStorage.getItem(CLE) ?? ''); return l && idValable(l.id) ? l : null; } catch { return null; } }
-export const attendre = (l: Lien | null) => { try { if (l) localStorage.setItem(CLE, `#d=${l.id}.${l.cle}`); else localStorage.removeItem(CLE); } catch { /* navigation privée : le lien reste dans la conversation */ } };
+// ---------- the link we are waiting for, kept on the first person's device ----------
+const KEY = 'photobooth-duo';
+export function awaitedLink(): Link | null { try { const l = readLink(localStorage.getItem(KEY) ?? ''); return l && isValidId(l.id) ? l : null; } catch { return null; } }
+export const setAwaitedLink = (l: Link | null) => { try { if (l) localStorage.setItem(KEY, `#d=${l.id}.${l.key}`); else localStorage.removeItem(KEY); } catch { /* private browsing: the link stays in the conversation */ } };
 
-// ---------- le réseau ----------
-const adresse = (l: Lien, part: Part) => `/api/duo/${l.id}/${part}`;
-async function envoyer(l: Lien, part: Part, images: HTMLCanvasElement[], film: FilmId, cote: Cote) {
-  let corps: Uint8Array<ArrayBuffer> | null = null;
+// ---------- the network ----------
+const address = (l: Link, part: Part) => `/api/duo/${l.id}/${part}`;
+async function send(l: Link, part: Part, images: HTMLCanvasElement[], film: FilmId, side: Side) {
+  let body: Uint8Array<ArrayBuffer> | null = null;
   for (const q of [0.88, 0.75, 0.6]) {
-    const photos: Uint8Array<ArrayBuffer>[] = []; for (const c of images) photos.push(new Uint8Array(await (await enBlob(c, 'image/jpeg', q)).arrayBuffer()));
-    corps = await chiffrer(emballer({ film, cote, photos }), l, part); if (corps.length <= POIDS_MAX) break;
+    const photos: Uint8Array<ArrayBuffer>[] = []; for (const c of images) photos.push(new Uint8Array(await (await toBlobAsync(c, 'image/jpeg', q)).arrayBuffer()));
+    body = await encrypt(pack({ film, side, photos }), l, part); if (body.length <= WEIGHT_MAX) break;
   }
-  const r = await fetch(adresse(l, part), { method: 'PUT', headers: { 'content-type': 'application/octet-stream' }, body: corps }); if (!r.ok) throw new Error(String(r.status));
+  const r = await fetch(address(l, part), { method: 'PUT', headers: { 'content-type': 'application/octet-stream' }, body: body }); if (!r.ok) throw new Error(String(r.status));
 }
-/** Envoie les moitiés de la première personne, et rend le lien à partager. */
-export async function envoyerMoities(): Promise<Lien> {
-  const { duo } = useDuo.getState(), { photos, film } = useStudio.getState(); if (duo?.role !== 'premier') throw new Error('duo'); if (duo.lien) return duo.lien;
-  const lien = nouveauLien(); await envoyer(lien, 'a', photos.map((p) => extraire(p!.image, duo.cote)), film, duo.cote);
-  attendre(lien); useDuo.setState({ duo: { ...duo, lien } }); useStudio.setState({ sauvee: true }); return lien;
+/** Sends the first person's halves, and returns the link to share. */
+export async function sendHalves(): Promise<Link> {
+  const { duo } = useDuo.getState(), { photos, film } = useStudio.getState(); if (duo?.role !== 'first') throw new Error('duo'); if (duo.link) return duo.link;
+  const link = newLink(); await send(link, 'a', photos.map((p) => extract(p!.image, duo.side)), film, duo.side);
+  setAwaitedLink(link); useDuo.setState({ duo: { ...duo, link } }); useStudio.setState({ saved: true }); return link;
 }
-/** Renvoie les photos réunies : le même lien les montre alors à tous les deux. */
-export async function renvoyer() {
-  const { duo, envoi } = useDuo.getState(), { photos, film } = useStudio.getState(); if (duo?.role !== 'second' || !duo.lien || envoi === 'encours') return; useDuo.setState({ envoi: 'encours' });
-  try { await envoyer(duo.lien, 'b', photos.map((p) => p!.image), film, duo.cote); useDuo.setState({ envoi: 'fait' }); } catch { useDuo.setState({ envoi: 'echec' }); }
+/** Sends the joined photos back: the same link then shows them to both. */
+export async function sendBack() {
+  const { duo, sending } = useDuo.getState(), { photos, film } = useStudio.getState(); if (duo?.role !== 'second' || !duo.link || sending === 'sending') return; useDuo.setState({ sending: 'sending' });
+  try { await send(duo.link, 'b', photos.map((p) => p!.image), film, duo.side); useDuo.setState({ sending: 'sent' }); } catch { useDuo.setState({ sending: 'failed' }); }
 }
-async function lire(l: Lien, part: Part): Promise<Paquet | null> {
-  const r = await fetch(adresse(l, part), { cache: 'no-store' }); if (r.status === 404 || r.status === 410) return null; if (!r.ok) throw new Error(String(r.status));
-  const clair = await dechiffrer(new Uint8Array(await r.arrayBuffer()), l, part); return clair && deballer(clair);
+async function read(l: Link, part: Part): Promise<Packet | null> {
+  const r = await fetch(address(l, part), { cache: 'no-store' }); if (r.status === 404 || r.status === 410) return null; if (!r.ok) throw new Error(String(r.status));
+  const plain = await decrypt(new Uint8Array(await r.arrayBuffer()), l, part); return plain && unpack(plain);
 }
-/** Les photos sont réunies ? Ne lit que l'existence du paquet. */
-export const estComplet = async (l: Lien) => (await fetch(adresse(l, 'b'), { method: 'HEAD', cache: 'no-store' })).ok;
+/** Are the photos joined? Only reads whether the packet exists. */
+export const isComplete = async (l: Link) => (await fetch(address(l, 'b'), { method: 'HEAD', cache: 'no-store' })).ok;
 
-async function decoder(p: Paquet, w: number, h: number) {
+async function decode(p: Packet, w: number, h: number) {
   return Promise.all(p.photos.map(async (o) => { const b = await createImageBitmap(new Blob([o], { type: 'image/jpeg' })), c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d')!.drawImage(b, 0, 0, w, h); b.close(); return c; }));
 }
-/** Ce que contient un lien : les moitiés à compléter, les photos réunies, ou rien s'il a expiré. */
-export async function ouvrirLien(l: Lien): Promise<{ etat: 'invite' | 'complet'; paquet: Paquet; images: HTMLCanvasElement[] } | null> {
-  if (!idValable(l.id)) return null; const [w, h] = MOITIE, b = (await estComplet(l)) ? await lire(l, 'b') : null; if (b) return { etat: 'complet', paquet: b, images: await decoder(b, 2 * w, h) };
-  const a = await lire(l, 'a'); return a && { etat: 'invite', paquet: a, images: await decoder(a, w, h) };
+/** What a link contains: the halves to complete, the joined photos, or nothing if it has expired. */
+export async function openLink(l: Link): Promise<{ state: 'invite' | 'complete'; packet: Packet; images: HTMLCanvasElement[] } | null> {
+  if (!isValidId(l.id)) return null; const [w, h] = HALF, b = (await isComplete(l)) ? await read(l, 'b') : null; if (b) return { state: 'complete', packet: b, images: await decode(b, 2 * w, h) };
+  const a = await read(l, 'a'); return a && { state: 'invite', packet: a, images: await decode(a, w, h) };
 }
-export function repondre(l: Lien, p: Paquet, autres: HTMLCanvasElement[]) {
-  useStudio.setState({ format: 'pair4', mode: MODE_DEPART, piste: null, film: p.film, photos: [], cibles: null, auto: false, sauvee: false }); useDuo.setState({ duo: { role: 'second', cote: enFace(p.cote), autres, lien: l }, envoi: null });
+export function answer(l: Link, p: Packet, others: HTMLCanvasElement[]) {
+  useStudio.setState({ format: 'pair4', mode: START_MODE, track: null, film: p.film, photos: [], targets: null, auto: false, saved: false }); useDuo.setState({ duo: { role: 'second', side: opposite(p.side), others, link: l }, sending: null });
 }
-export function montrer(l: Lien, p: Paquet, images: HTMLCanvasElement[]) {
-  attendre(null); useStudio.setState({ format: 'pair4', film: p.film, photos: images.slice(0, POSES).map(nouvellePhoto), cibles: null, auto: false, sauvee: false }); useDuo.setState({ duo: { role: 'fini', cote: p.cote, autres: [], lien: l }, envoi: null });
+export function show(l: Link, p: Packet, images: HTMLCanvasElement[]) {
+  setAwaitedLink(null); useStudio.setState({ format: 'pair4', film: p.film, photos: images.slice(0, POSES).map(newPhoto), targets: null, auto: false, saved: false }); useDuo.setState({ duo: { role: 'done', side: p.side, others: [], link: l }, sending: null });
 }

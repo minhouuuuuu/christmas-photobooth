@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
-import { classer } from '@/features/capture/camera';
+import { classify } from '@/features/capture/camera';
 
-it.each([['NotAllowedError', 'refus'], ['NotFoundError', 'aucune'], ['NotReadableError', 'occupee'], ['SecurityError', 'indisponible'], ['', 'indisponible']])('%s : %s', (name, attendu) => {
-  expect(classer(Object.assign(new Error('x'), { name }))).toBe(attendu);
+it.each([['NotAllowedError', 'denied'], ['NotFoundError', 'none'], ['NotReadableError', 'busy'], ['SecurityError', 'unavailable'], ['', 'unavailable']])('%s : %s', (name, expected) => {
+  expect(classify(Object.assign(new Error('x'), { name }))).toBe(expected);
 });
-it('supporte une valeur quelconque', () => expect(classer(null)).toBe('indisponible'));
+it('copes with any value', () => expect(classify(null)).toBe('unavailable'));

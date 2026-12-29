@@ -9,9 +9,9 @@ export default defineConfig({
   use: { baseURL: 'http://localhost:3217', ...camera },
   webServer: { command: 'pnpm exec next start -p 3217', url: 'http://localhost:3217', reuseExistingServer: !process.env.CI },
   projects: [
-    { name: 'bureau', use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } },
-    // le moteur de Safari, pour ce qui ne se voit que là : la mise en page du panneau et ses gestes
-    { name: 'safari', testMatch: /panneau\.spec/, use: { ...devices['iPhone 14'], viewport: { width: 390, height: 664 }, launchOptions: {} } },
+    { name: 'desktop', use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } },
+    // Safari's engine, for what only shows there: the panel layout and its gestures
+    { name: 'safari', testMatch: /panel\.spec/, use: { ...devices['iPhone 14'], viewport: { width: 390, height: 664 }, launchOptions: {} } },
     { name: 'mobile', use: { ...devices['Pixel 7'], viewport: { width: 390, height: 844 } } },
   ],
 });

@@ -1,28 +1,28 @@
-import { enBlob } from '../encoder';
+import { toBlobAsync } from '../encoder';
 import type { Photo } from '../film/film';
 
-/** Les secondes qui précèdent chaque photo, en petites images. Rangées par photo : elles la suivent si on l'échange, et partent avec elle. Jamais sur le réseau. */
+/** The seconds before each photo, as small images. Filed by photo: they follow it if it is swapped, and go with it. Never on the network. */
 const clips = new Map<string, Blob[]>();
-export const CADENCE = 10, LARGEUR = 640;
-const GARDEES = 33, EN_ROUTE = 3;      // 3,3 s par pose
+export const FRAME_RATE = 10, WIDTH = 640;
+const MAX_KEPT = 33, IN_FLIGHT = 3;      // 3.3 s per pose
 
-export const clipDe = (p: Photo | null) => (p && clips.get(p.id)) || null;
-export const aUnClip = (photos: (Photo | null)[]) => photos.some((p) => clipDe(p));
-export const viderClips = () => clips.clear();
+export const clipOf = (p: Photo | null) => (p && clips.get(p.id)) || null;
+export const hasClip = (photos: (Photo | null)[]) => photos.some((p) => clipOf(p));
+export const clearClips = () => clips.clear();
 
-/** Filme une séance. `voir` rend l'image du moment, en petit. Une image en retard est sautée : la photo passe avant. */
-export function filmer(voir: () => HTMLCanvasElement | null) {
-  let images: (Blob | null)[] = [], dernier = -Infinity, enRoute = 0;
+/** Films a session. `grabFrame` returns the current image, small. A late image is skipped: the photo comes first. */
+export function record(grabFrame: () => HTMLCanvasElement | null) {
+  let images: (Blob | null)[] = [], last = -Infinity, inFlight = 0;
   return {
     image(t: number) {
-      if (t - dernier < 1 / CADENCE - 0.005 || enRoute >= EN_ROUTE) return; const c = voir(); if (!c) return;
-      dernier = t; enRoute++; const l = images, k = l.push(null) - 1;
-      enBlob(c, 'image/jpeg', 0.82).then((b) => { l[k] = b; }, () => {}).finally(() => { enRoute--; });
+      if (t - last < 1 / FRAME_RATE - 0.005 || inFlight >= IN_FLIGHT) return; const c = grabFrame(); if (!c) return;
+      last = t; inFlight++; const l = images, k = l.push(null) - 1;
+      toBlobAsync(c, 'image/jpeg', 0.82).then((b) => { l[k] = b; }, () => {}).finally(() => { inFlight--; });
     },
-    /** La photo est prise : ce qui précède est à elle. */
-    ranger(photo: Photo, photos: (Photo | null)[]) {
-      const l = images; images = []; const restent = new Set(photos.map((p) => p?.id)); for (const id of clips.keys()) if (!restent.has(id)) clips.delete(id);
-      setTimeout(() => { const b = l.filter((x) => x !== null).slice(-GARDEES); if (b.length > 4) clips.set(photo.id, b); }, 400);      // les dernières finissent de s'encoder
+    /** The photo is taken: what comes before belongs to it. */
+    putAway(photo: Photo, photos: (Photo | null)[]) {
+      const l = images; images = []; const remaining = new Set(photos.map((p) => p?.id)); for (const id of clips.keys()) if (!remaining.has(id)) clips.delete(id);
+      setTimeout(() => { const b = l.filter((x) => x !== null).slice(-MAX_KEPT); if (b.length > 4) clips.set(photo.id, b); }, 400);      // the last ones finish encoding
     },
   };
 }

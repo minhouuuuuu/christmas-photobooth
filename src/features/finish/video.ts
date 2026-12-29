@@ -1,32 +1,32 @@
-import { FICHIER } from '@/config';
+import { FILE_NAME } from '@/config';
 import { useEffect, useState } from 'react';
 import type { Photo } from '@/lib/film/film';
-import { dateCourte } from '@/lib/scene/legende';
+import { shortDate } from '@/lib/scene/caption';
 import type { Scene } from '@/lib/scene/schema';
-import { monterVideo } from '@/lib/timelapse/video';
+import { makeVideo } from '@/lib/timelapse/video';
 import { useStudio } from '@/lib/studio';
 
-export type VideoFinie = { scene: Scene; photos: (Photo | null)[]; url: string; fichier: File };
-type Etat = { video: VideoFinie | null; avance: number; echec: boolean; scene: Scene | null };
-// les trois formats, pour aller de l'un à l'autre sans rien refaire
-let pretes: VideoFinie[] = []; const jeter = (l: VideoFinie[]) => { for (const v of l) setTimeout(() => URL.revokeObjectURL(v.url), 1000); };
-useStudio.subscribe((s) => { if (!s.photos.length && pretes.length) { jeter(pretes); pretes = []; } });
+export type FinishedVideo = { scene: Scene; photos: (Photo | null)[]; url: string; file: File };
+type State = { video: FinishedVideo | null; progress: number; failure: boolean; scene: Scene | null };
+// the three formats, to go from one to another without redoing anything
+let ready: FinishedVideo[] = []; const discard = (l: FinishedVideo[]) => { for (const v of l) setTimeout(() => URL.revokeObjectURL(v.url), 1000); };
+useStudio.subscribe((s) => { if (!s.photos.length && ready.length) { discard(ready); ready = []; } });
 
-/** Le timelapse de cette composition, fabriqué dès qu'on le demande. `scene` vide : rien à faire. */
-export function useVideo(scene: Scene | undefined, photos: (Photo | null)[], essai: number): Omit<Etat, 'scene'> {
-  const [etat, setEtat] = useState<Etat>({ video: null, avance: 0, echec: false, scene: null });
+/** The timelapse of this composition, made as soon as it is asked for. Empty `scene`: nothing to do. */
+export function useVideo(scene: Scene | undefined, photos: (Photo | null)[], attempt: number): Omit<State, 'scene'> {
+  const [state, setState] = useState<State>({ video: null, progress: 0, failure: false, scene: null });
   useEffect(() => {
-    if (!scene) return; let vivant = true; const dire = (p: Partial<Etat>) => { if (vivant) setEtat({ video: null, avance: 0, echec: false, scene, ...p }); };
+    if (!scene) return; let alive = true; const report = (p: Partial<State>) => { if (alive) setState({ video: null, progress: 0, failure: false, scene, ...p }); };
     void (async () => {
-      let v = pretes.find((x) => x.scene === scene && x.photos === photos);
+      let v = ready.find((x) => x.scene === scene && x.photos === photos);
       if (!v) {
-        dire({}); const b = await monterVideo(scene, photos, (avance) => dire({ avance }), () => vivant); if (!b) return;
-        v = { scene, photos, url: URL.createObjectURL(b), fichier: new File([b], `${FICHIER}-${dateCourte(new Date())}.mp4`, { type: 'video/mp4' }) };
-        pretes.push(v); jeter(pretes.slice(0, -3)); pretes = pretes.slice(-3);
+        report({}); const b = await makeVideo(scene, photos, (progress) => report({ progress }), () => alive); if (!b) return;
+        v = { scene, photos, url: URL.createObjectURL(b), file: new File([b], `${FILE_NAME}-${shortDate(new Date())}.mp4`, { type: 'video/mp4' }) };
+        ready.push(v); discard(ready.slice(0, -3)); ready = ready.slice(-3);
       }
-      dire({ video: v, avance: 1 });
-    })().catch((e) => { console.error(e); dire({ echec: true }); });
-    return () => { vivant = false; };
-  }, [scene, photos, essai]);
-  return etat.scene === scene ? etat : { video: null, avance: 0, echec: false };
+      report({ video: v, progress: 1 });
+    })().catch((e) => { console.error(e); report({ failure: true }); });
+    return () => { alive = false; };
+  }, [scene, photos, attempt]);
+  return state.scene === scene ? state : { video: null, progress: 0, failure: false };
 }

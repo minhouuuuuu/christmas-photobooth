@@ -2,92 +2,92 @@
 import { Check, Copy } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Bouton } from '@/components/Bouton';
-import { Feuille } from '@/components/Feuille';
-import { copier } from '@/lib/copier';
-import { attendre, commencer, envoyerMoities, estComplet, lienAttendu, montrer, ouvrirLien, repondre } from '@/lib/distance/duo';
-import { ecrireLien, type Lien } from '@/lib/distance/lien';
-import { assembler } from '@/lib/distance/moities';
-import type { Cote } from '@/lib/distance/paquet';
-import { tirer } from '@/lib/film/film';
-import { reglage } from '@/lib/film/presets';
-import { nouvellePhoto } from '@/lib/studio';
+import { Button } from '@/components/Button';
+import { Sheet } from '@/components/Sheet';
+import { copy } from '@/lib/copy';
+import { setAwaitedLink, beginDuo, sendHalves, isComplete, awaitedLink, show, openLink, answer } from '@/lib/distance/duo';
+import { writeLink, type Link } from '@/lib/distance/link';
+import { joinHalves } from '@/lib/distance/halves';
+import type { Side } from '@/lib/distance/packet';
+import { printPhoto } from '@/lib/film/film';
+import { setting } from '@/lib/film/presets';
+import { newPhoto } from '@/lib/studio';
 
-type Lu = NonNullable<Awaited<ReturnType<typeof ouvrirLien>>>;
-type Etat = { vue: 'choix' } | { vue: 'charge' } | { vue: 'envoi' } | { vue: 'attente'; lien: Lien; neuf: boolean } | { vue: 'invite' | 'complet'; lien: Lien; lu: Lu } | { vue: 'perdu' } | { vue: 'echec'; de: 'envoi' | 'lecture' };
-type Props = { /** Le lien ouvert, ou `envoi` pour en créer un avec les moitiés qu'on vient de prendre. */ depart: Lien | 'choix' | 'envoi'; surEntrer: () => void; surVoir: () => void; surFermer: () => void };
+type Opened = NonNullable<Awaited<ReturnType<typeof openLink>>>;
+type State = { view: 'choice' } | { view: 'loading' } | { view: 'send' } | { view: 'waiting'; link: Link; fresh: boolean } | { view: 'invite' | 'complete'; link: Link; got: Opened } | { view: 'lost' } | { view: 'failed'; from: 'send' | 'read' };
+type Props = { /** The opened link, or `send` to create one with the halves just taken. */ initial: Link | 'choice' | 'send'; onEnter: () => void; onView: () => void; onClose: () => void };
 
-/** Une photo à deux, chacun chez soi : choisir son côté, envoyer le lien, compléter, puis voir les photos réunies. */
-export function Distance({ depart, surEntrer, surVoir, surFermer }: Props) {
-  const t = useTranslations(), [cote, setCote] = useState<Cote>('gauche'), [essai, setEssai] = useState(0);
-  const [etat, setEtat] = useState<Etat>(() => { if (depart === 'envoi') return { vue: 'envoi' }; if (depart !== 'choix') return { vue: 'charge' }; const l = lienAttendu(); return l ? { vue: 'attente', lien: l, neuf: false } : { vue: 'choix' }; });
+/** One photo for two, each at home: choose a side, send the link, complete, then see the photos joined. */
+export function Distance({ initial, onEnter, onView, onClose }: Props) {
+  const t = useTranslations(), [side, setSide] = useState<Side>('left'), [attempt, setAttempt] = useState(0);
+  const [state, setState] = useState<State>(() => { if (initial === 'send') return { view: 'send' }; if (initial !== 'choice') return { view: 'loading' }; const l = awaitedLink(); return l ? { view: 'waiting', link: l, fresh: false } : { view: 'choice' }; });
 
-  const ouvrir = useCallback(async (lien: Lien) => {
-    const lu = await ouvrirLien(lien); if (!lu) { if (lienAttendu()?.id === lien.id) attendre(null); return { vue: 'perdu' } as const; }
-    return lu.etat === 'invite' && lienAttendu()?.id === lien.id ? ({ vue: 'attente', lien, neuf: false } as const) : ({ vue: lu.etat, lien, lu } as const);      // son propre lien : on attend l'autre
+  const openPacket = useCallback(async (link: Link) => {
+    const got = await openLink(link); if (!got) { if (awaitedLink()?.id === link.id) setAwaitedLink(null); return { view: 'lost' } as const; }
+    return got.state === 'invite' && awaitedLink()?.id === link.id ? ({ view: 'waiting', link, fresh: false } as const) : ({ view: got.state, link, got } as const);      // one's own link: waiting for the other
   }, []);
   useEffect(() => {
-    if (depart === 'choix') return; let vivant = true;
-    (depart === 'envoi' ? envoyerMoities().then((lien) => ({ vue: 'attente', lien, neuf: true }) as const) : ouvrir(depart)).then((e) => { if (vivant) setEtat(e); }, () => { if (vivant) setEtat({ vue: 'echec', de: depart === 'envoi' ? 'envoi' : 'lecture' }); });
-    return () => { vivant = false; };
-  }, [depart, essai, ouvrir]);
+    if (initial === 'choice') return; let alive = true;
+    (initial === 'send' ? sendHalves().then((link) => ({ view: 'waiting', link, fresh: true }) as const) : openPacket(initial)).then((e) => { if (alive) setState(e); }, () => { if (alive) setState({ view: 'failed', from: initial === 'send' ? 'send' : 'read' }); });
+    return () => { alive = false; };
+  }, [initial, attempt, openPacket]);
 
-  // la réponse arrive souvent des heures après : on regarde à l'ouverture, au retour sur l'onglet, puis de moins en moins souvent
-  const attendu = etat.vue === 'attente' ? etat.lien : null;
+  // the answer often comes hours later: check on opening, on returning to the tab, then less and less often
+  const expected = state.view === 'waiting' ? state.link : null;
   useEffect(() => {
-    if (!attendu) return; let vivant = true, id = 0, pause = 15_000;
-    const voir = async () => { clearTimeout(id); if (!vivant || document.hidden) return; try { if (await estComplet(attendu)) { const e = await ouvrir(attendu); if (vivant) setEtat(e); return; } } catch { /* réseau absent : on reviendra */ } if (vivant) { id = window.setTimeout(voir, pause); pause = Math.min(120_000, pause * 1.5); } };
-    id = window.setTimeout(voir, 1500); document.addEventListener('visibilitychange', voir); return () => { vivant = false; clearTimeout(id); document.removeEventListener('visibilitychange', voir); };
-  }, [attendu, ouvrir]);
+    if (!expected) return; let alive = true, id = 0, pause = 15_000;
+    const check = async () => { clearTimeout(id); if (!alive || document.hidden) return; try { if (await isComplete(expected)) { const e = await openPacket(expected); if (alive) setState(e); return; } } catch { /* no network: we will come back */ } if (alive) { id = window.setTimeout(check, pause); pause = Math.min(120_000, pause * 1.5); } };
+    id = window.setTimeout(check, 1500); document.addEventListener('visibilitychange', check); return () => { alive = false; clearTimeout(id); document.removeEventListener('visibilitychange', check); };
+  }, [expected, openPacket]);
 
-  const titre = etat.vue === 'invite' ? t('apartTurn') : etat.vue === 'complet' ? t('apartDone') : t('apart');
+  const title = state.view === 'invite' ? t('apartTurn') : state.view === 'complete' ? t('apartDone') : t('apart');
   return (
-    <Feuille titre={titre} surFermer={surFermer} prudente={etat.vue !== 'choix'}>
+    <Sheet title={title} onClose={onClose} careful={state.view !== 'choice'}>
       <div className="distance">
-        {etat.vue === 'choix' && <>
+        {state.view === 'choice' && <>
           <p>{t('apartHow')}</p>
-          <fieldset className="cotes"><legend>{t('apartSide')}</legend>
-            {(['gauche', 'droite'] as const).map((c) => <label key={c} data-cote={c} className="cote"><input type="radio" name="cote" checked={cote === c} onChange={() => setCote(c)} className="case-couvrante" /><span aria-hidden className="cote-dessin"><i /><i /></span>{t(c === 'gauche' ? 'apartLeft' : 'apartRight')}</label>)}
+          <fieldset className="sides"><legend>{t('apartSide')}</legend>
+            {(['left', 'right'] as const).map((c) => <label key={c} data-side={c} className="side"><input type="radio" name="side" checked={side === c} onChange={() => setSide(c)} className="cover-input" /><span aria-hidden className="side-sketch"><i /><i /></span>{t(c === 'left' ? 'apartLeft' : 'apartRight')}</label>)}
           </fieldset>
           <p className="note">{t('apartPrivate')}</p>
-          <Bouton data-fermer onClick={() => { commencer(cote); surEntrer(); }}>{t('enter')}</Bouton>
+          <Button data-close onClick={() => { beginDuo(side); onEnter(); }}>{t('enter')}</Button>
         </>}
-        {(etat.vue === 'charge' || etat.vue === 'envoi') && <p role="status" className="distance-charge"><span className="attente" aria-hidden><i /></span>{t(etat.vue === 'envoi' ? 'apartSending' : 'apartOpening')}</p>}
-        {etat.vue === 'attente' && <>
-          <p>{t(etat.neuf ? 'apartReady' : 'apartWaiting')}</p><Adresse lien={etat.lien} /><p className="note">{t('apartPrivate')}</p>
-          {!etat.neuf && <Bouton variante="discret" onClick={() => { attendre(null); setEtat({ vue: 'choix' }); }}>{t('apartNew')}</Bouton>}
+        {(state.view === 'loading' || state.view === 'send') && <p role="status" className="distance-loading"><span className="spinner" aria-hidden><i /></span>{t(state.view === 'send' ? 'apartSending' : 'apartOpening')}</p>}
+        {state.view === 'waiting' && <>
+          <p>{t(state.fresh ? 'apartReady' : 'apartWaiting')}</p><Address link={state.link} /><p className="note">{t('apartPrivate')}</p>
+          {!state.fresh && <Button variant="quiet" onClick={() => { setAwaitedLink(null); setState({ view: 'choice' }); }}>{t('apartNew')}</Button>}
         </>}
-        {(etat.vue === 'invite' || etat.vue === 'complet') && <>
-          <Apercu lu={etat.lu} /><p>{t(etat.vue === 'invite' ? 'apartInvite' : 'apartBoth')}</p>
-          {etat.vue === 'invite'
-            ? <Bouton data-fermer onClick={() => { repondre(etat.lien, etat.lu.paquet, etat.lu.images); surEntrer(); }}>{t('apartFinish')}</Bouton>
-            : <Bouton data-fermer onClick={() => { montrer(etat.lien, etat.lu.paquet, etat.lu.images); surVoir(); }}>{t('seePhotos')}</Bouton>}
+        {(state.view === 'invite' || state.view === 'complete') && <>
+          <Preview got={state.got} /><p>{t(state.view === 'invite' ? 'apartInvite' : 'apartBoth')}</p>
+          {state.view === 'invite'
+            ? <Button data-close onClick={() => { answer(state.link, state.got.packet, state.got.images); onEnter(); }}>{t('apartFinish')}</Button>
+            : <Button data-close onClick={() => { show(state.link, state.got.packet, state.got.images); onView(); }}>{t('seePhotos')}</Button>}
         </>}
-        {etat.vue === 'perdu' && <><p role="alert">{t('apartGone')}</p><Bouton onClick={() => setEtat({ vue: 'choix' })}>{t('apartNew')}</Bouton></>}
-        {etat.vue === 'echec' && <><p role="alert">{t(etat.de === 'envoi' ? 'apartFailed' : 'apartOpenFailed')}</p><Bouton onClick={() => { setEtat({ vue: etat.de === 'envoi' ? 'envoi' : 'charge' }); setEssai((n) => n + 1); }}>{t('retry')}</Bouton></>}
+        {state.view === 'lost' && <><p role="alert">{t('apartGone')}</p><Button onClick={() => setState({ view: 'choice' })}>{t('apartNew')}</Button></>}
+        {state.view === 'failed' && <><p role="alert">{t(state.from === 'send' ? 'apartFailed' : 'apartOpenFailed')}</p><Button onClick={() => { setState({ view: state.from === 'send' ? 'send' : 'loading' }); setAttempt((n) => n + 1); }}>{t('retry')}</Button></>}
       </div>
-    </Feuille>
+    </Sheet>
   );
 }
 
-function Adresse({ lien }: { lien: Lien }) {
-  const t = useTranslations(), url = `${location.origin}/${ecrireLien(lien)}`, [copie, setCopie] = useState(false), partage = 'share' in navigator && matchMedia('(pointer: coarse)').matches;
-  useEffect(() => { if (!copie) return; const id = setTimeout(() => setCopie(false), 2500); return () => clearTimeout(id); }, [copie]);
-  const prendre = (e: React.MouseEvent<HTMLElement>) => void copier(url, e.currentTarget.closest('dialog') ?? document.body).then(() => setCopie(true));
+function Address({ link }: { link: Link }) {
+  const t = useTranslations(), url = `${location.origin}/${writeLink(link)}`, [copied, setCopied] = useState(false), sharing = 'share' in navigator && matchMedia('(pointer: coarse)').matches;
+  useEffect(() => { if (!copied) return; const id = setTimeout(() => setCopied(false), 2500); return () => clearTimeout(id); }, [copied]);
+  const take = (e: React.MouseEvent<HTMLElement>) => void copy(url, e.currentTarget.closest('dialog') ?? document.body).then(() => setCopied(true));
   return (
     <>
-      <p className="champ adresse">{url.replace(/^https?:\/\//, '')}</p>
-      <div className="deux-boutons">
-        {partage && <Bouton onClick={() => void navigator.share({ text: t('apartMessage'), url }).catch(() => {})}>{t('apartSend')}</Bouton>}
-        <Bouton variante={partage ? 'secondaire' : 'principal'} onClick={prendre}>{copie ? <Check aria-hidden size={18} strokeWidth={2} /> : <Copy aria-hidden size={18} strokeWidth={1.75} />}{t(copie ? 'copied' : 'copyLink')}</Bouton>
+      <p className="field address">{url.replace(/^https?:\/\//, '')}</p>
+      <div className="two-buttons">
+        {sharing && <Button onClick={() => void navigator.share({ text: t('apartMessage'), url }).catch(() => {})}>{t('apartSend')}</Button>}
+        <Button variant={sharing ? 'secondary' : 'primary'} onClick={take}>{copied ? <Check aria-hidden size={18} strokeWidth={2} /> : <Copy aria-hidden size={18} strokeWidth={1.75} />}{t(copied ? 'copied' : 'copyLink')}</Button>
       </div>
     </>
   );
 }
 
-/** Les deux premières photos du lien, développées : une moitié et une place vide, ou les deux réunies. */
-function Apercu({ lu }: { lu: Lu }) {
-  const boite = useRef<HTMLDivElement>(null);
-  useEffect(() => { boite.current!.replaceChildren(...lu.images.slice(0, 2).map((im) => { const c = document.createElement('canvas'); tirer(nouvellePhoto(lu.etat === 'complet' ? im : assembler(im, null, lu.paquet.cote)), reglage(lu.paquet.film), 440, 330, c); return c; })); }, [lu]);
-  return <div ref={boite} aria-hidden className="distance-apercu" />;
+/** The first two photos of the link, developed: a half and an empty place, or the two joined. */
+function Preview({ got }: { got: Opened }) {
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => { box.current!.replaceChildren(...got.images.slice(0, 2).map((im) => { const c = document.createElement('canvas'); printPhoto(newPhoto(got.state === 'complete' ? im : joinHalves(im, null, got.packet.side)), setting(got.packet.film), 440, 330, c); return c; })); }, [got]);
+  return <div ref={box} aria-hidden className="distance-preview" />;
 }

@@ -1,19 +1,19 @@
-import type { Langue } from '@/lib/preferences';
+import type { Lang } from '@/lib/preferences';
 
-/** Tête d'un croquis : x, y, rayon, inclinaison en degrés, bouche, yeux. Boîte de 100 × 80. */
-export type Tete = [x: number, y: number, r: number, inclinaison: number, bouche: 's' | 'o' | 'k' | 't' | 'n' | 'j', yeux: 'o' | 'c' | 'w' | 'h'];
-export type Pose = { id: string; nom: Record<Langue, string>; tetes: Tete[]; traits?: string };
-export type Jeu = 'solo' | 'duo' | 'group';
+/** Head of a sketch: x, y, radius, tilt in degrees, mouth, eyes. 100 × 80 box. */
+export type Head = [x: number, y: number, r: number, tilt: number, mouth: 's' | 'o' | 'k' | 't' | 'n' | 'j', eyes: 'o' | 'c' | 'w' | 'h'];
+export type Pose = { id: string; name: Record<Lang, string>; heads: Head[]; strokes?: string };
+export type PoseSet = 'solo' | 'duo' | 'group';
 
-const p = (id: string, vi: string, fr: string, en: string, tetes: Tete[], traits?: string): Pose => ({ id, nom: { vi, fr, en }, tetes, traits });
-const COEUR = 'M50 34c-3-6-11-3-9 3 1 4 6 7 9 10 3-3 8-6 9-10 2-6-6-9-9-3Z';
+const p = (id: string, vi: string, fr: string, en: string, heads: Head[], strokes?: string): Pose => ({ id, name: { vi, fr, en }, heads, strokes });
+const HEART = 'M50 34c-3-6-11-3-9 3 1 4 6 7 9 10 3-3 8-6 9-10 2-6-6-9-9-3Z';
 
-// Pour ajouter une pose : une ligne ici, rien d'autre à toucher.
-export const POSES: Record<Jeu, Pose[]> = {
+// To add a pose: one line here, nothing else to touch.
+export const POSES: Record<PoseSet, Pose[]> = {
   duo: [
     p('d1', 'Tựa đầu vào nhau', 'Tête contre tête', 'Lean your heads together', [[36, 34, 14, 16, 's', 'o'], [63, 34, 14, -16, 's', 'o']]),
     p('d2', 'Nhìn vào mắt nhau', 'Les yeux dans les yeux', 'Look into each other’s eyes', [[29, 34, 14, 8, 's', 'o'], [71, 34, 14, -8, 's', 'o']], 'M46 34h8'),
-    p('d3', 'Ghép tay thành tim', 'Un cœur à deux', 'Make a heart together', [[26, 30, 13, 0, 's', 'o'], [74, 30, 13, 0, 's', 'o']], COEUR + 'M32 66C36 54 40 50 45 46M68 66C64 54 60 50 55 46'),
+    p('d3', 'Ghép tay thành tim', 'Un cœur à deux', 'Make a heart together', [[26, 30, 13, 0, 's', 'o'], [74, 30, 13, 0, 's', 'o']], HEART + 'M32 66C36 54 40 50 45 46M68 66C64 54 60 50 55 46'),
     p('d4', 'Nói nhỏ vào tai', 'Un secret à l’oreille', 'Whisper a secret', [[36, 34, 14, 12, 'o', 'c'], [66, 34, 14, 0, 's', 'h']], 'M46 48c2-6 4-9 6-10'),
     p('d5', 'Thơm má', 'Un bisou sur la joue', 'Kiss on the cheek', [[37, 34, 14, 12, 'k', 'c'], [65, 36, 14, 0, 's', 'c']]),
     p('d6', 'Cụng trán', 'Front contre front', 'Foreheads together', [[36, 35, 14, 20, 's', 'c'], [64, 35, 14, -20, 's', 'c']]),
@@ -42,23 +42,23 @@ export const POSES: Record<Jeu, Pose[]> = {
   ],
 };
 
-export type Guide = Jeu | 'friends' | 'mixed' | 'noGuide';
+export type Guide = PoseSet | 'friends' | 'mixed' | 'noGuide';
 export const GUIDES: Guide[] = ['duo', 'friends', 'solo', 'group', 'mixed', 'noGuide'];
-/** Entre amis : les poses à deux qui ne supposent pas un couple, complétées par trois autres. */
-const AMIS: Pose[] = [POSES.duo[0], POSES.duo[3], POSES.solo[3], POSES.duo[2], POSES.group[2], POSES.solo[4], POSES.duo[6], POSES.duo[7]];
-const jeu = (g: Jeu | 'friends') => (g === 'friends' ? AMIS : POSES[g]);
+/** Among friends: the two-person poses that do not assume a couple, completed by three others. */
+const FRIENDS: Pose[] = [POSES.duo[0], POSES.duo[3], POSES.solo[3], POSES.duo[2], POSES.group[2], POSES.solo[4], POSES.duo[6], POSES.duo[7]];
+const poseSet = (g: PoseSet | 'friends') => (g === 'friends' ? FRIENDS : POSES[g]);
 
-/** Les poses d'une séance. « Tự do! » reste la dernière. */
-export function choisirPoses(guide: Guide, n: number, hasard: () => number = Math.random): (Pose | null)[] {
+/** The poses of a session. “Tự do!” stays last. */
+export function choosePoses(guide: Guide, n: number, random: () => number = Math.random): (Pose | null)[] {
   if (guide === 'noGuide') return Array.from({ length: n }, () => null);
-  if (guide !== 'mixed') { const l = jeu(guide); return n >= l.length ? l.slice(0, n) : [...l.slice(0, n - 1), l[l.length - 1]]; }
-  const tas = [...POSES.duo, ...POSES.solo, ...POSES.group].filter((x) => !x.id.endsWith('8'));
-  for (let i = tas.length - 1; i > 0; i--) { const j = Math.floor(hasard() * (i + 1)); [tas[i], tas[j]] = [tas[j], tas[i]]; }
-  return [...tas.slice(0, n - 1), POSES.duo[7]];
+  if (guide !== 'mixed') { const l = poseSet(guide); return n >= l.length ? l.slice(0, n) : [...l.slice(0, n - 1), l[l.length - 1]]; }
+  const pool = [...POSES.duo, ...POSES.solo, ...POSES.group].filter((x) => !x.id.endsWith('8'));
+  for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+  return [...pool.slice(0, n - 1), POSES.duo[7]];
 }
-/** Une autre idée, absente de la séance. */
-export function autrePose(guide: Guide, prises: (Pose | null)[], hasard: () => number = Math.random): Pose | null {
-  const tas = (guide === 'mixed' || guide === 'noGuide' ? [...POSES.duo, ...POSES.solo, ...POSES.group] : jeu(guide)).filter((x) => !prises.some((y) => y?.id === x.id));
-  const plus = tas.length ? tas : POSES.solo.filter((x) => !prises.some((y) => y?.id === x.id));
-  return plus.length ? plus[Math.floor(hasard() * plus.length)] : null;
+/** Another idea, not in the session. */
+export function otherPose(guide: Guide, taken: (Pose | null)[], random: () => number = Math.random): Pose | null {
+  const pool = (guide === 'mixed' || guide === 'noGuide' ? [...POSES.duo, ...POSES.solo, ...POSES.group] : poseSet(guide)).filter((x) => !taken.some((y) => y?.id === x.id));
+  const more = pool.length ? pool : POSES.solo.filter((x) => !taken.some((y) => y?.id === x.id));
+  return more.length ? more[Math.floor(random() * more.length)] : null;
 }
