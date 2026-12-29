@@ -11,7 +11,7 @@ The journey is complete, from the home screen to sharing, in all three languages
 | | Version |
 | --- | --- |
 | Last work finished and tested | batch 15 of the table below |
-| Online and on GitHub | batch 13, commit `56c0399`, deployed on 29 December 2026, without music |
+| Online and on GitHub | batch 15, commit `2a224b9`, deployed on 29 December 2026, with the excerpt of the Tết song |
 | To do next | trial on a real iPhone (see the open points) |
 
 ## What has been done
@@ -32,7 +32,7 @@ The journey is complete, from the home screen to sharing, in all three languages
 | 12 | Sped-up video of the session | `3140e83` |
 | 13 | Tết: booth, frames, backgrounds, paintings, far fewer stickers | `5bdb050`, `ff51192` |
 | 14 | The whole repository in English: code, comments, file names, tests, documentation. Nothing changes on screen | `334d443` and following |
-| 15 | Language chosen from the country, one preview per kind of link and per language | commits of 29 December 2026, after batch 14 |
+| 15 | Language chosen from the country, one preview per kind of link and per language | `c339914`, `e9e0de4`, `2a224b9` |
 
 ## Decisions, and why
 
@@ -117,7 +117,7 @@ Taken on 23 December 2026 on a Mac, with batch 12 for the delay of the photos an
 - [ ] After the three days of Tết (8 February 2027), the caption goes back to being the date: decide on the next dressing.
 
 **To check on real devices**
-- [ ] Once online: the three previews (site, gift, photo at a distance) in Zalo, Messenger, Instagram and Threads, and the language seen from Vietnam and from France.
+- [ ] Once online: the three previews (site, gift, photo at a distance) in Zalo, Messenger, Instagram and Threads, and the language seen from France and from a third country (Vietnam is checked).
 - [ ] iPhone, batch 12: make the video, save it in Photos, share it as a story. Safari 16.4 at least; below that, the button does not appear.
 - [ ] iPhone, batch 11: sharpness of the home screen and of the stickers, dial with a finger (momentum, double tap, starting near the edge of the screen), memory with canvases at density 3.
 - [ ] iPhone, batch 10: close the keyboard after adding a text, front and back camera, Instagram story and message from "Chia sẻ" (Share), photo at a distance between two phones.
