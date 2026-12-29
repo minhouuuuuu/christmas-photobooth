@@ -50,12 +50,12 @@ En saison du Tết, la légende compte les soixante derniers jours, puis les tro
 
 ### La musique
 
-Elle est retirée pour l'instant : `MUSIQUE` vaut `false` dans `src/config.ts`. Pour la remettre, passer à `true` et enlever l'extrait et les paroles de `.vercelignore`.
+`MUSIQUE`, dans `src/config.ts`, l'allume ou l'éteint. Le site en ligne ne joue le morceau que si `DROITS_CONFIRMES` vaut `true` dans `src/lib/audio/pistes.ts` et si l'extrait n'est plus écarté par `.vercelignore`.
 
 Le morceau n'est pas dans le dépôt. Sans lui, la séance fonctionne avec un battement à la place. Pour l'ajouter, sur macOS :
 
-1. Déposer le fichier dans `public/audio/music.mp3`.
-2. Régler le passage dans `src/lib/audio/carte.json` : tempo, premier temps, début et durée. La page `/dev/tempo` aide à trouver le tempo à l'oreille.
+1. Déposer le fichier dans `public/audio/`, et écrire son nom dans `source`, dans `src/lib/audio/carte.json`.
+2. Régler le passage dans le même fichier : tempo, premier temps, début et durée. La page `/dev/tempo` aide à trouver le tempo à l'oreille.
 3. Lancer `pnpm extrait`, qui crée `public/audio/extrait.m4a`.
 
 L'extrait est lui aussi ignoré par Git.

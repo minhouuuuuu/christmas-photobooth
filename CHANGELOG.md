@@ -2,6 +2,11 @@
 
 Du plus récent au plus ancien. Sauf date indiquée, tout date du 22 décembre 2026, version « avant Noël » du projet. L'état actuel, les mesures et les points ouverts sont dans [docs/SUIVI.md](docs/SUIVI.md).
 
+## Musique du Tết (29 décembre 2026)
+
+**Ajouté**
+- La séance suit « Như Hoa Mùa Xuân » : 128 BPM, huit poses, une toutes les 3,75 s, dès le refrain. Pas encore en ligne, les droits restent à confirmer.
+
 ## Sans musique, pour l'instant (29 décembre 2026)
 
 **Retiré**

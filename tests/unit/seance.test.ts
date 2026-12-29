@@ -5,11 +5,11 @@ import carte from '@/lib/audio/carte.json';
 
 const piste = { id: 'principal' as const, tampon: null, decalage: 0, carte, droitsConfirmes: false };
 describe('plan de séance', () => {
-  it('le morceau : huit photos, 3,3 s d’écart, dans l’extrait', () => {
+  it('le morceau : huit photos, moins de 4 s d’écart, dans l’extrait', () => {
     const p = planMusique(piste, 8);
-    for (let i = 1; i < 8; i++) { const e = p.photos[i] - p.photos[i - 1]; expect(e).toBeCloseTo(6 * p.temps); expect(e).toBeGreaterThan(3.2); expect(e).toBeLessThan(3.4); }
+    for (let i = 1; i < 8; i++) { const e = p.photos[i] - p.photos[i - 1]; expect(e).toBeCloseTo(8 * p.temps); expect(e).toBeGreaterThan(3.2); expect(e).toBeLessThan(3.8); }
     expect(p.fin + 0.7).toBeLessThan(carte.duree); expect(p.tops).toHaveLength(3);
-    expect(p.unite).toBeCloseTo(p.temps); expect(p.unite).toBeLessThan(0.6);      // 3, 2, 1 sur les temps de la musique
+    expect(p.unite / p.temps).toBeCloseTo(Math.round(p.unite / p.temps)); expect(p.unite).toBeGreaterThanOrEqual(0.5); expect(p.unite).toBeLessThan(1);      // 3, 2, 1 sur les temps de la musique
   });
   it('à son rythme : le délai est respecté, puis une seconde d’aperçu', () => {
     const p = planLibre(5, 4); expect(p.photos[0]).toBe(5); expect(p.photos[1] - p.photos[0]).toBeCloseTo(6);

@@ -107,7 +107,7 @@ Prises le 23 décembre 2026 sur un Mac, avec le lot 12 pour les trois premières
 - [ ] Avis par courriel : créer une clé Resend et définir `RESEND_API_KEY` et `AVIS_EMAIL` dans Vercel (voir le README). En attendant, le formulaire passe par Instagram.
 - [ ] Paroles affichées en ligne : elles ont leurs propres droits, distincts de ceux de l'enregistrement. Seul l'usage du morceau a été confirmé.
 
-- [ ] Musique : retirée du site le 29 décembre 2026 (`MUSIQUE` dans `src/config.ts`), car le morceau parle de Noël. Choisir un morceau pour le Tết, avec les droits, puis refaire l'extrait et les paroles.
+- [ ] Musique : « Như Hoa Mùa Xuân » remplace la chanson de Noël depuis le 29 décembre 2026, en local seulement. 128 BPM, départ au refrain (2 min 44). Restent les droits à confirmer et le calage à vérifier à l'oreille.
 - [ ] Après les trois jours du Tết (8 février 2027), la légende redevient la date : décider de l'habillage suivant.
 
 **À vérifier sur de vrais appareils**

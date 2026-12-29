@@ -12,12 +12,12 @@ const SONS = {
 } as Record<string, (c: BaseAudioContext, o: AudioNode, t: number) => unknown>;
 
 export function ReglageTempo() {
-  const [carte, setCarte] = useState(initiale), [tampon, setTampon] = useState<AudioBuffer | null>(null), [info, setInfo] = useState('Chargement de music.mp3');
+  const [carte, setCarte] = useState(initiale), [tampon, setTampon] = useState<AudioBuffer | null>(null), [info, setInfo] = useState(`Chargement de ${initiale.source}`);
   const [clic, setClic] = useState(true), onde = useRef<HTMLCanvasElement>(null), curseur = useRef<HTMLDivElement>(null), arret = useRef<(() => void) | null>(null), appuis = useRef<number[]>([]);
 
   useEffect(() => {
     const ctx = new OfflineAudioContext(1, 1, 44100);
-    fetch('/audio/music.mp3').then((r) => { if (!r.ok) throw new Error(); return r.arrayBuffer(); }).then((b) => ctx.decodeAudioData(b)).then((b) => { setTampon(b); setInfo(`${b.duration.toFixed(1)} s`); }).catch(() => setInfo('music.mp3 introuvable'));
+    fetch(`/audio/${initiale.source}`).then((r) => { if (!r.ok) throw new Error(); return r.arrayBuffer(); }).then((b) => ctx.decodeAudioData(b)).then((b) => { setTampon(b); setInfo(`${b.duration.toFixed(1)} s`); }).catch(() => setInfo('music.mp3 introuvable'));
   }, []);
   const vue = { de: carte.debut - 1, a: carte.debut + carte.duree + 1 };
   useEffect(() => {

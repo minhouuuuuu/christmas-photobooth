@@ -3,8 +3,8 @@ import { calendrier, estimerTempo, RYTHME, type Carte } from './tempo';
 
 export type Piste = { id: 'principal' | 'perso'; tampon: AudioBuffer | null; decalage: number; carte: Carte; droitsConfirmes: boolean };
 
-/** Le mp3 du dossier public/audio. Droits confirmés par Minh le 22 décembre 2026. */
-export const DROITS_CONFIRMES: boolean = true;
+/** Le morceau nommé dans carte.json. À `false`, le site en ligne joue un battement à sa place : passer à `true` quand Minh confirme ses droits sur ce morceau. */
+export const DROITS_CONFIRMES: boolean = false;
 const enLigne = process.env.NEXT_PUBLIC_VERCEL_ENV === 'production';
 
 async function lire(ctx: BaseAudioContext, url: string) {
@@ -19,7 +19,7 @@ export function pistePrincipale(ctx: BaseAudioContext): Promise<Piste> {
   const base = { id: 'principal' as const, droitsConfirmes: DROITS_CONFIRMES, carte };
   if (enLigne && !DROITS_CONFIRMES) return Promise.resolve({ ...base, tampon: null, decalage: 0 });
   principale ??= lire(ctx, '/audio/extrait.m4a').then((tampon) => ({ ...base, tampon, decalage: 0 }))
-    .catch(() => lire(ctx, '/audio/music.mp3').then((tampon) => ({ ...base, tampon, decalage: carte.debut })))
+    .catch(() => lire(ctx, `/audio/${carte.source}`).then((tampon) => ({ ...base, tampon, decalage: carte.debut })))
     .catch(() => { principale = null; return { ...base, tampon: null, decalage: 0 }; });
   return principale;
 }

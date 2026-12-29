@@ -4,14 +4,14 @@ out
 .env*
 .DS_Store
 # musique personnelle : ne pas publier dans le dépôt
-public/audio/music.mp3
+public/audio/music*.mp3
 # captures personnelles
 refs/
 
 # extrait tiré de la musique personnelle : mêmes droits, même règle
-public/audio/extrait.*
+public/audio/extrait*
 # paroles de la chanson, protégées elles aussi
-public/audio/paroles.*
+public/audio/paroles*
 # générés
 .vercel
 *.tsbuildinfo
