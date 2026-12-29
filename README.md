@@ -1,181 +1,186 @@
 # Tết Photobooth
 
-Un photobooth gratuit dans le navigateur, installé dans quinze tableaux, de Monet à Hokusai. On tire le rideau, on prend huit poses en musique, deux bandes tombent de la machine, puis on les décore. Pensé d'abord pour le téléphone, en vietnamien, français et anglais. En ce moment, il est décoré pour le Tết, le nouvel an vietnamien.
+A free photobooth in the browser, set inside fifteen paintings, from Monet to Hokusai. You draw the curtain, take eight poses to music, two strips drop out of the machine, and then you decorate them. Designed for the phone first, in Vietnamese, French and English. It is currently dressed for Tết, the Vietnamese New Year.
 
-Il n'y a ni compte ni base de données : **les photos restent sur l'appareil**. Une seule exception, choisie par la personne : la photo à deux, à distance. Ses photos passent alors par un lien, chiffrées, et s'effacent au bout de sept jours. Le serveur ne peut pas les lire. Il ne reçoit rien d'autre, sauf un avis quand quelqu'un en écrit un et appuie sur envoyer.
+There is no account and no database: **the photos stay on the device**. There is one exception, chosen by the person: the photo for two, at a distance. Those photos then travel through a link, encrypted, and are erased after seven days. The server cannot read them. It receives nothing else, except feedback when someone writes some and presses send.
 
-![Accueil : la cabine du Tết devant un verger en fleurs de Pissarro](docs/accueil.webp)
+![Home: the Tết booth in front of a blossoming orchard by Pissarro](docs/home.webp)
 
-![Décoration : deux bandes sur papier rouge, avec un rameau de pêcher](docs/deco.webp)
+![Decoration: two strips on red paper, with a peach branch](docs/decorate.webp)
 
-## Le parcours
+The interface opens in Vietnamese. The names of buttons are quoted below as they appear on screen, with their English label in brackets.
 
-1. **Cabine** : le rideau s'ouvre et on entre jusqu'au viseur. Sans caméra, on peut importer ses photos, HEIC compris.
-2. **Séance** : huit poses calées sur la musique, une toutes les 3,3 secondes, ou sans musique (trois formats, minuteur réglable). Dix pellicules au choix, visibles en direct. Si on arrête en cours de route, ou si on revient à l'accueil, les photos prises restent. On peut importer une photo modèle par pose : elle apparaît en transparence dans le viseur, jamais sur la photo.
-3. **Planche** : les photos sont déjà dans leurs bandes. On les glisse pour changer l'ordre, on touche une photo pour la refaire ou la recadrer.
-4. **Impression** : les deux bandes sortent de la machine, une pour soi, une pour l'autre.
-5. **Décoration** : cadres du Tết, une vingtaine de stickers choisis dont on choisit la couleur, textes, message au dos. Les photos se rangent en hauteur, en largeur ou en carré, et la bande elle-même se déplace et se tourne. Côté fonds : 12 motifs, 6 matières, 15 tableaux, des couleurs unies, ou sa propre image, qu'on recadre, zoome et tourne.
-6. **Fin** : enregistrer l'image ou la partager. Sur iPhone, « Lưu ảnh » passe par le menu du système, pour que l'image arrive dans Photos. « Chia sẻ » propose story, message ou publication, et donne à l'image le format qui convient. Sur téléphone, le menu de partage l'envoie à Instagram, Zalo, Messenger ou TikTok. Sur ordinateur, elle est copiée, et il reste à la coller sur le réseau choisi.
+## The journey
 
-### À deux, à distance
+1. **Booth**: the curtain opens and you walk in up to the viewfinder. Without a camera, you can import your photos, HEIC included.
+2. **Session**: eight poses timed to the music, one every 3.3 seconds with the first song (the gap follows the bars of the song), or without music (three formats, adjustable timer). Ten films to choose from, visible live. If you stop along the way, or go back to the home screen, the photos already taken stay. You can import one reference photo per pose: it shows through in the viewfinder, never on the photo.
+3. **Review**: the photos are already in their strips. Drag them to change the order, tap a photo to retake it or crop it again.
+4. **Printing**: the two strips come out of the machine, one for you, one for the other person.
+5. **Decoration**: Tết frames, some twenty selected stickers whose colour you choose, texts, a message on the back. The photos can be arranged in a column, in a row or in a square, and the strip itself can be moved and rotated. For backgrounds: 12 patterns, 6 textures, 15 paintings, plain colours, or your own image, which you can crop, zoom and rotate.
+6. **Finish**: save the image or share it. On iPhone, "Lưu ảnh" (Save photo) goes through the system menu, so that the image lands in Photos. "Chia sẻ" (Share) offers story, message or post, and gives the image the format that suits. On a phone, the share menu sends it to Instagram, Zalo, Messenger or TikTok. On a computer, it is copied, and all that is left is to paste it into the network you choose.
 
-« Chụp chung từ xa », sur l'accueil, est fait pour deux personnes qui ne sont pas au même endroit. La première choisit son côté, prend ses photos sur une moitié de l'image et envoie un lien. La seconde voit cette moitié dans son viseur et complète. Les photos réunies arrivent des deux côtés, avec le même lien, pendant sept jours.
+### Together, at a distance
 
-### Offrir une cabine
+"Chụp chung từ xa" (Together, from afar), on the home screen, is made for two people who are not in the same place. The first one chooses a side, takes their photos on one half of the image and sends a link. The second one sees that half in their viewfinder and completes it. The joined photos arrive on both sides, with the same link, for seven days.
 
-« Tặng bạn bè », en haut à gauche de l'accueil, fabrique un lien. La personne qui l'ouvre trouve son prénom sur l'enseigne, le tableau choisi et un mot écrit au dos de sa première bande.
+### Giving a booth
 
-Tout est contenu dans la partie de l'adresse qui suit `#t=`, que les navigateurs n'envoient jamais au serveur. En contrepartie, **quiconque a le lien peut lire le message**. Un lien abîmé ouvre simplement la cabine normale.
+"Tặng bạn bè" (Gift a booth), at the top left of the home screen, makes a link. The person who opens it finds their name on the sign, the chosen painting, and a note written on the back of their first strip.
 
-### Questions, auteur, avis
+Everything is contained in the part of the address after `#t=`, which browsers never send to the server. In return, **anyone who has the link can read the message**. A damaged link simply opens the normal booth.
 
-« Hỏi đáp », sur l'accueil, ouvre une feuille à trois onglets : les questions fréquentes, une présentation de l'auteur, et un formulaire d'avis. Les deux premiers existent aussi en page seule, à l'adresse `/gioi-thieu`. Les textes sont dans `src/contenu/`.
+### Questions, author, feedback
 
-## Démarrer
+"Hỏi đáp" (Questions), on the home screen, opens a sheet with three tabs: the frequently asked questions, an introduction of the author, and a feedback form. The first two also exist as a separate page, at `/gioi-thieu`. The texts are in `src/content/`.
 
-Il faut Node 22 ou plus, et pnpm.
+## Getting started
+
+You need Node 22 or later, and pnpm.
 
 ```bash
 pnpm install
 pnpm dev
 ```
 
-La caméra ne fonctionne qu'en HTTPS ou sur `localhost`. Pour essayer sur un téléphone, il faut donc une adresse en HTTPS.
+The camera only works over HTTPS or on `localhost`. Trying the site on a phone therefore requires an HTTPS address.
 
-### La saison
+### The season
 
-`SAISON`, dans `src/config.ts`, vaut `'tet'` ou `'noel'`. Ce mot change le nom du site, la cabine, la légende imprimée, et ce qui est proposé en cadres, stickers et fonds. Les deux habillages restent dans le code. Le nom du site est aussi écrit en toutes lettres dans `src/contenu/questions.json`, `src/app/opengraph-image.alt.txt` et l'image de partage : un test signale l'oubli pour les questions.
+`SEASON`, in `src/config.ts`, is `'tet'` or `'christmas'`. This word changes the name of the site, the booth, the printed caption, and what is offered as frames, stickers and backgrounds. Both dressings stay in the code. The name of the site is also written out in `src/content/questions.json`, `src/app/opengraph-image.alt.txt` and the sharing image: a test reports it if the questions were forgotten.
 
-En saison du Tết, la légende compte les soixante derniers jours, puis les trois premiers de l'année lunaire. Les dates sont dans `src/lib/scene/legende.ts`, jusqu'en 2036.
+During the Tết season, the caption counts the last sixty days, then the first three of the lunar year. The dates are in `src/lib/scene/caption.ts`, up to 2036.
 
-### La musique
+### The music
 
-`MUSIQUE`, dans `src/config.ts`, l'allume ou l'éteint. Le site en ligne ne joue le morceau que si `DROITS_CONFIRMES` vaut `true` dans `src/lib/audio/pistes.ts` et si l'extrait n'est plus écarté par `.vercelignore`.
+`MUSIC`, in `src/config.ts`, turns it on or off. The live site only plays the song if `RIGHTS_CONFIRMED` is `true` in `src/lib/audio/tracks.ts` and if the excerpt is no longer kept out by `.vercelignore`.
 
-Le morceau n'est pas dans le dépôt. Sans lui, la séance fonctionne avec un battement à la place. Pour l'ajouter, sur macOS :
+The song is not in the repository. Without it, the session runs with a beat in its place. To add one, on macOS:
 
-1. Déposer le fichier dans `public/audio/`, et écrire son nom dans `source`, dans `src/lib/audio/carte.json`.
-2. Régler le passage dans le même fichier : tempo, premier temps, début et durée. La page `/dev/tempo` aide à trouver le tempo à l'oreille.
-3. Lancer `pnpm extrait`, qui crée `public/audio/extrait.m4a`.
+1. Put the file in `public/audio/`, with a name that starts with `music` (Git ignores `music*.mp3`), and write that name in `source`, in `src/lib/audio/tempo-map.json`.
+2. Set the passage in the same file: tempo, first beat, start and duration. The `/dev/tempo` page helps to find the tempo by ear.
+3. Run `pnpm excerpt`, which creates `public/audio/excerpt.m4a`.
 
-L'extrait est lui aussi ignoré par Git.
+The excerpt is ignored by Git as well.
 
-### Les paroles
+### The lyrics
 
-Elles s'affichent au rythme de la chanson pendant la séance, si le fichier `public/audio/paroles.lrc` existe au moment de la construction. Sans lui, la séance annonce la pose suivante. C'est un fichier texte au format LRC, avec un instant par ligne, compté depuis le début du morceau complet :
+They show in time with the song during the session, if the file `public/audio/lyrics.lrc` exists when the site is built. Without it, the session announces the next pose. It is a text file in the LRC format, with one time per line, counted from the start of the full song:
 
 ```
-[01:12.74]premier vers chanté dans l'extrait
-[01:16.20]vers suivant
+[01:12.74]first line sung in the excerpt
+[01:16.20]next line
 [01:20.00]
 ```
 
-Une ligne vide efface le texte. Mieux vaut un quart de seconde d'avance sur la voix, le temps de lire. `[offset:+500]` avance toutes les paroles d'une demi-seconde. Ce fichier est ignoré par Git comme la musique : les paroles ont leurs propres droits, distincts de ceux de l'enregistrement.
+An empty line clears the text. A quarter of a second ahead of the voice is best, to leave time to read. `[offset:+500]` moves all the lyrics half a second earlier. This file is ignored by Git like the music: lyrics have their own rights, separate from those of the recording.
 
-### Les avis par courriel
+### Feedback by email
 
-Sans réglage, le formulaire copie le message et ouvre la conversation Instagram de l'auteur. Pour recevoir aussi les avis par courriel :
+Without any setup, the form copies the message and opens the author's Instagram conversation. To receive feedback by email as well:
 
-1. Créer un compte sur [Resend](https://resend.com) avec l'adresse qui doit recevoir les avis, puis une clé d'API. Sans domaine vérifié, Resend n'accepte d'écrire qu'à l'adresse du compte, ce qui suffit ici.
-2. Définir ces variables dans Vercel (ou dans `.env.local`, ignoré par Git), puis reconstruire le site : la présence du bouton « envoyer » se décide à la construction.
+1. Create an account on [Resend](https://resend.com) with the address that should receive the feedback, then an API key. Without a verified domain, Resend only agrees to write to the address of the account, which is enough here.
+2. Set these variables in Vercel (or in `.env.local`, ignored by Git), then rebuild the site: whether the "send" button is there is decided at build time.
 
-| Variable | Rôle |
+| Variable | Role |
 | --- | --- |
-| `RESEND_API_KEY` | clé d'API Resend |
-| `AVIS_EMAIL` | adresse qui reçoit les avis. Elle ne figure nulle part dans le code ni dans les pages |
-| `AVIS_EXPEDITEUR` | facultatif, expéditeur sur un domaine vérifié |
+| `RESEND_API_KEY` | Resend API key |
+| `FEEDBACK_EMAIL` | address that receives the feedback. It appears nowhere in the code or in the pages |
+| `FEEDBACK_SENDER` | optional, sender on a verified domain |
 
-La route `/api/avis` n'accepte que les envois venus du site, cinq par heure et par adresse IP, et ne garde rien.
+The former names of the last two, `AVIS_EMAIL` and `AVIS_EXPEDITEUR`, still work.
 
-### Les photos à distance
+The `/api/feedback` route only accepts messages sent from the site, five per hour and per IP address, and keeps nothing.
 
-En local, rien à régler : les photos chiffrées dorment dans un dossier temporaire. En ligne, il faut un magasin privé Vercel Blob, créé une fois depuis le dossier du projet :
+### Photos at a distance
+
+Locally, there is nothing to set up: the encrypted photos sit in a temporary folder. Online, you need a private Vercel Blob store, created once from the project folder:
 
 ```bash
 pnpm dlx vercel blob create-store photobooth-duo --access private
 ```
 
-La commande ajoute elle-même les variables au projet. Il faut ensuite remettre le site en ligne. Le forfait gratuit a des limites mensuelles, décrites sur la [page des tarifs](https://vercel.com/docs/vercel-blob/usage-and-pricing). Au-delà, le magasin se bloque sans rien facturer, et seule la photo à distance s'arrête.
+The command adds the variables to the project itself. The site then has to be deployed again. The free plan has monthly limits, described on the [pricing page](https://vercel.com/docs/vercel-blob/usage-and-pricing). Beyond them, the store locks without charging anything, and only the photo at a distance stops.
 
-## Commandes
+## Commands
 
-| Commande | Rôle |
+| Command | Role |
 | --- | --- |
-| `pnpm dev`, `pnpm build`, `pnpm start` | développer, construire, servir |
-| `pnpm lint`, `pnpm types`, `pnpm test` | style, types, tests unitaires (Vitest) |
-| `pnpm e2e` | tests Playwright avec caméra simulée. Lancer `pnpm build` avant |
-| `pnpm tableaux` | télécharge les tableaux du Met et régénère les images optimisées |
-| `pnpm extrait` | coupe et encode l'extrait musical (macOS) |
-| `node scripts/decoupes.mjs` | redécoupe les personnages du préchargement (macOS) |
+| `pnpm dev`, `pnpm build`, `pnpm start` | develop, build, serve |
+| `pnpm lint`, `pnpm types`, `pnpm test` | style, types, unit tests (Vitest) |
+| `pnpm e2e` | Playwright tests with a simulated camera. Run `pnpm build` first |
+| `pnpm paintings` | downloads the paintings from the Met and regenerates the optimised images |
+| `pnpm excerpt` | cuts and encodes the music excerpt (macOS) |
+| `node scripts/cutouts.mjs` | cuts out the characters of the preloader again (macOS) |
 
-Les tests marqués `@rythme` mesurent le retard des déclenchements. Ils tournent seuls, car une machine chargée fausse la mesure.
+The tests marked `@rhythm` measure how late the shutter fires. They run alone, because a busy machine distorts the measurement.
 
-## Mise en ligne
+## Deployment
 
-Le site est déployé sur Vercel depuis un ordinateur où l'extrait musical est présent :
+The site is deployed on Vercel from a computer where the music excerpt is present:
 
 ```bash
 pnpm dlx vercel deploy --prod
 ```
 
-`.vercelignore` retient le morceau entier. Il retient aussi l'extrait et les paroles tant que la musique est retirée du site.
+`.vercelignore` holds back the full song. It also holds back the excerpt and the lyrics as long as the music is off the live site.
 
-Un push sur GitHub ne publie rien : `vercel.json` coupe les déploiements automatiques, qui mettraient en ligne une version sans musique. Le site ne change donc que par la commande ci-dessus.
+A push to GitHub publishes nothing: `vercel.json` turns off automatic deployments, which would put a version without music online. The site therefore only changes through the command above.
 
-`node scripts/partage.mjs` régénère l'image montrée quand on colle l'adresse du site dans une messagerie.
+`node scripts/share-image.mjs` regenerates the image shown when the site's address is pasted into a messaging app.
 
 ## Organisation
 
 ```
 src/
-  app/            page unique, présentation, crédits, envoi des avis, dépôt des photos à distance, styles. /dev : pages de contrôle, absentes en production
-  components/     boutons, feuilles, tuiles, tableau, choix du fond, préchargement
+  app/            single page, introduction, credits, feedback route, storage route for photos at a distance, styles. /dev: control pages, absent in production
+  components/     buttons, sheets, tiles, painting, background picker, preloader
   features/
-    booth/        la cabine : dessin, géométrie, zoom d'entrée
-    capture/      caméra, séance, guide de poses, déclencheur
-    review/       planche et import
-    print/        la machine et la chute des bandes
-    decorate/     la toile, les gestes, les panneaux
-    finish/       export et partage
-    dedication/   le formulaire du lien cadeau
-    distance/     la photo à deux, chacun chez soi
-    about/        questions, auteur, avis
-  contenu/        textes des questions et de la présentation
+    booth/        the booth: drawing, geometry, walk-in zoom
+    capture/      camera, session, pose guide, shutter
+    review/       photo board and import
+    print/        the machine and the falling strips
+    decorate/     the canvas, the gestures, the panels
+    finish/       export and sharing
+    dedication/   the gift link form
+    distance/     the photo for two, each at home
+    about/        questions, author, feedback
+  content/        texts of the questions and of the introduction
   lib/
-    audio/        horloge, tempo, bruitages
-    film/         pellicules en WebGL2, avec repli sans carte graphique
-    paintings/    tableaux et cadrages
-    scene/        schéma, dessin, silhouettes, motifs, matières, cadres, gestes, historique
-    skins/        bois, velours, laiton, papier, dessinés en canvas
-    distance/     chiffrement, lien, moitiés, dépôt
-    avance.ts     prépare l'écran suivant pendant que rien ne bouge
-    cadeau.ts     encodage et validation du lien
-    avis.ts       validation et mise en forme d'un avis
+    audio/        clock, tempo, sound effects
+    film/         films in WebGL2, with a fallback without a graphics card
+    paintings/    paintings and their crops
+    scene/        schema, drawing, silhouettes, patterns, textures, frames, gestures, history
+    skins/        wood, velvet, brass, paper, drawn in canvas
+    distance/     encryption, link, halves, storage
+    ahead.ts      prepares the next screen while nothing is moving
+    gift.ts       encoding and validation of the link
+    feedback.ts   validation and formatting of feedback
   messages/       vi, fr, en
-tests/            unitaires et de bout en bout
-scripts/          préparation des images et du son, captures d'écran
-docs/             fonctionnement du code, suivi du projet
+tests/            unit and end-to-end
+scripts/          image and sound preparation, screenshots
+docs/             how the code works, project status
 ```
 
-Quatre choix expliquent le reste :
+Four choices explain the rest:
 
-- **Une seule adresse.** Les étapes sont une petite machine à états reliée à l'historique : le bouton retour du téléphone recule d'une étape. Le mouvement entre deux étapes utilise les View Transitions du navigateur (`src/lib/etapes.ts`).
-- **L'horloge audio commande tout.** Décompte, déclenchements et chute des bandes suivent les mêmes repères.
-- **Une seule fonction dessine une composition**, `drawScene`, à l'écran comme à l'export. Les positions vont de 0 à 1, jamais en pixels.
-- **Le hasard a une graine.** La même photo garde le même grain, et la même composition redonne la même image.
+- **A single address.** The stages are a small state machine tied to the browser history: the phone's back button goes back one stage. The movement between two stages uses the browser's View Transitions (`src/lib/stages.ts`).
+- **The audio clock rules everything.** Countdown, shutter and falling strips follow the same cues.
+- **A single function draws a composition**, `drawScene`, on screen and on export. Positions go from 0 to 1, never in pixels.
+- **Randomness has a seed.** The same photo keeps the same grain, and the same composition gives the same image again.
 
-## Deux relecteurs
+## Two reviewers
 
-`.claude/agents/` contient deux agents pour Claude Code :
+`.claude/agents/` contains two agents for Claude Code:
 
-- `regard-genz` regarde les captures comme une étudiante vietnamienne de 21 ans sur son téléphone, et dit ce qui bloque, ce qui vieillit et ce qui sonne faux.
-- `faq-portfolio` tient à jour les questions et la présentation. Il n'affirme que ce qui se lit dans le code ou sur le portfolio.
+- `genz-eye` looks at the screenshots as a 21-year-old Vietnamese student on her phone would, and says what blocks, what looks dated and what sounds wrong.
+- `faq-portfolio` keeps the questions and the introduction up to date. It only states what can be read in the code or on the portfolio.
 
-## Pour aller plus loin
+## Going further
 
-- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) : comment fonctionne le code, et où modifier quoi.
-- [docs/SUIVI.md](docs/SUIVI.md) : où en est le projet, les décisions prises, ce qui reste à faire ou à vérifier.
-- [CHANGELOG.md](CHANGELOG.md) : ce qui a changé, étape par étape.
-- [CREDITS.md](CREDITS.md) : tableaux et bibliothèques.
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): how the code works, and where to change what.
+- [docs/STATUS.md](docs/STATUS.md): where the project stands, the decisions made, what is left to do or to check.
+- [CHANGELOG.md](CHANGELOG.md): what changed, step by step.
+- [docs/BRIEF.md](docs/BRIEF.md): the original brief, in part out of date.
+- [CREDITS.md](CREDITS.md): paintings and libraries.
 
-Fait par [Nguyen Minh](https://nguyen-minh.dev).
+Made by [Nguyen Minh](https://nguyen-minh.dev).
