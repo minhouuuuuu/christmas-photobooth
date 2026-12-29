@@ -15,6 +15,7 @@ import { Painting } from '@/components/Painting';
 import { APP_NAME } from '@/config';
 import { unlockAudio } from '@/lib/audio/engine';
 import { decode, useGift } from '@/lib/gift';
+import { useSettled } from '@/lib/i18n/Languages';
 import { awaitedLink, quit, useDuo } from '@/lib/distance/duo';
 import { readLink, type Link } from '@/lib/distance/link';
 import { goTo, connectHistory, useMachine } from '@/lib/stages';
@@ -48,6 +49,7 @@ export function Experience() {
   // the preloader makes way once the displayed painting and the booth are painted
   const [painted, setPainted] = useState<string | null>(null), [boothReady, setBoothReady] = useState(false), [open, setOpen] = useState(alreadySeen), soft = open ? 'soft-in' : 'opacity-0';
   const boothPainted = useCallback(() => setBoothReady(true), []), raise = useCallback(() => setOpen(true), []), paintingPainted = useCallback(() => setPainted(decor.key), [decor.key]);
+  const settled = useSettled();
   const [sheet, setSheet] = useState<'background' | 'help' | null>(null);
   const duo = useDuo((s) => s.duo), [distance, setDistance] = useState<Link | 'choice' | 'send' | null>(null), [expected, setExpected] = useState(false);
   const [geo, setGeo] = useState<Geometry | null>(null);
@@ -176,7 +178,7 @@ export function Experience() {
       )}
 
       {error && <CameraPanel error={error} insist={refusals > 1} onRetry={enter} onFiles={receive} onClose={() => setError(null)} />}
-      <Prelude ready={boothReady && (own !== null || painted === decor.key)} onLeave={raise} />
+      <Prelude ready={settled && boothReady && (own !== null || painted === decor.key)} onLeave={raise} />
     </main>
   );
 }

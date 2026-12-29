@@ -1,26 +1,27 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
+import { isLang, langOfCookies, type Lang } from './i18n/langs';
 import { HOME, type PaintingId } from './paintings';
-
-export const LANGS = ['vi', 'fr', 'en'] as const;
-export type Lang = (typeof LANGS)[number];
 
 type Preferences = {
   lang: Lang; muted: boolean; painting: PaintingId;
+  langChosen: boolean;                      // chosen by hand: only then is the language kept, and the country no longer counts
   chosen: boolean;                          // the person chose their backdrop: it follows them on every screen
   change: (p: Partial<Pick<Preferences, 'lang' | 'muted' | 'painting' | 'chosen'>>) => void;
 };
 
 // skipHydration: the page is static, the storage is read after the first render (see Languages)
 export const usePreferences = create<Preferences>()(
-  persist((set) => ({ lang: 'vi', muted: false, painting: HOME, chosen: false, change: (p) => set(p) }), {
+  persist((set) => ({ lang: 'vi', langChosen: false, muted: false, painting: HOME, chosen: false, change: (p) => set(p.lang ? { ...p, langChosen: true } : p) }), {
     name: 'photobooth',
     skipHydration: true,
-    partialize: ({ lang, muted }) => ({ lang, muted }),
+    partialize: ({ lang, langChosen, muted }) => (langChosen ? { lang, langChosen, muted } : { muted }),
     merge: (got, base) => {
       // `langue` and `muet` are the names saved before the code was in English: whoever chose a language keeps it
       const s = (got ?? {}) as Partial<Preferences> & { langue?: unknown; muet?: unknown }, p = { lang: s.lang ?? s.langue, muted: s.muted ?? s.muet };
-      return { ...base, lang: LANGS.includes(p.lang as Lang) ? (p.lang as Lang) : base.lang, muted: p.muted === true };
+      // before the detection, `vi` was saved for everyone, chosen or not: on its own, it says nothing
+      const langChosen = isLang(p.lang) && (s.langChosen === true || p.lang !== 'vi');
+      return { ...base, lang: langChosen ? (p.lang as Lang) : langOfCookies(typeof document === 'undefined' ? '' : document.cookie), langChosen, muted: p.muted === true };
     },
   }),
 );

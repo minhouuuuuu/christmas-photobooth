@@ -2,7 +2,7 @@
 import { useLocale } from 'next-intl';
 import { LINKS } from '@/config';
 import author from '@/content/author.json';
-import type { Lang } from '@/lib/preferences';
+import type { Lang } from '@/lib/i18n/langs';
 
 /** The author, presented like a work of art: a museum label, three pieces of work, and ways to get in touch. */
 export function Author() {

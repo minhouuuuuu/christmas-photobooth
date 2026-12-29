@@ -14,7 +14,7 @@ import { printPhoto } from '@/lib/film/film';
 import { completeHalf, useDuo } from '@/lib/distance/duo';
 import { FILM_IDS, FILMS, setting, type FilmId } from '@/lib/film/presets';
 import { FORMATS, count, type FormatId } from '@/lib/scene/formats';
-import { LANGS, type Lang } from '@/lib/preferences';
+import { LANGS, type Lang } from '@/lib/i18n/langs';
 import { allTaken, newPhoto, replace, useStudio, empty } from '@/lib/studio';
 import { record } from '@/lib/timelapse/clips';
 import type { Geometry } from '../booth/geometry';

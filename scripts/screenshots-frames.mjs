@@ -1,6 +1,6 @@
 // The seven frames and the black-and-white films, at screen scale. Server on :3217
 import { chromium } from '@playwright/test';
-const n = await chromium.launch(), p = await n.newPage({ viewport: { width: 1440, height: 1300 } }); p.setDefaultTimeout(20000);
+const n = await chromium.launch(), p = await n.newPage({ viewport: { width: 1440, height: 1300 }, extraHTTPHeaders: { 'x-vercel-ip-country': 'VN' } }); p.setDefaultTimeout(20000);
 const photos = [1, 2, 3, 4, 1, 2, 3, 4].map((i) => process.argv[2] ?? `public/paintings/opt/bg-${i}-900.webp`);
 await p.goto('http://localhost:3217'); await p.getByRole('button', { name: 'Vào chụp' }).waitFor(); await p.locator('input[type=file][multiple]').setInputFiles(photos);
 await p.getByRole('button', { name: 'In ảnh' }).click(); await p.locator('[data-finished="true"]').waitFor(); await p.getByRole('button', { name: 'Trang trí' }).click();

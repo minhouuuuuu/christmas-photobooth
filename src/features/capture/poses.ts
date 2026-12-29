@@ -1,4 +1,4 @@
-import type { Lang } from '@/lib/preferences';
+import type { Lang } from '@/lib/i18n/langs';
 
 /** Head of a sketch: x, y, radius, tilt in degrees, mouth, eyes. 100 × 80 box. */
 export type Head = [x: number, y: number, r: number, tilt: number, mouth: 's' | 'o' | 'k' | 't' | 'n' | 'j', eyes: 'o' | 'c' | 'w' | 'h'];

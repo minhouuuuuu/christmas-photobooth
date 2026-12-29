@@ -21,7 +21,7 @@ import { PATTERNS, SHOWN_PATTERNS } from '@/lib/scene/patterns';
 import { type Background, type Scene } from '@/lib/scene/schema';
 import { isSilhouette, SHOWN_GROUPS, SILHOUETTES, SHOWN_STICKERS } from '@/lib/scene/silhouettes';
 import { lightness, autoColor, ratioSticker } from '@/lib/scene/stickers';
-import { LANGS, type Lang } from '@/lib/preferences';
+import { LANGS, type Lang } from '@/lib/i18n/langs';
 import { useBackgrounds } from '@/lib/backgrounds';
 import { useStudio } from '@/lib/studio';
 import { FrameThumb, FilmThumb, TextureThumb, PatternThumb, OrnamentThumb, SilhouetteThumb } from './Thumbs';

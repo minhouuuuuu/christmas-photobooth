@@ -1,18 +1,19 @@
 'use client';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { Button } from '@/components/Button';
 import { Sheet } from '@/components/Sheet';
 import { APP_NAME } from '@/config';
 import { encode, MESSAGE_MAX, NAME_MAX } from '@/lib/gift';
 import { copy } from '@/lib/copy';
+import { linkTo } from '@/lib/links';
 import { thumb, ORDER, PAINTINGS, type PaintingId } from '@/lib/paintings';
 
 /** “Tặng bạn bè”: a name, a note, a painting, a date. The link is built here, nothing goes over the network. */
 export function GiftSheet({ painting: initial, onClose }: { painting: PaintingId; onClose: () => void }) {
-  const t = useTranslations();
+  const t = useTranslations(), lang = useLocale();
   const [name, setName] = useState(''), [message, setMessage] = useState(''), [painting, setPainting] = useState(initial), [date, setDate] = useState(''), [copied, setCopied] = useState<string | null>(null);
-  const fragment = name.trim() ? encode({ name, message, painting, date: date || null }) : null, link = fragment && `${location.origin}/${fragment}`;
+  const fragment = name.trim() ? encode({ name, message, painting, date: date || null }) : null, link = fragment && linkTo('gift', lang, fragment);
 
   async function share() { try { await navigator.share({ url: link! }); } catch { /* cancelled: the copy button is still there */ } }
   return (

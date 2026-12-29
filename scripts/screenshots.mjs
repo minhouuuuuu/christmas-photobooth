@@ -4,7 +4,7 @@ import { mkdir } from 'node:fs/promises';
 await mkdir('screenshots', { recursive: true });
 const n = await chromium.launch({ args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] });
 await Promise.all([[360, 640], [390, 844], [768, 1024], [1024, 700], [1440, 900]].map(async ([width, height]) => {
-  const p = await (await n.newContext({ viewport: { width, height }, deviceScaleFactor: 1 })).newPage(), name = (s) => `screenshots/${width}-${s}.png`;
+  const p = await (await n.newContext({ viewport: { width, height }, extraHTTPHeaders: { 'x-vercel-ip-country': 'VN' }, deviceScaleFactor: 1 })).newPage(), name = (s) => `screenshots/${width}-${s}.png`;
   p.on('pageerror', (e) => console.log(width, 'ERROR', e.message)); p.on('console', (m) => m.type() === 'error' && console.log(width, m.text()));
   p.setDefaultTimeout(8000); await p.goto('http://localhost:3217', { waitUntil: 'networkidle' }); await p.waitForTimeout(700);
   await p.screenshot({ path: name('home') });

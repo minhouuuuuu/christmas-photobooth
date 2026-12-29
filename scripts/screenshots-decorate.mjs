@@ -6,7 +6,7 @@ const n = await chromium.launch(), choice = process.argv[2]?.split(',').map(Numb
 const SIZES = [[360, 640], [390, 844], [768, 1024], [1024, 700], [1440, 900]].filter(([w]) => !choice || choice.includes(w));
 const photos = [1, 2, 3, 4, 1, 2, 3, 4].map((i) => `public/paintings/opt/bg-${i}-900.webp`);
 await Promise.all(SIZES.map(async ([width, height]) => {
-  const p = await (await n.newContext({ viewport: { width, height }, deviceScaleFactor: 1, acceptDownloads: true })).newPage(), cap = (s) => p.screenshot({ path: `screenshots/${width}-${s}.png` });
+  const p = await (await n.newContext({ viewport: { width, height }, extraHTTPHeaders: { 'x-vercel-ip-country': 'VN' }, deviceScaleFactor: 1, acceptDownloads: true })).newPage(), cap = (s) => p.screenshot({ path: `screenshots/${width}-${s}.png` });
   p.setDefaultTimeout(25000); p.on('pageerror', (e) => console.log(width, 'ERROR', e.message)); p.on('console', (m) => m.type() === 'error' && console.log(width, m.text()));
   await p.goto('http://localhost:3217'); await p.getByRole('button', { name: 'Vào chụp' }).waitFor();
   await p.locator('input[type=file][multiple]').setInputFiles(photos);

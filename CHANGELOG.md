@@ -2,6 +2,16 @@
 
 From the most recent to the oldest. Unless a date is given, everything dates from 22 December 2026, the "before Christmas" version of the project. The current state, the measurements and the open points are in [docs/STATUS.md](docs/STATUS.md). Buttons are quoted by their Vietnamese name, the default language of the site, with their English label in brackets the first time.
 
+## Language of the country, previews of the links (29 December 2026)
+
+**Added**
+- On a first visit, the site opens in Vietnamese in Vietnam, in French in France, in English elsewhere. The language chosen in the menu is kept and always wins.
+- Three previews when a link is sent, in the three languages: the site, a gift (the booth tied with a ribbon) and the photo at a distance (a strip where one half is missing). No name, message or photo appears in them.
+
+**Changed**
+- Gift and distance links carry the sender's language: `/fr/gift#t=…`, `/en/duo#d=…`. Links already sent still open.
+- The home address becomes `/fr` or `/en` in those languages, so that copying it gives the right preview.
+
 ## The repository in English (29 December 2026)
 
 **Changed**

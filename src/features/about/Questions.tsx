@@ -5,7 +5,7 @@ import { useId, useLayoutEffect, useRef, useState } from 'react';
 import { Pills } from '@/components/Pills';
 import { MUSIC } from '@/config';
 import questions from '@/content/questions.json';
-import type { Lang } from '@/lib/preferences';
+import type { Lang } from '@/lib/i18n/langs';
 
 const EASE = 'cubic-bezier(.32, .72, 0, 1)', DURATION = 320;
 /**

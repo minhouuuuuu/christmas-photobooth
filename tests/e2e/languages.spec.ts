@@ -23,3 +23,30 @@ for (const [lang, m] of [['fr', { enter: 'Entrer', print: 'Imprimer', decorate: 
     await button(m.finished).click(); await page.locator('main[data-stage="finish"]').waitFor(); await clean('finish');
   });
 }
+
+// ---------- the language of the country, and the previews ----------
+for (const [country, lang, enter] of [['VN', 'vi', 'Vào chụp'], ['FR', 'fr', 'Entrer'], ['US', 'en', 'Step in'], ['', 'en', 'Step in']] as const) {
+  test.describe(country || 'unknown country', () => {
+    test.use({ extraHTTPHeaders: country ? { 'x-vercel-ip-country': country } : {} });
+    test(`the site opens in ${lang}, and a choice made by hand wins`, async ({ page }) => {
+      // the home buttons only ever exist in the right language: no change in plain sight
+      await page.addInitScript(() => { const seen = new Set<string>(); (window as never as { seen: Set<string> }).seen = seen; new MutationObserver(() => { const b = document.querySelector('[data-focus] button'); if (b && !document.querySelector('.prelude:not([data-leaving])')) seen.add(b.textContent!); }).observe(document, { subtree: true, childList: true, characterData: true, attributes: true }); });
+      await page.goto('/'); await page.getByRole('button', { name: enter, exact: true }).waitFor(); await expect(page.locator('html')).toHaveAttribute('lang', lang); await page.locator('.prelude').waitFor({ state: 'detached' });
+      expect(await page.evaluate(() => [...(window as never as { seen: Set<string> }).seen])).toEqual([enter]); expect(new URL(page.url()).pathname).toBe(lang === 'vi' ? '/' : `/${lang}`);
+      const [other, word] = lang === 'vi' ? ['fr', 'Entrer'] : ['vi', 'Vào chụp']; await page.locator('.fixed-settings select').selectOption(other); await page.getByRole('button', { name: word, exact: true }).waitFor();
+      await page.reload(); await page.getByRole('button', { name: word, exact: true }).waitFor(); await expect(page.locator('html')).toHaveAttribute('lang', other);
+    });
+  });
+}
+test('a link opens in the language of the reader, whatever the sender speaks', async ({ page }) => {
+  const url = `/fr/gift#t=${Buffer.from(JSON.stringify({ v: 1, n: 'Linh', m: '', p: 'bg-4' })).toString('base64url')}`;
+  await page.goto(url); await page.getByRole('button', { name: 'Vào chụp', exact: true }).waitFor(); await expect(page.getByRole('heading', { level: 1 })).toHaveText('Photobooth của Linh'); expect(page.url()).toContain(url);
+});
+test('every kind of link has its preview, in the language of the sender', async ({ request }) => {
+  const meta = (html: string, p: string) => new RegExp(`<meta (?:property|name)="${p}" content="([^"]*)"`).exec(html)?.[1];
+  for (const [path, locale, title, image] of [['/', 'vi_VN', 'Tết Photobooth', 'site'], ['/fr', 'fr_FR', 'Tết Photobooth', 'site'], ['/en/gift', 'en_US', 'A photobooth for you', 'gift-en'], ['/vi/duo', 'vi_VN', 'Còn thiếu nửa của bạn', 'duo'], ['/fr/duo', 'fr_FR', 'Il manque ta moitié', 'duo']]) {
+    const r = await request.get(path), html = await r.text(); expect(r.status(), path).toBe(200); expect([meta(html, 'og:locale'), meta(html, 'og:title'), meta(html, 'twitter:card')], path).toEqual([locale, title, 'summary_large_image']);
+    const url = meta(html, 'og:image')!; expect(url).toContain(`/share/${image}.jpg`); expect((await request.get(new URL(url).pathname)).headers()['content-type']).toBe('image/jpeg');
+  }
+  for (const path of ['/de', '/fr/other', '/fr/gift/more']) expect((await request.get(path)).status(), path).toBe(404);
+});

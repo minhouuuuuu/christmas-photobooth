@@ -46,7 +46,7 @@ The camera only works over HTTPS or on `localhost`. Trying the site on a phone t
 
 ### The season
 
-`SEASON`, in `src/config.ts`, is `'tet'` or `'christmas'`. This word changes the name of the site, the booth, the printed caption, and what is offered as frames, stickers and backgrounds. Both dressings stay in the code. The name of the site is also written out in `src/content/questions.json`, `src/app/opengraph-image.alt.txt` and the sharing image: a test reports it if the questions were forgotten.
+`SEASON`, in `src/config.ts`, is `'tet'` or `'christmas'`. This word changes the name of the site, the booth, the printed caption, and what is offered as frames, stickers and backgrounds. Both dressings stay in the code. The name of the site is also written out in `src/content/questions.json`, `src/content/previews.json` and the sharing image: a test reports it if the questions were forgotten.
 
 During the Tết season, the caption counts the last sixty days, then the first three of the lunar year. The dates are in `src/lib/scene/caption.ts`, up to 2036.
 
@@ -126,7 +126,7 @@ pnpm dlx vercel deploy --prod
 
 A push to GitHub publishes nothing: `vercel.json` turns off automatic deployments, which would put a version without music online. The site therefore only changes through the command above.
 
-`node scripts/share-image.mjs` regenerates the image shown when the site's address is pasted into a messaging app.
+`node scripts/share-image.mjs` regenerates the images shown when a link of the site is pasted into a messaging app. Their texts are in `src/content/previews.json`.
 
 ## Organisation
 

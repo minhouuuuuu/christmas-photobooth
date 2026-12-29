@@ -1,7 +1,8 @@
 'use client';
 import { ChevronDown, Volume2, VolumeX } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { LANGS, usePreferences, type Lang } from '@/lib/preferences';
+import { LANGS, type Lang } from '@/lib/i18n/langs';
+import { usePreferences } from '@/lib/preferences';
 
 /** Language and sound, always visible. */
 export function Settings() {

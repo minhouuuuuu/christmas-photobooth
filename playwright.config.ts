@@ -6,7 +6,8 @@ export default defineConfig({
   fullyParallel: true,
   workers: 4,
   timeout: 30_000,
-  use: { baseURL: 'http://localhost:3217', ...camera },
+  // the country Vercel announces: the tests read the site in Vietnamese, unless they say otherwise
+  use: { baseURL: 'http://localhost:3217', extraHTTPHeaders: { 'x-vercel-ip-country': 'VN' }, ...camera },
   webServer: { command: 'pnpm exec next start -p 3217', url: 'http://localhost:3217', reuseExistingServer: !process.env.CI },
   projects: [
     { name: 'desktop', use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } },

@@ -20,7 +20,7 @@ test('gift: the copied link opens the booth under the chosen name', async ({ pag
   await expect(d.getByRole('button', { name: 'Sao chép link' })).toBeDisabled();
   await d.getByLabel('Tên người nhận').fill(NAME); await d.getByLabel('Lời nhắn').fill(WORD); await d.getByRole('radio', { name: /Oarsmen/ }).check(); await d.getByLabel('Ngày in').fill('2026-12-25');
   await d.getByRole('button', { name: 'Sao chép link' }).click(); await expect(d.getByRole('button', { name: 'Đã sao chép' })).toBeVisible();
-  const url = await page.evaluate(() => navigator.clipboard.readText()); expect(url).toMatch(/^http:\/\/localhost:3217\/#t=[\w-]+$/); expect(url).not.toContain('Dương');
+  const url = await page.evaluate(() => navigator.clipboard.readText()); expect(url).toMatch(/^http:\/\/localhost:3217\/vi\/gift#t=[\w-]+$/); expect(url).not.toContain('Dương');
   await d.getByRole('button', { name: 'Đóng' }).click(); await expect(d).toBeHidden();
   const other = await context.newPage(), leaks2 = watch(other, [NAME, WORD, url.split('#t=')[1]]); await other.goto(url);
   await expect(other.getByRole('heading', { level: 1 })).toHaveText(`Photobooth của ${NAME}`); await expect(other.getByRole('img', { name: /Oarsmen/ }).last()).toBeVisible();

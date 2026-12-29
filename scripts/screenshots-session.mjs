@@ -5,7 +5,7 @@ await mkdir('screenshots', { recursive: true });
 const n = await chromium.launch({ args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', '--autoplay-policy=no-user-gesture-required'] });
 const choice = process.argv[2]?.split(',').map(Number);
 await Promise.all([[360, 640], [390, 844], [768, 1024], [1024, 700], [1440, 900]].filter(([w]) => !choice || choice.includes(w)).map(async ([width, height]) => {
-  const p = await (await n.newContext({ viewport: { width, height } })).newPage(), cap = (s) => p.screenshot({ path: `screenshots/${width}-${s}.png` });
+  const p = await (await n.newContext({ viewport: { width, height }, extraHTTPHeaders: { 'x-vercel-ip-country': 'VN' } })).newPage(), cap = (s) => p.screenshot({ path: `screenshots/${width}-${s}.png` });
   p.setDefaultTimeout(30000); p.on('pageerror', (e) => console.log(width, 'ERROR', e.message));
   await p.goto('http://localhost:3217');
   await p.getByRole('button', { name: 'Vào chụp' }).click();

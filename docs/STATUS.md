@@ -10,7 +10,7 @@ The journey is complete, from the home screen to sharing, in all three languages
 
 | | Version |
 | --- | --- |
-| Last work finished and tested | batch 14 of the table below |
+| Last work finished and tested | batch 15 of the table below |
 | Online and on GitHub | batch 13, commit `56c0399`, deployed on 29 December 2026, without music |
 | To do next | trial on a real iPhone (see the open points) |
 
@@ -32,6 +32,7 @@ The journey is complete, from the home screen to sharing, in all three languages
 | 12 | Sped-up video of the session | `3140e83` |
 | 13 | Tết: booth, frames, backgrounds, paintings, far fewer stickers | `5bdb050`, `ff51192` |
 | 14 | The whole repository in English: code, comments, file names, tests, documentation. Nothing changes on screen | `334d443` and following |
+| 15 | Language chosen from the country, one preview per kind of link and per language | commits of 29 December 2026, after batch 14 |
 
 ## Decisions, and why
 
@@ -68,6 +69,8 @@ A decision stands until the owner changes it. When it contradicts the original b
 - As few explanations as possible: no sentence under the titles, two buttons on the photo board.
 - Rounded buttons with an engraved rule, instead of the 8 px radius asked for by the `clean-ui` skill. Photos and paper keep their square corners.
 - Vietnamese is written the way people speak. The first versions sounded translated. To avoid: "trang" (page) as a subject, "người ấy" (that person), "người làm" (the maker), which also means a domestic worker.
+- The language of a first visit is that of the country, at the owner's request on 29 December 2026: Vietnam in Vietnamese, France in French, the rest in English. A choice made by hand wins. `vi` saved before that date does not count as a choice, because it was saved for everyone.
+- The preview of a link is in the sender's language, because a messaging app does not say where the reader is. It never shows a name, a message or a photo.
 - The texts stay written by hand in the three languages. DeepL was suggested and is not needed: everything is fixed, and machine translation would bring back the tone that was just removed.
 - A pill follows the cursor wherever you choose in a row or a list.
 - Sharing asks for the use first: story, message or post. A site cannot open Instagram's story by itself with the image in it, the phone's menu takes care of that.
@@ -114,6 +117,7 @@ Taken on 23 December 2026 on a Mac, with batch 12 for the delay of the photos an
 - [ ] After the three days of Tết (8 February 2027), the caption goes back to being the date: decide on the next dressing.
 
 **To check on real devices**
+- [ ] Once online: the three previews (site, gift, photo at a distance) in Zalo, Messenger, Instagram and Threads, and the language seen from Vietnam and from France.
 - [ ] iPhone, batch 12: make the video, save it in Photos, share it as a story. Safari 16.4 at least; below that, the button does not appear.
 - [ ] iPhone, batch 11: sharpness of the home screen and of the stickers, dial with a finger (momentum, double tap, starting near the edge of the screen), memory with canvases at density 3.
 - [ ] iPhone, batch 10: close the keyboard after adding a text, front and back camera, Instagram story and message from "Chia sẻ" (Share), photo at a distance between two phones.

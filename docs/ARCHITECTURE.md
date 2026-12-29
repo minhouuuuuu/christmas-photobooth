@@ -4,7 +4,7 @@ To read before changing the site. This document describes the state of 29 Decemb
 
 ## In short
 
-Next.js 16 (App Router), React 19, strict TypeScript, Tailwind 4, Zustand, zod, next-intl. Every page is static. Two routes run on the server: `/api/feedback`, which passes feedback on by email, and `/api/duo`, which keeps the encrypted photos of the distance mode for seven days. There is no account, no database and no draft: the photos live in the memory of the tab, and a reload starts again from the home screen. The language, the sound and the link of a pending photo at a distance are kept on the device.
+Next.js 16 (App Router), React 19, strict TypeScript, Tailwind 4, Zustand, zod, next-intl. Every page is static. `src/proxy.ts` only adds the visitor's language to them, in a cookie. Two routes run on the server: `/api/feedback`, which passes feedback on by email, and `/api/duo`, which keeps the encrypted photos of the distance mode for seven days. There is no account, no database and no draft: the photos live in the memory of the tab, and a reload starts again from the home screen. The language, the sound and the link of a pending photo at a distance are kept on the device.
 
 ## Where to change what
 
@@ -41,11 +41,11 @@ Next.js 16 (App Router), React 19, strict TypeScript, Tailwind 4, Zustand, zod, 
 - An item without a `season` serves all year round.
 - For Tết, `adornTet` places one ornament and two silhouettes at most. A silhouette that has no room to be seen large is not placed. If a sprig is redrawn, update the `SPRIGS` table, which says where its flowers are.
 - `/dev/catalogue?what=frames|compositions|ornaments|stickers|patterns|textures` shows everything large.
-- After a change of season: regenerate the sharing image (`scripts/share-image.mjs`). `icon.svg` is fixed, and some tests quote Tết names.
+- After a change of season: regenerate the sharing images (`scripts/share-image.mjs`). `icon.svg` is fixed, and some tests quote Tết names.
 
 ## The stages
 
-`src/lib/stages.ts` contains a small state machine: `home → booth → review → print → decorate → finish`. The address never changes. Each stage is an entry in the browser history, so the phone's back button goes back one stage. Printing is the exception: it replaces the current entry, because going back to it would make no sense.
+`src/lib/stages.ts` contains a small state machine: `home → booth → review → print → decorate → finish`. The address does not change from one stage to the next. Each stage is an entry in the browser history, so the phone's back button goes back one stage. Printing is the exception: it replaces the current entry, because going back to it would make no sense.
 
 - `goTo(to)` moves forward. The transitions allowed are in `NEXT`.
 - The movement between two stages uses the browser's View Transitions, towards the element marked `data-focus`. Between the home screen and the booth, the booth itself does the zoom.
@@ -74,7 +74,7 @@ Adding an element to a composition requires nothing more: it goes through `drawS
 | `lib/stages.ts` | the stage | no |
 | `lib/backgrounds.ts` | the imported background images, six at most | no |
 | `lib/gift.ts` | the gift read from the address | no |
-| `lib/preferences.ts` | language, sound, painting on the home screen | language and sound only |
+| `lib/preferences.ts` | language, sound, painting on the home screen | the sound, and the language if it was chosen by hand |
 | `lib/distance/duo.ts` | the photo at a distance: the side, the role, the link | yes, without the photos |
 
 ## The preloader
@@ -172,7 +172,20 @@ The density of the canvases comes from `density()`, in `lib/image.ts`: 3 at most
 
 `components/Credit.tsx` shows a short video of the portfolio when the cursor passes over the name. It loads only where there is a cursor, once the page is quiet.
 
+## The preview of a link
+
+A messaging app shows a title, a text and an image, read from the address. It never sees what follows the `#`, where the name, the message and the key are. So the address itself says which preview to show, in the sender's language: `/fr`, `/fr/gift#t=…`, `/fr/duo#d=…`. All of them open the same booth, in the reader's language.
+
+- `lib/links.ts` builds the addresses, `lib/previews.ts` the metadata, `src/content/previews.json` holds the texts, `app/[lang]/[[...kind]]` the static pages.
+- On the home page, the address bar follows the displayed language, so copying it gives the right preview. `/` alone is in Vietnamese.
+- Links sent before this, `/#t=…` and `/#d=…`, still open. They show the preview of the site.
+- Messaging apps keep a preview for days. After changing an image, give it a new name.
+
 ## The languages
+
+On a first visit, the language is that of the country: Vietnamese in Vietnam, French in France, English everywhere else and when the country is unknown (`langOfCountry` in `lib/i18n/langs.ts`). Vercel gives the country in the `x-vercel-ip-country` header, `src/proxy.ts` turns it into a `lang` cookie, the page reads the cookie. The country itself is not kept. A language chosen in the menu wins for good. The preloader waits for the right language, so no text changes in plain sight.
+
+On your own machine there is no country, so the site opens in English. Playwright and the screenshot scripts send the header themselves.
 
 Vietnamese is included in the page, the two other languages load on demand (`lib/i18n/Languages.tsx`). The drawn data carry a `name` in the order `[vi, fr, en]`, that of `LANGS`. The automatically written caption follows the language as long as nobody has rewritten it.
 
@@ -202,6 +215,6 @@ The tests rely on HTML attributes: `data-stage`, `data-composition`, `data-finis
 | `cutouts.mjs`, `cutout.swift` | characters of the preloader |
 | `excerpt.mjs` | music excerpt (macOS) |
 | `prelude-tet.mjs` | sprigs and lantern of the preloader, taken from the site's drawings |
-| `share-image.mjs` | preview image of the site in messaging apps |
+| `share-image.mjs` | the images in `public/share`, shown when a link is sent |
 
 The pages `/dev`, `/dev/film`, `/dev/tempo` and `/dev/catalogue` show the buttons, the films on ten skin tones, the tempo tool, and the drawings of the season. They do not exist in production.

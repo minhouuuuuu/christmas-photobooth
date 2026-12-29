@@ -1,10 +1,11 @@
 'use client';
 import { Check, Copy } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/Button';
 import { Sheet } from '@/components/Sheet';
 import { copy } from '@/lib/copy';
+import { linkTo } from '@/lib/links';
 import { setAwaitedLink, beginDuo, sendHalves, isComplete, awaitedLink, show, openLink, answer } from '@/lib/distance/duo';
 import { writeLink, type Link } from '@/lib/distance/link';
 import { joinHalves } from '@/lib/distance/halves';
@@ -71,7 +72,7 @@ export function Distance({ initial, onEnter, onView, onClose }: Props) {
 }
 
 function Address({ link }: { link: Link }) {
-  const t = useTranslations(), url = `${location.origin}/${writeLink(link)}`, [copied, setCopied] = useState(false), sharing = 'share' in navigator && matchMedia('(pointer: coarse)').matches;
+  const t = useTranslations(), lang = useLocale(), url = linkTo('duo', lang, writeLink(link)), [copied, setCopied] = useState(false), sharing = 'share' in navigator && matchMedia('(pointer: coarse)').matches;
   useEffect(() => { if (!copied) return; const id = setTimeout(() => setCopied(false), 2500); return () => clearTimeout(id); }, [copied]);
   const take = (e: React.MouseEvent<HTMLElement>) => void copy(url, e.currentTarget.closest('dialog') ?? document.body).then(() => setCopied(true));
   return (

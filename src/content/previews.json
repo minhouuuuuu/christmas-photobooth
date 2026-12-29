@@ -1,0 +1,8 @@
+{
+  "site": {
+    "tet": { "title": null, "text": ["Chụp ảnh Tết giữa vườn hoa trong tranh Pissarro.", "Des photos du Tết dans le verger en fleurs de Pissarro.", "Take your Tết photos in Pissarro’s orchard in bloom."] },
+    "christmas": { "title": null, "text": ["Một chiếc photobooth trong tranh Monet.", "Un photobooth dans un tableau de Monet.", "A photobooth inside a Monet painting."] }
+  },
+  "gift": { "title": ["Tặng bạn một chiếc photobooth", "Un photobooth pour toi", "A photobooth for you"], "text": ["Bạn mở ra chụp thử nhé.", "Ouvre-le et prends tes photos.", "Open it and take your photos."] },
+  "duo": { "title": ["Còn thiếu nửa của bạn", "Il manque ta moitié", "Your half is missing"], "text": ["Một nửa tấm ảnh đã chụp xong, bạn chụp nốt nửa còn lại nhé.", "La première moitié de la photo est prise, à toi de prendre l'autre.", "One half of the photo is taken. Now take yours."] }
+}
